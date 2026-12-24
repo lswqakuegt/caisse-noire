@@ -16,3 +16,21 @@ const clearImgs = () => Promise.all(Object.keys(OWNIMG).map(g => { setImg(g); re
 // nombre de caisses à ouvrir avant de débloquer chacune
 const LOCK = { bitume: 10, kitsune: 25, gants: 40, givre: 55, orage: 80, carnaval: 110, lames: 130, abysse: 160 };
 const lockLeft = id => Math.max(0, (LOCK[id] || 0) - S.st.open);
+
+// un seul fichier .zip : on l'ouvre ici, puis chaque son et image est rangé comme d'habitude
+async function unzip(file) {
+  const b = await file.arrayBuffer(), v = new DataView(b), out = []; let e = b.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw 0;
+  let p = v.getUint32(e + 16, true);
+  for (let n = v.getUint16(e + 10, true); n > 0 && out.length < 200; n--) {
+    const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), full = v.getUint32(p + 24, true), len = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(b, p + 46, len)).split('/').pop(); p += 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    if (!name || name.startsWith('._') || full > 8e6) continue;
+    const data = new Uint8Array(b, at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), size);
+    if (how === 0) out.push(new File([data], name));
+    else if (how === 8) out.push(new File([await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()], name));
+  }
+  return out;
+}
+async function openAll(files) {
+  const out = []; for (const f of files) { if (!/\.zip$/i.test(f.name)) { out.push(f); continue; } try { out.push(...await unzip(f)); } catch (e) { toast('Ce fichier .zip est illisible.'); } } return out;
+}
