@@ -165,4 +165,13 @@ for (const c of CASES) {
   c.items.flat().forEach(s => { SK[s].base *= c.price * .92 / ev; });
 }
 const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
+// caisses à part : gratuite, gants seuls, couteaux seuls. Elles réutilisent les skins des autres caisses.
+const every = f => Object.values(SK).filter(f).map(s => s.id), mean = l => l.reduce((a, s) => a + SK[s].base, 0) / l.length;
+const knifeIds = every(s => s.r === 4 && s.g !== 'gloves'), gloveIds = every(s => s.g === 'gloves');
+const EXTRAS = [
+  { id: 'recrue', n: 'Caisse Recrue', price: 0, c: '#56683f', k: '#d8dcc0', kn: [], w: [.85, .15, 0, 0, 0], items: [CASE.mistral.items[0], CASE.mistral.items[1], [], [], []] },
+  { id: 'gants', n: 'Caisse Gants', price: Math.round(mean(gloveIds)), c: '#6d3f6a', k: '#ffd9f4', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], gloveIds] },
+  { id: 'lames', n: 'Caisse Lames', price: Math.round(mean(knifeIds)), c: '#24272e', k: '#e4ae39', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], knifeIds] }
+];
+for (const c of EXTRAS) CASE[c.id] = c;
 const CHARMS = { duck: ['Canard', '#ffcf2e'], dice: ['Dé pipé', '#e23b3b'], star: ['Étoile filante', '#ffe08a'], ghost: ['Petit fantôme', '#eef4ff'], gem: ['Gros caillou', '#3fe0ff'], shroom: ['Champignon', '#e8452f'], bomb: ['Mèche courte', '#24262b'], heart: ['Cœur vaillant', '#ff4d7d'] };

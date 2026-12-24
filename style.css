@@ -100,3 +100,20 @@ nav button[aria-current=page]{background:linear-gradient(rgba(255,255,255,.2),tr
 .sons .pan.row{flex-wrap:wrap;gap:8px;align-items:center}.sons .pan.row>div{flex:1 1 150px;min-width:0}.sons small{overflow-wrap:anywhere}label.btn input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.sons label.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.sons label.btn:focus-within{outline:2px solid #fff;outline-offset:2px}
 .cred{padding-left:18px;font-size:13px;line-height:1.5;color:var(--mut)}.cred li{margin:6px 0}.cred a{color:#9cc4ff;overflow-wrap:anywhere}
 .pan.reg{display:grid;grid-template-columns:1fr 1fr;gap:8px}label.btn{color:var(--ink,#eef1f3)}
+
+.stage img.own{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+
+.xray{position:relative;width:min(92vw,420px);aspect-ratio:4/3;margin:0 auto;overflow:hidden;background:#04131c;background-image:linear-gradient(#0f3a4d66 1px,transparent 1px),linear-gradient(90deg,#0f3a4d66 1px,transparent 1px);background-size:24px 24px;border-radius:8px}
+.xray img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.xray .box{filter:grayscale(1) invert(1) sepia(1) hue-rotate(150deg) saturate(3);opacity:.55}
+.xray .ghost{filter:grayscale(1) brightness(1.9) sepia(1) hue-rotate(150deg) saturate(5);mix-blend-mode:screen;clip-path:inset(0 100% 0 0);animation:xshow 2s linear forwards}
+.xray i{position:absolute;top:0;bottom:0;width:4px;left:0;background:#8ff6ff;box-shadow:0 0 24px 8px #35d6ffaa;animation:xbeam 2s linear forwards}
+.xray.done{background-color:#061a24;box-shadow:inset 0 0 80px var(--c)}
+.xray.done .ghost{animation:none;clip-path:none;filter:none;mix-blend-mode:normal}
+.xray.done .box{opacity:.12}.xray.done i{display:none}
+.xinfo{text-align:center;width:min(92vw,420px);margin:14px auto 0;min-height:230px}
+@keyframes xshow{to{clip-path:inset(0 0 0 0)}}
+@keyframes xbeam{to{left:100%}}
+.xinfo{display:flex;flex-direction:column;align-items:center}
+.xinfo h2{margin:8px 0 2px}.xinfo .btn{width:100%;box-sizing:border-box}
+.xinfo .tag{background:var(--c);color:#fff;padding:3px 10px;border-radius:3px}
