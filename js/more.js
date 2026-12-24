@@ -76,7 +76,7 @@ VIEW.case = () => {
   const c = CASE[cur], left = S.free - Date.now(); $('#dock').innerHTML = dockBox();
   main.innerHTML = `<div class="hero stage home"></div><div class="htop"><h1 class="ttl">${c.n}</h1><small>${c.items.flat().length} objets, dont ${c.items[4].length} exceptionnels</small></div>
 <div class="pick">${[...CASES, ...EXTRAS].filter(c => !c.hidden).sort((a, b) => (LOCK[a.id] || (a.price ? 1 : 0)) - (LOCK[b.id] || (b.price ? 1 : 0))).map(q => `<button data-a="case" data-v="${q.id}" aria-pressed="${q.id === cur}" style="--c:${q.k};--d:${q.c}">${th('case|' + q.id)}<b>${q.n.slice(7)}</b><small>${lockLeft(q.id) ? 'Encore ' + lockLeft(q.id) : !q.price ? 'Gratuite' : S.box[q.id] > 0 ? `${S.box[q.id]} offerte${S.box[q.id] > 1 ? 's' : ''}` : usd(q.price)}</small></button>`).join('')}</div>
-<div id="buy">${buyBox()}</div>${guide()}${passBar()}${c.w ? '' : gauge()}${questBox()}${c.w ? '' : collBox(cur)}
+${rankBox()}<div id="buy">${buyBox()}</div>${guide()}${passBar()}${c.w ? '' : gauge()}${questBox()}${c.w ? '' : collBox(cur)}
 <button class="btn gap" style="display:flex;width:100%" data-a="free" id="free" ${left > 0 ? 'disabled' : ''}>${left > 0 ? 'Caisse offerte dans ' + mmss(left) : 'Ouvrir la caisse Mistral offerte'}</button>
 <div class="pan"><h3>Chances de tirage</h3>${odds(c.w || RAR.map(r => r.p))}<p class="mut" style="margin-top:10px">${c.w ? '' : 'En plus : la jauge de chance, et '}10 % de chances d'avoir un compteur de victimes${c.id === 'gants' ? ' (jamais sur les gants)' : ''}.</p></div>
 <div class="gap"><h3>Contenu</h3><div class="grid">${c.items.flat().map(s => plain(s, S.seen[s] ? 'Déjà obtenu' : '')).join('')}</div></div>`;

@@ -117,3 +117,8 @@ nav button[aria-current=page]{background:linear-gradient(rgba(255,255,255,.2),tr
 .xinfo{display:flex;flex-direction:column;align-items:center}
 .xinfo h2{margin:8px 0 2px}.xinfo .btn{width:100%;box-sizing:border-box}
 .xinfo .tag{background:var(--c);color:#fff;padding:3px 10px;border-radius:3px}
+.rankbox{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;margin:10px 0;border:0;border-radius:8px;background:#1b232c;color:inherit;text-align:left;font:inherit}
+.rankbox .badge{width:58px;height:58px;flex:none}.rankbox span{flex:1;min-width:0}.rankbox b{display:block;font-size:20px}.rankbox small{display:block;opacity:.75}
+.rankbox i{display:block;height:6px;margin-top:6px;background:#2d3844;border-radius:3px;overflow:hidden}.rankbox u{display:block;height:100%;background:#8fe07f}
+.ladder{display:grid;gap:6px;margin-top:12px}.ladder div{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:6px;background:#1b232c}
+.ladder .badge{width:38px;height:38px;flex:none}.ladder b{flex:1}.ladder .on{background:#2c4a2f}
