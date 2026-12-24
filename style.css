@@ -97,6 +97,6 @@ header{background:linear-gradient(rgba(8,11,15,.82),rgba(8,11,15,.28));border-bo
 nav button[aria-current=page]{background:linear-gradient(rgba(255,255,255,.2),transparent 80%)}nav button[aria-current=page] svg{filter:drop-shadow(0 0 7px rgba(255,255,255,.65))}
 
 .purse #coins .usd{color:#a7e05a;font-weight:700;letter-spacing:.2px;white-space:nowrap}
-.sons .pan.row{flex-wrap:wrap;gap:8px;align-items:center}.sons .pan.row>div{flex:1 1 150px;min-width:0}.sons small{overflow-wrap:anywhere}.sons input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.sons label.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.sons label.btn:focus-within{outline:2px solid #fff;outline-offset:2px}
+.sons .pan.row{flex-wrap:wrap;gap:8px;align-items:center}.sons .pan.row>div{flex:1 1 150px;min-width:0}.sons small{overflow-wrap:anywhere}label.btn input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.sons label.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.sons label.btn:focus-within{outline:2px solid #fff;outline-offset:2px}
 .cred{padding-left:18px;font-size:13px;line-height:1.5;color:var(--mut)}.cred li{margin:6px 0}.cred a{color:#9cc4ff;overflow-wrap:anywhere}
-.pan.reg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sons label.btn{color:var(--ink,#eef1f3)}
+.pan.reg{display:grid;grid-template-columns:1fr 1fr;gap:8px}label.btn{color:var(--ink,#eef1f3)}

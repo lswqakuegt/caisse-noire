@@ -5,13 +5,13 @@ function confetti(c, n) {
   anim(2600, k => { x.clearRect(0, 0, w, h); for (const p of P) { p.vx *= .975; p.vy = p.vy * .975 + .24; p.x += p.vx; p.y += p.vy; p.r += p.q; x.globalAlpha = Math.min(1, (1 - k) * 2.2); x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }).then(() => el.remove());
 }
 // images 3D déjà fabriquées, rangées dans un seul fichier gardé par le téléphone
-const PACK = 'img/pack3.bin', PCACHE = 'caisse-noire-img-3', keep = () => { };
+const PACK = 'img/pack4.bin', PCACHE = 'caisse-noire-img-4', keep = () => { };
 async function stored(u, T, onp = keep) { // fichier gardé dans l'appareil après le premier téléchargement
   let b = null, box = null; try { box = await caches.open(PCACHE); const r = await box.match(u); if (r) b = await r.blob(); } catch (e) { }
   if (!b) { const r = await fetch(u); if (!r.ok) throw 0; const R = r.body && r.body.getReader(), l = []; if (R) { let n = 0; for (; ;) { const { done, value } = await R.read(); if (done) break; l.push(value); n += value.length; onp(Math.min(.99, n / T)); } b = new Blob(l); } else b = await r.blob(); try { box && await box.put(u, new Response(b)); } catch (e) { } } return b;
 }
 async function loadPack(onp) {
-  const pr = [0, 0], up = i => p => { pr[i] = p; onp(pr[0] * .8 + pr[1] * .2); }; const arms = loadArms(u => stored(u, 2.7e6, up(1)).then(b => b.arrayBuffer())), b = await stored(PACK, 14.8e6, up(0));
+  const pr = [0, 0], up = i => p => { pr[i] = p; onp(pr[0] * .8 + pr[1] * .2); }; const arms = loadArms(u => stored(u, 3e6, up(1)).then(b => b.arrayBuffer())), b = await stored(PACK, 13.4e6, up(0));
   const n = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), ix = JSON.parse(await b.slice(4, 4 + n).text()); for (const k in ix) cache.set(k, URL.createObjectURL(b.slice(4 + n + ix[k][0], 4 + n + ix[k][0] + ix[k][1], 'image/webp'))); await arms; return true;
 }
 const warm = ks => { for (const k of ks) if (!cache.has(k) && !jobs.has(k)) jobs.set(k, []); if (jobs.size && !pump) pump = requestAnimationFrame(work); };
@@ -66,8 +66,8 @@ async function openCase(cid, n, free) {
   $('.cap', over).remove(); $('.cine', over).classList.add('dim'); $('.rays', over).classList.add('on'); $('.btn', over).classList.remove('ghost'); await wait(120); live.draw(); L.still = 1; over._skip = 0;
   const box = document.createElement('div'), rows = Math.min(n, 5); box.className = 'reels'; box.style.setProperty('--n', rows); box.innerHTML = got.slice(0, 5).map(() => '<div class="reel"></div>').join(''); $('.btn', over).before(box);
   const N = 48, W = 158, memo = {}, H = Math.max(70, $('.reel', over).clientHeight - 16), cellOf = id => memo[id] = memo[id] || cardCell(id, H);
-  await Promise.all($$('.reel', over).map((el, j) => { const o = got[j]; const cells = [...Array(N + 5)].map((_, i) => { const w = i === N ? o : null, r = w ? SK[w.s].r : rollRar(); return cellOf(r === 4 ? '' : w ? w.s : pickOf(c.items[r])); }); cells[N].g = RAR[SK[o.s].r].c; return spin(el, cells, N, W, (6400 + j * 750 + rnd(500)) / [1, 1.7, 3][spd - 1], q => { if (n < 4 || Math.random() < .5) SFX.tick(q); if (q > .55) buzz(); if (n === 1 && q > .82) SFX.heart(); }).then(() => { impact(SK[o.s].r); el.classList.add('won'); el.style.setProperty('--c', RAR[SK[o.s].r].c); SFX.stop(); if (n > 1) SFX.win(SK[o.s].r); }); }));
-  await wait(over._skip || spd > 2 ? 120 : 700); hush = false; busy = false; if (jobs.size) pump = pump || requestAnimationFrame(work); result(got, cid, free);
+  await Promise.all($$('.reel', over).map((el, j) => { const o = got[j]; const cells = [...Array(N + 5)].map((_, i) => { const w = i === N ? o : null, r = w ? SK[w.s].r : rollRar(); return cellOf(r === 4 ? '' : w ? w.s : pickOf(c.items[r])); }); cells[N].g = RAR[SK[o.s].r].c; return spin(el, cells, N, W, (6400 + j * 750 + rnd(500)) / [1, 1.7, 3][spd - 1], q => { if (n < 4 || Math.random() < .5) SFX.tick(q); if (q > .55) buzz(); }).then(() => { impact(SK[o.s].r); el.classList.add('won'); el.style.setProperty('--c', RAR[SK[o.s].r].c); SFX.stop(); if (n > 1) SFX.win(SK[o.s].r); }); }));
+  await wait(over._skip || spd > 2 ? 120 : 420); hush = false; busy = false; if (jobs.size) pump = pump || requestAnimationFrame(work); result(got, cid, free);
 }
 const buyBox = () => { const p = lack(cur, count), nb = S.box[cur] || 0, nk = S.key[cur] || 0; return `<div class="duo"><div class="stock">${th('case|' + cur)}<div><b>${nb}</b><small>Caisse${nb > 1 ? 's' : ''}</small></div><button class="btn" data-a="bbox" aria-label="Acheter une caisse">+1<small>${usd(boxPrice(cur))}</small></button></div><div class="stock">${th('key|' + cur)}<div><b>${nk}</b><small>Clé${nk > 1 ? 's' : ''}</small></div><button class="btn" data-a="bkey" aria-label="Acheter une clé">+1<small>${usd(keyPrice(cur))}</small></button></div></div>`; };
 const dockBox = () => { const p = lack(cur, count); return `<div class="seg">${[1, 3, 5, 10].map(n => `<button data-a="count" data-v="${n}" aria-pressed="${n === count}">×${n}</button>`).join('')}</div><button class="btn" data-a="auto">Auto</button><button class="btn go w tall main" data-a="open" ${S.coins < p ? 'disabled' : ''}>Ouvrir<small>${p ? usd(p) : 'avec tes clés'}</small></button>`; };
@@ -85,7 +85,7 @@ VIEW.case = () => {
 
 // arrivée de l'objet : il surgit, tourne, puis son prix défile
 function reveal(o) {
-  const v = price(o), root = live.o, up = SK[o.s].r > 2 ? 1500 : 950; anim(up, k => { if (live.o !== root) return false; const e = 1 - (1 - k) ** 3, b = 1 + Math.sin(Math.min(1, k * 1.25) * Math.PI) * .12; root.scale.setScalar(Math.max(.01, e) * b); root.rotation.y = (1 - e) * -Math.PI * 2; }).then(() => { if (live.o === root) { root.scale.setScalar(1); root.rotation.y = 0; } });
+  const v = price(o), root = live.o, up = SK[o.s].r > 2 ? 1500 : 950; anim(up, k => { if (live.o !== root) return false; const e = 1 - (1 - k) ** 3, b = 1 + Math.sin(Math.min(1, k * 1.25) * Math.PI) * .12; root.scale.setScalar(Math.max(.01, e) * b); root.rotation.y = (1 - e) * -1.15; root.rotation.z = (1 - e) * .16; }).then(() => { if (live.o === root) { root.scale.setScalar(1); root.rotation.set(0, 0, 0); } });
   anim(1100, k => { const e = $('#val'); if (!e) return false; e.textContent = usd(v * (1 - (1 - k) ** 3)); });
 }
 // ---------- premiers pas ----------

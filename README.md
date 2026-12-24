@@ -8,7 +8,7 @@ Tout est fictif : skins et caisses inventés, dollars fictifs sans valeur réell
 
 ## Crédits photos
 
-Les armes viennent de photos libres de Wikimedia Commons, détourées, retouchées et mises en 3D. Les fichiers `img/armes.bin` et `img/pack3.bin` tirés des photos CC BY-SA restent sous la même licence.
+Les armes viennent de photos libres de Wikimedia Commons, détourées, retouchées et mises en 3D. Les fichiers `img/armes2.bin` et `img/pack4.bin` tirés des photos CC BY-SA restent sous la même licence.
 
 - AK-47 : [AK-47 type II noBG.png](https://commons.wikimedia.org/wiki/File:AK-47_type_II_noBG.png), Nemo5576, CC BY-SA 4.0
 - M4 : [PEO M4 Carbine RAS M68 CCO.png](https://commons.wikimedia.org/wiki/File:PEO_M4_Carbine_RAS_M68_CCO.png), PEO Soldier, Domaine public
