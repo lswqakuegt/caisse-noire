@@ -1,6 +1,6 @@
 // Cœur du jeu : sauvegarde, prix, tirages, sons. Aucun affichage ici.
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
-const KEY = 'caisse-noire-1', fresh = () => ({ v: 1, rev: 0, coins: 1000, stars: 3, xp: 0, lv: 1, inv: [], uid: 1, tap: 0, auto: 0, crit: 0, cap: 0, box: { mistral: 3, bitume: 1 }, key: { mistral: 3, bitume: 1 }, eq: {}, stk: {}, op: null, trd: [], offers: null, pack: 0, packL: null, wheel: 0, streak: 0, medal: 0, seen: {}, ch: {}, claim: {}, done: {}, bought: [], free: 0, term: null, hold: 0, last: Date.now(), snd: 1, fast: 0, st: { open: 0, sell: 0, contract: 0, upg: 0, click: 0, bomb: 0, duel: 0, trade: 0, ops: 0, stick: 0, jack: 0, kills: 0, spent: 0, won: 0, best: null, rar: [0, 0, 0, 0, 0] } });
+const KEY = 'caisse-noire-1', fresh = () => ({ v: 1, rev: 0, coins: 1000, stars: 3, xp: 0, lv: 1, inv: [], uid: 1, tap: 0, auto: 0, crit: 0, cap: 0, box: { mistral: 3, bitume: 1 }, key: { mistral: 3, bitume: 1 }, eq: {}, stk: {}, op: null, trd: [], offers: null, pack: 0, packL: null, wheel: 0, streak: 0, medal: 0, px: 0, pt: [], pity: 0, q: null, ms: {}, sp: 1, sellb: 0, hap: 1, seen: {}, ch: {}, claim: {}, done: {}, bought: [], free: 0, term: null, hold: 0, last: Date.now(), snd: 1, fast: 0, st: { open: 0, sell: 0, contract: 0, upg: 0, click: 0, bomb: 0, duel: 0, trade: 0, ops: 0, stick: 0, jack: 0, kills: 0, spent: 0, won: 0, best: null, rar: [0, 0, 0, 0, 0] } });
 const valid = o => o && o.v === 1 && Array.isArray(o.inv) && Number.isFinite(o.coins);
 const merge = o => { const f = fresh(), s = { ...f, ...o, st: { ...f.st, ...o.st } }; s.inv = s.inv.filter(i => SK[i.s]); for (const k in s.eq) if (!s.inv.some(o => o.i === s.eq[k])) delete s.eq[k]; return s; };
 let S = fresh(), hadLocal = false, cloud = null, cloudOK = false, cT = 0, cBusy = false, cAgain = false;
@@ -22,6 +22,7 @@ const name = o => `${SK[o.s].r === 4 ? '★ ' : ''}${GUNS[SK[o.s].g]} | ${SK[o.s
 function rollFloat(max) { const r = Math.random(), f = r < .03 ? rnd(0, .07) : r < .27 ? rnd(.07, .15) : r < .6 ? rnd(.15, .38) : r < .84 ? rnd(.38, .45) : rnd(.45, 1); return Math.min(.999999, f * max); }
 function make(sid, f, x) { const k = SK[sid]; return { i: S.uid++, s: sid, f: +(f ?? rollFloat(k.max)).toFixed(6), p: Math.floor(rnd(1000)), x: x ?? (k.g !== 'gloves' && Math.random() < .1 ? 1 : 0) }; }
 function rollRar(w = RAR.map(r => r.p)) { let r = rnd(w.reduce((a, b) => a + b)); for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return i; return 0; }
+const PITY = 40; function rollCase(cid) { S.pity++; let r = rollRar(); if (S.pity >= PITY) r = Math.max(r, 2); if (r > 1) S.pity = 0; return make(pickOf(CASE[cid].items[r])); } // jauge pleine : Classifié ou mieux
 const roll = (cid, w) => make(pickOf(CASE[cid].items[rollRar(w)]));
 const CAP = 500, addTo = (m, k, n = 1) => { m[k] = (m[k] || 0) + n; };
 // équipement : chaque objet équipé rapporte des crédits par seconde
@@ -44,7 +45,7 @@ const troc = b => { const t = Math.floor(Date.now() / 12e5), R = rng(t * 7 + b *
 function gain(o) { S.inv.unshift(o); S.seen[o.s] = 1; const r = SK[o.s].r; S.st.rar[r]++; const p = price(o); if (!S.st.best || p > S.st.best.v) S.st.best = { s: o.s, v: p }; xp([4, 8, 20, 60, 200][r]); }
 const need = l => 60 * l * l;
 let onLevel = () => { };
-function xp(n) { S.xp += n; while (S.xp >= need(S.lv)) { S.xp -= need(S.lv); S.lv++; S.stars += 2; S.pack++; S.coins += S.lv * 100; onLevel(); } }
+function xp(n) { S.xp += n; S.px += n; while (S.xp >= need(S.lv)) { S.xp -= need(S.lv); S.lv++; S.stars += 2; S.pack++; S.coins += S.lv * 100; onLevel(); } }
 function sell(ids) { const q = new Set(ids); let t = 0, n = 0; S.inv = S.inv.filter(o => { if (!q.has(o.i) || prot(o)) return true; t += price(o); n++; if (o.h) S.ch[o.h] = (S.ch[o.h] || 0) + 1; return false; }); S.coins += t; S.st.sell += n; S.st.won += t; return t; }
 function takeOut(ids) { const q = new Set(ids); for (const k in S.eq) if (q.has(S.eq[k])) delete S.eq[k]; S.inv = S.inv.filter(o => { if (!q.has(o.i)) return true; if (o.h) S.ch[o.h] = (S.ch[o.h] || 0) + 1; return false; }); }
 // contrats : 10 objets donnent la rareté au-dessus ; 5 rouges donnent un couteau ou des gants

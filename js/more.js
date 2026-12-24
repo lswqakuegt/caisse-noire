@@ -5,7 +5,7 @@ function confetti(c, n) {
   anim(2600, k => { x.clearRect(0, 0, w, h); for (const p of P) { p.vx *= .975; p.vy = p.vy * .975 + .24; p.x += p.vx; p.y += p.vy; p.r += p.q; x.globalAlpha = Math.min(1, (1 - k) * 2.2); x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }).then(() => el.remove());
 }
 // images 3D déjà fabriquées, rangées dans un seul fichier gardé par le téléphone
-const PACK = 'img/pack1.bin', PCACHE = 'caisse-noire-img-1', keep = () => { };
+const PACK = 'img/pack2.bin', PCACHE = 'caisse-noire-img-2', keep = () => { };
 async function loadPack(onp) {
   let b = null, box = null; try { box = await caches.open(PCACHE); const r = await box.match(PACK); if (r) b = await r.blob(); } catch (e) { }
   if (!b) { const r = await fetch(PACK); if (!r.ok) return false; const T = 12.4e6, R = r.body && r.body.getReader(), l = []; if (R) { let n = 0; for (; ;) { const { done, value } = await R.read(); if (done) break; l.push(value); n += value.length; onp(Math.min(.99, n / T)); } b = new Blob(l); } else b = await r.blob(); try { box && await box.put(PACK, new Response(b)); } catch (e) { } }
@@ -45,40 +45,39 @@ async function spin(el, cells, idx, W, ms, onTick) {
 async function openCase(cid, n, free) {
   const c = CASE[cid]; if (busy) return; if (S.inv.length + n > CAP) return toast('Inventaire plein : vends quelques objets.');
   if (!free) { const p = lack(cid, n); if (S.coins < p) { SFX.no(); return toast('Pas assez de crédits.'); } S.coins -= p; S.st.spent += p; S.box[cid] = Math.max(0, (S.box[cid] || 0) - n); S.key[cid] = Math.max(0, (S.key[cid] || 0) - n); } else S.free = Date.now() + 6e5;
-  busy = true; const got = [...Array(n)].map(() => roll(cid)); got.forEach(gain); S.st.open += n; save(); head();
+  busy = true; const got = [...Array(n)].map(() => rollCase(cid)); NEW.clear(); for (const o of got) { if (!S.seen[o.s]) NEW.add(o.i); gain(o); } S.st.open += n; save(); head(); buzz(2); const spd = auto ? 3 : S.sp || 1, top = Math.max(...got.map(o => SK[o.s].r)), hint = top > 1 && Math.random() < .65, glowR = hint ? 2 + Math.floor(rnd(top - 1)) : 0; setBg(cid);
   if (S.fast) { busy = false; return result(got, cid, free); }
   show(over, `<div class="rays"></div><div class="stage cine"></div><p class="big cap">${c.n}</p><button class="btn ghost" data-a="skip">Passer</button>`); over._skip = 0; over._back = null;
   await ready(c.items.slice(0, 4).flat().map(s => s + '|0')); over._pre = null;
   if (n === 1) { const m = mdl(got[0]); live.pivot.add(m); live.size(8, 8); live.draw(); live.pivot.remove(m); over._pre = { i: got[0].i, m }; } // l'arme gagnée est prête avant la fin, donc aucun à-coup
   const m = crateModel(c), u = m.userData, k = keyModel(c.k); k.scale.setScalar(.92); u.g.add(k); k.position.set(4, 2, 6); mount($('.stage', over), m, 0); live.pivot.rotation.set(.24, -.5, 0);
   hush = true; const done = {}, once = (q, f) => { if (!done[q]) { done[q] = 1; f(); } }, seg01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), so = t => t * t * (3 - 2 * t), P = live.pivot;
-  await anim(3300, t => {
+  await anim(3300 / [1, 1.6, 2.7][spd - 1], t => {
     if (over._skip) return false; const a = so(seg01(t, 0, .26)), b = so(seg01(t, .28, .38)), r = so(seg01(t, .43, .55)), o = seg01(t, .68, .95), lo = 1 - (1 - o) ** 3;
     P.rotation.y = -.5 + a * .42 - lo * .06; P.rotation.x = .24 + lo * .2; P.scale.setScalar(1 + a * .22 + lo * .5); P.position.y = -lo * .55;
     k.position.set((1 - a) * 3.4, -.12 + (1 - a) * 2.2, 3.25 + (1 - a) * 3.2 - b * 1.05); k.rotation.set((1 - a) * .9, (1 - a) * 1.5, -r * Math.PI / 2); u.slot.rotation.z = -r * Math.PI / 2;
     if (t > .29) once('in', SFX.keyin); if (t > .44) once('tu', SFX.turn); for (const i of [0, 1]) { const q = so(seg01(t, .57 + i * .035, .64 + i * .035)); u.latch[i].rotation.x = -q * 1.5; if (t > .58 + i * .035) once('l' + i, SFX.latch); }
-    if (t > .66) once('lid', () => { SFX.lid(); $('.rays', over).classList.add('on'); }); u.lid.rotation.x = -1.95 * lo; u.glow.opacity = Math.min(1, o * 2); u.beam.opacity = o * .5; u.g.position.x = t > .43 && t < .67 ? Math.sin(t * 700) * .018 : 0;
+    if (t > .66) once('lid', () => { SFX.lid(); buzz(2); if (hint) { u.glow.color.set(RAR[glowR].c); u.beam.color.set(RAR[glowR].c); $('.rays', over).style.setProperty('--rc', RAR[glowR].c); SFX.hint(glowR); const e = $('.cap', over); e.textContent = 'La caisse brille…'; e.style.color = RAR[glowR].c; } $('.rays', over).classList.add('on'); }); u.lid.rotation.x = -1.95 * lo; u.glow.opacity = Math.min(1, o * 2); u.beam.opacity = o * .5; u.g.position.x = t > .43 && t < .67 ? Math.sin(t * 700) * .018 : 0;
   });
   u.lid.rotation.x = -1.95; u.glow.opacity = 1; u.beam.opacity = .5; k.visible = false; P.scale.setScalar(1.72); P.position.y = -.55; P.rotation.set(.44, -.14, 0); live.draw();
   $('.cap', over).remove(); $('.cine', over).classList.add('dim'); $('.rays', over).classList.add('on'); $('.btn', over).classList.remove('ghost'); await wait(120); live.draw(); L.still = 1; over._skip = 0;
   const box = document.createElement('div'), rows = Math.min(n, 5); box.className = 'reels'; box.style.setProperty('--n', rows); box.innerHTML = got.slice(0, 5).map(() => '<div class="reel"></div>').join(''); $('.btn', over).before(box);
   const N = 48, W = 158, memo = {}, H = Math.max(70, $('.reel', over).clientHeight - 16), cellOf = id => memo[id] = memo[id] || cardCell(id, H);
-  await Promise.all($$('.reel', over).map((el, j) => { const o = got[j]; const cells = [...Array(N + 5)].map((_, i) => { const w = i === N ? o : null, r = w ? SK[w.s].r : rollRar(); return cellOf(r === 4 ? '' : w ? w.s : pickOf(c.items[r])); }); cells[N].g = RAR[SK[o.s].r].c; return spin(el, cells, N, W, 6400 + j * 750 + rnd(500), q => (n < 4 || Math.random() < .5) && SFX.tick(q)).then(() => { el.classList.add('won'); el.style.setProperty('--c', RAR[SK[o.s].r].c); SFX.stop(); if (n > 1) SFX.win(SK[o.s].r); }); }));
-  await wait(over._skip ? 120 : 800); hush = false; busy = false; if (jobs.size) pump = pump || requestAnimationFrame(work); result(got, cid, free);
+  await Promise.all($$('.reel', over).map((el, j) => { const o = got[j]; const cells = [...Array(N + 5)].map((_, i) => { const w = i === N ? o : null, r = w ? SK[w.s].r : rollRar(); return cellOf(r === 4 ? '' : w ? w.s : pickOf(c.items[r])); }); cells[N].g = RAR[SK[o.s].r].c; return spin(el, cells, N, W, (6400 + j * 750 + rnd(500)) / [1, 1.7, 3][spd - 1], q => { if (n < 4 || Math.random() < .5) SFX.tick(q); if (q > .55) buzz(); if (n === 1 && q > .82) SFX.heart(); }).then(() => { impact(SK[o.s].r); el.classList.add('won'); el.style.setProperty('--c', RAR[SK[o.s].r].c); SFX.stop(); if (n > 1) SFX.win(SK[o.s].r); }); }));
+  await wait(over._skip || spd > 2 ? 120 : 700); hush = false; busy = false; if (jobs.size) pump = pump || requestAnimationFrame(work); result(got, cid, free);
 }
-const buyBox = () => { const p = lack(cur, count), nb = S.box[cur] || 0, nk = S.key[cur] || 0; return `<div class="duo"><div class="stock">${th('case|' + cur)}<div><b>${nb}</b><small>Caisse${nb > 1 ? 's' : ''}</small></div><button class="btn" data-a="bbox" aria-label="Acheter une caisse">+1<small>${nf(boxPrice(cur))} cr</small></button></div><div class="stock">${th('key|' + cur)}<div><b>${nk}</b><small>Clé${nk > 1 ? 's' : ''}</small></div><button class="btn" data-a="bkey" aria-label="Acheter une clé">+1<small>${nf(keyPrice(cur))} cr</small></button></div></div>
-<div class="row" style="margin-top:12px"><div class="seg" style="margin:0;flex:0 0 184px">${[1, 3, 5, 10].map(n => `<button data-a="count" data-v="${n}" aria-pressed="${n === count}">×${n}</button>`).join('')}</div><button class="btn go w tall" data-a="open" ${S.coins < p ? 'disabled' : ''}>${p ? `Compléter et ouvrir<small>${nf(p)} cr</small>` : `Ouvrir ×${count}<small>avec tes clés</small>`}</button></div>`; };
-const buyAgain = () => { $('#buy').innerHTML = buyBox(); const q = $('.pick [aria-pressed=true] small'), a = S.box[cur] || 0, b = S.key[cur] || 0; if (q) q.textContent = `${a} caisse${a > 1 ? 's' : ''}, ${b} clé${b > 1 ? 's' : ''}`; head(); };
+const buyBox = () => { const p = lack(cur, count), nb = S.box[cur] || 0, nk = S.key[cur] || 0; return `<div class="duo"><div class="stock">${th('case|' + cur)}<div><b>${nb}</b><small>Caisse${nb > 1 ? 's' : ''}</small></div><button class="btn" data-a="bbox" aria-label="Acheter une caisse">+1<small>${nf(boxPrice(cur))} cr</small></button></div><div class="stock">${th('key|' + cur)}<div><b>${nk}</b><small>Clé${nk > 1 ? 's' : ''}</small></div><button class="btn" data-a="bkey" aria-label="Acheter une clé">+1<small>${nf(keyPrice(cur))} cr</small></button></div></div>`; };
+const dockBox = () => { const p = lack(cur, count); return `<div class="seg">${[1, 3, 5, 10].map(n => `<button data-a="count" data-v="${n}" aria-pressed="${n === count}">×${n}</button>`).join('')}</div><button class="btn" data-a="auto">Auto</button><button class="btn go w tall main" data-a="open" ${S.coins < p ? 'disabled' : ''}>Ouvrir<small>${p ? nf(p) + ' cr' : 'avec tes clés'}</small></button>`; };
+const buyAgain = () => { $('#dock').innerHTML = dockBox(); $('#buy').innerHTML = buyBox(); const q = $('.pick [aria-pressed=true] small'), a = S.box[cur] || 0, b = S.key[cur] || 0; if (q) q.textContent = `${a} caisse${a > 1 ? 's' : ''}, ${b} clé${b > 1 ? 's' : ''}`; head(); };
 VIEW.case = () => {
-  const c = CASE[cur], left = S.free - Date.now();
-  main.innerHTML = `<div class="hero stage${guide() ? ' sm' : ''}"></div><div><h1 class="ttl">${c.n}</h1><small>${c.items.flat().length} objets, dont ${c.items[4].length} exceptionnels</small></div>
-${guide()}
-<div class="pick">${CASES.filter(c => !c.hidden).map(q => `<button data-a="case" data-v="${q.id}" aria-pressed="${q.id === cur}">${th('case|' + q.id)}<b>${q.n.slice(7)}</b><small>${S.box[q.id] || 0} caisse${(S.box[q.id] || 0) > 1 ? 's' : ''}, ${S.key[q.id] || 0} clé${(S.key[q.id] || 0) > 1 ? 's' : ''}</small></button>`).join('')}</div>
-<div id="buy">${buyBox()}</div>
+  const c = CASE[cur], left = S.free - Date.now(); $('#dock').innerHTML = dockBox();
+  main.innerHTML = `<div class="hero stage home"></div><div class="htop"><h1 class="ttl">${c.n}</h1><small>${c.items.flat().length} objets, dont ${c.items[4].length} exceptionnels</small></div>
+<div class="pick">${CASES.filter(c => !c.hidden).map(q => `<button data-a="case" data-v="${q.id}" aria-pressed="${q.id === cur}" style="--c:${q.k};--d:${q.c}">${th('case|' + q.id)}<b>${q.n.slice(7)}</b><small>${S.box[q.id] || 0} caisse${(S.box[q.id] || 0) > 1 ? 's' : ''}, ${S.key[q.id] || 0} clé${(S.key[q.id] || 0) > 1 ? 's' : ''}</small></button>`).join('')}</div>
+<div id="buy">${buyBox()}</div>${guide()}${passBar()}${gauge()}${questBox()}${collBox(cur)}
 <button class="btn gap" style="display:flex;width:100%" data-a="free" id="free" ${left > 0 ? 'disabled' : ''}>${left > 0 ? 'Caisse offerte dans ' + mmss(left) : 'Ouvrir la caisse Mistral offerte'}</button>
-<div class="pan"><h3>Chances de tirage</h3>${odds(RAR.map(r => r.p))}<p class="mut" style="margin-top:10px">Chaque arme ou couteau a 10 % de chances d'avoir un compteur de victimes.</p></div>
+<div class="pan"><h3>Chances de tirage</h3>${odds(RAR.map(r => r.p))}<p class="mut" style="margin-top:10px">En plus : la jauge de chance, et 10 % de chances d'avoir un compteur de victimes.</p></div>
 <div class="gap"><h3>Contenu</h3><div class="grid">${c.items.flat().map(s => plain(s, S.seen[s] ? 'Déjà obtenu' : '')).join('')}</div></div>`;
-  mount($('.hero'), crateModel(c)); warm(c.items.flat().map(s => s + '|0'));
+  mount($('.hero'), crateModel(c)); L.z = 1.1; live.pivot.scale.setScalar(1.1); warm(c.items.flat().map(s => s + '|0'));
 };
 
 // arrivée de l'objet : il surgit, tourne, puis son prix défile
@@ -138,10 +137,10 @@ const tval = l => l.reduce((a, o) => a + price(o) * (SK[o.s].c === BOTS[tr.b][2]
 
 // ---------- arsenal ----------
 const today = () => day(), WHEEL = [['250 cr', '#3a4650'], ['2 étoiles', '#4b69ff'], ['1 000 cr', '#3a4650'], ['Caisse', '#8847ff'], ['Sticker', '#3a4650'], ['Breloque', '#d32ce6'], ['5 étoiles', '#eb4b4b'], ['10 000 cr', '#e4ae39']], WP = [26, 20, 16, 14, 11, 7, 4.5, 1.5];
-const DOT = { case: () => (S.guide || 0) < STEPS.length && !!STEPS[S.guide || 0][1](), kit: () => S.op && S.op.t <= Date.now(), ars: () => S.pack > 0 || S.wheel !== today() || MISS.some(m => S.st[m[0]] >= goal(m)), ech: () => false };
+const DOT = { case: () => homeTodo() || (S.guide || 0) < STEPS.length && !!STEPS[S.guide || 0][1](), kit: () => S.op && S.op.t <= Date.now(), ars: () => S.pack > 0 || passTodo().length > 0 || S.wheel !== today() || MISS.some(m => S.st[m[0]] >= goal(m)), ech: () => false };
 const giveKey = c => { addTo(S.box, c); addTo(S.key, c); }, lootCase = () => pickOf(['mistral', 'mistral', 'mistral', 'mistral', 'bitume', 'bitume', 'bitume', 'kitsune', 'givre', 'orage']);
 VIEW.ars = () => {
-  main.innerHTML = `<div style="padding-top:16px"><h1 class="ttl">Arsenal</h1></div>
+  main.innerHTML = `<div style="padding-top:16px"><h1 class="ttl">Arsenal</h1></div>${passBar()}
 ${S.pack ? `<button class="btn go gap tall" style="width:100%;display:flex" data-a="pack">Ouvrir ton colis de niveau<small>${S.pack} en attente, 2 cadeaux à choisir sur 4</small></button>` : ''}
 <div class="duo gap"><button class="it tile" style="--c:#6cc25f" data-a="wheel"><svg viewBox="0 0 150 94" aria-hidden="true"><g transform="translate(75 50)">${WHEEL.map((w, i) => `<path d="M0 0L${40 * Math.cos(i * TAU / 8)} ${40 * Math.sin(i * TAU / 8)}A40 40 0 0 1 ${40 * Math.cos((i + 1) * TAU / 8)} ${40 * Math.sin((i + 1) * TAU / 8)}z" fill="${w[1]}" stroke="#12181e" stroke-width="2"/>`).join('')}<circle r="9" fill="#eef1f3"/></g><path d="M68 2h14l-7 14z" fill="#fff"/></svg><b>Roue du jour</b><small>${S.wheel === today() ? 'Reviens demain' : 'Un tour gratuit'}, série de ${S.streak} jour${S.streak > 1 ? 's' : ''}</small></button>
 <button class="it tile" style="--c:#e4ae39" data-a="term">${th('terminal12|0')}<b>Terminal du courtier</b><small>${S.term ? 'Négociation en cours' : 'Cinq offres, tu acceptes ou refuses'}</small><small class="st">${S.term ? 'Reprendre' : '3 étoiles'}</small></button>
@@ -228,7 +227,7 @@ addEventListener('resize', () => { if (AFTER[gameSeg] && tab === 'game' && !busy
 // ---------- démarrage ----------
 (async () => {
   const bar = p => { const m = $('.boot'); if (m) m.innerHTML = `Préparation du jeu, une seule fois<br><b>${Math.round(p * 100)} %</b><span class="bar"><i style="width:${p * 100}%"></i></span>`; }; let ok = false; try { ok = await loadPack(bar); } catch (e) { }
-  if (ok) { cache.set('decor_ok', 1); $('#scene').classList.add('baked'); try { indexedDB.deleteDatabase('caisse-noire'); } catch (e) { } } else { cache.set('decor', backdrop(mini().r)); mini().size(330, 206); }
-  $('#scene').style.backgroundImage = `url(${cache.get('decor')})`; boot();
+  if (ok) { cache.set('decor_ok', 1); $('#scene').classList.add('baked'); try { indexedDB.deleteDatabase('caisse-noire'); } catch (e) { } } else { cache.set('decor', backdrop(mini().r)); mini().size(330, 206); $('#scene').style.backgroundImage = `url(${cache.get('decor')})`; }
+  setBg(cur); boot();
   const d = new Date(), md = d.getMonth() * 100 + d.getDate(); if (md >= 1115 || md <= 5) { const f = document.createElement('div'); f.id = 'snow'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = [...Array(12)].map(() => `<i style="left:${rnd(4, 96)}%;--s:${rnd(2, 5)}px;--d:${rnd(-30, 30)}px;animation-duration:${rnd(6, 13)}s;animation-delay:${-rnd(13)}s"></i>`).join(''); $('#veil').after(f); } // neige pendant les fêtes
 })();
