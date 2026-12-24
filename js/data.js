@@ -1,0 +1,168 @@
+// Données du jeu : raretés, armes, collections. Noms de skins et de caisses inventés.
+const RAR = [
+  { n: 'Militaire', c: '#4b69ff', p: .7992, v: .18 },
+  { n: 'Restreint', c: '#8847ff', p: .1598, v: 1.1 },
+  { n: 'Classifié', c: '#d32ce6', p: .032, v: 6.5 },
+  { n: 'Secret', c: '#eb4b4b', p: .0064, v: 36 },
+  { n: 'Exceptionnel', c: '#e4ae39', p: .0026, v: 140 }
+];
+const WEAR = [
+  { n: 'Neuve', s: 'N', max: .07, m: 1.7 }, { n: 'Très peu usée', s: 'TPU', max: .15, m: 1.2 },
+  { n: 'Testée sur le terrain', s: 'TT', max: .38, m: .9 }, { n: 'Usée', s: 'U', max: .45, m: .78 },
+  { n: 'Marquée au combat', s: 'MC', max: 1.01, m: .65 }
+];
+const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', aug: 'AUG', ump: 'UMP-45', p250: 'P250', stiletto: 'Stylet', kukri: 'Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
+// arme | nom | motif | couleurs | usure max ; 5 militaires, 4 restreints, 3 classifiés, 2 secrets
+const CASES = [
+  { id: 'mistral', n: 'Caisse Mistral', price: 60, c: '#3d6d8a', k: '#e8c36a', kn: ['bowie'], gf: 0, s: `
+glock|Embruns|waves|#27485c,#79b4c9,#e8f1ee
+mp9|Galet|topo|#6d7470,#a9afa6,#3f4644
+nova|Filet de pêche|hex|#24403f,#4f8078,#c9b98a
+mac|Voile rayée|stripes|#e6dfcf,#28527a,#b4412f
+usp|Brume|smoke|#5a6a75,#a7b7bd,#dfe6e6
+m4|Dune claire|camo|#b99c6b,#8b6f45,#e0cb9c
+p90|Lagon|marble|#0f6e78,#5bd0c5,#f2efd8
+deagle|Rose des vents|rays|#1f3247,#d9a441,#f1e6c8
+ssg|Pin parasol|flowers|#28412f,#8fae5b,#e2c56b
+awp|Raz-de-marée|waves|#0b2a4a,#2f7fbf,#f4f7f5
+ak|Cigale|scales|#5c3a1e,#d98b2b,#f3d9a0
+m4s|Phare de nuit|rays|#101c33,#f3c64e,#d8483a
+ak|Mistral gagnant|bolt|#12324d,#46b7e0,#ffffff
+awp|Calanque|tri|#0e6d8c,#f2dfb2,#e8743b` },
+  { id: 'bitume', n: 'Caisse Bitume', price: 120, c: '#5b5f63', k: '#ff7a1a', kn: ['m9'], gf: 0, s: `
+mac|Passage piéton|stripes|#2b2d2f,#e9e9e4,#4a4d50
+usp|Béton|topo|#7c7f80,#a5a8a8,#55585a
+glock|Cône|stripes|#ff6a13,#f3f0ea,#c44d08
+nova|Tôle|dots|#5a6066,#878f96,#2f3438
+mp9|Pochoir|camo|#33383b,#e25c1c,#9aa0a3
+ssg|Signal|bolt|#1d1f22,#ffcf24,#ffffff
+deagle|Plaque d'égout|hex|#2a2622,#8c7a62,#c9b48e
+p90|Tag|splat|#26282c,#33d6c0,#ff3f8e
+m4|Chantier|tri|#f2b30c,#1d1d1c,#8d8d88
+m4s|Néon de gare|neon|#14131f,#ff3d6e,#39e0ff
+awp|Bombe aérosol|splat|#e8e6df,#ff5a1f,#2867ff
+usp|Dernier métro|circuit|#10222b,#54e0a6,#f7f2d9
+ak|Mur porteur|splat|#1b1c1f,#ff4b2b,#ffd23e
+m4|Molosse|jaws|#3a3f44,#c22a22,#f5efe0` },
+  { id: 'kitsune', n: 'Caisse Kitsuné', price: 260, c: '#8f2436', k: '#f0d9b0', kn: ['karambit'], gf: 0, s: `
+mp9|Origami|tri|#c94a4a,#f3e7d6,#7a2230
+glock|Encre|smoke|#e9e4d8,#1b1b1f,#77747a
+nova|Bambou|stripes|#40663a,#a9c46c,#22381f
+mac|Lanterne|dots|#9c1f24,#ffcf6b,#4a0c12
+usp|Érable|flowers|#34222a,#e2622f,#f2b45a
+p90|Carpe|scales|#f1ece1,#e6502b,#26262b
+ssg|Pluie d'été|waves|#243b5a,#8fc1d6,#e9d9c0
+m4s|Pagode|topo|#5b1420,#e4a93e,#1d0b10
+deagle|Mille grues|tri|#f4efe4,#d83a3f,#28467a
+ak|Esprit renard|marble|#f26a1b,#fff1dc,#4a1208
+awp|Cerisier noir|flowers|#17141c,#ff8fb1,#ffffff
+glock|Masque rouge|jaws|#b01b24,#1b0c0e,#f4e3c4
+m4|Dragon de papier|scales|#0d5f59,#f0b93a,#d83b2d
+ak|Neuf queues|rays|#1c0f1e,#ff6a2a,#ffe2a6` },
+  { id: 'givre', n: 'Caisse Givre', price: 380, c: '#5f8fae', k: '#f2fbff', kn: ['stiletto'], gf: 1, s: `
+p250|Verglas|topo|#cfe4ef,#7fb0cc,#2f5d7c
+ump|Moufles|stripes|#a3262f,#f4efe6,#1f3a4d
+famas|Piste noire|tri|#1b222b,#5b7f99,#e9f3f8
+nova|Sapin|camo|#1f3d2c,#3f6b48,#e6efe8
+mac|Pain d'épices|dots|#7a431d,#e9b56b,#fff3dc
+aug|Aurore polaire|fade|#0b2545,#35e0b0,#8a5cff
+usp|Flocon|damask|#24506f,#e8f6fd,#9fd3ee
+glock|Patinoire|marble|#a9d6ea,#ffffff,#3b7ea3
+p90|Chalet|tri|#6b3a1c,#c58a4c,#e24b3b
+m4|Banquise|marble|#e7f4fa,#4f9cc4,#12344d
+ssg|Renard blanc|smoke|#f3f6f8,#9db4c4,#ff8a4c
+famas|Lynx des neiges|splat|#e9edf0,#3f4a55,#ff9d3b
+awp|Souffle glacé|bolt|#0a2440,#8fe3ff,#ffffff
+ak|Cœur de glacier|tri|#0d4f7a,#7fe0ff,#f4fdff` },
+  { id: 'orage', n: 'Caisse Orage', price: 600, c: '#3a3560', k: '#8ce6ff', kn: ['butterfly'], gf: 1, s: `
+nova|Nimbus|smoke|#3b4252,#8a94a8,#d5dbe5
+mac|Isolant|hex|#28203f,#7d6bd0,#c5baff
+mp9|Paratonnerre|circuit|#1c2733,#e0a645,#74d8ff
+glock|Averse|stripes|#1e3552,#4f8fd0,#a9d4ff
+ssg|Front froid|topo|#d9e6ee,#5a86a8,#26425c
+usp|Haute tension|bolt|#15151d,#ffe14a,#ffffff
+deagle|Arc bleu|circuit|#0d1a33,#3fa2ff,#d0f0ff
+m4|Mousson|waves|#1b3b4a,#4fb0a8,#e9e2c1
+p90|Aurore|fade|#0f2b4a,#37d6a1,#a558ff
+awp|Court-circuit|neon|#120f1f,#a24bff,#4dfcff
+m4s|Œil du cyclone|marble|#101b3a,#5b7cff,#f2f6ff
+deagle|Foudre dorée|bolt|#221505,#ffb621,#fff6cf
+ak|Supercellule|smoke|#1a1030,#b03cff,#57e4ff
+awp|Tonnerre blanc|bolt|#f1f3f7,#3553ff,#0b0f2a` },
+  { id: 'carnaval', n: 'Caisse Carnaval', price: 950, c: '#7a2a6e', k: '#ffd84a', kn: ['kukri'], gf: 1, s: `
+ump|Confettis|dots|#fff4e2,#ff4f8b,#2fb7e8
+p250|Serpentins|waves|#ffcf3f,#e5387f,#5b2a86
+nova|Barbe à papa|smoke|#ffb7d5,#ff7fb0,#a7e3ff
+mp9|Chapiteau|stripes|#d92b3a,#fff3dd,#ffc93c
+aug|Losanges|tri|#2a1b4f,#f2a71b,#e8447a
+famas|Fanfare|rays|#1f2f7a,#ffcc33,#f4f1e6
+deagle|Masque vénitien|damask|#3b0f3f,#e0b04a,#f7e6c1
+mac|Jongleur|hex|#ff6a3d,#ffd84a,#2a9d8f
+usp|Feu de Bengale|splat|#17122b,#ff5a3c,#ffe14a
+m4s|Arlequin|tri|#d7263d,#f5d547,#1b998b
+aug|Paon|scales|#0b3954,#17b890,#ffd23f
+p90|Grand huit|neon|#1a0b2e,#ff3fa4,#ffe14a
+awp|Reine de la nuit|flowers|#1b0f33,#ff4fd8,#ffd84a
+ak|Feu d'artifice|splat|#0e0b24,#ff3c78,#39e6ff` },
+  { id: 'abysse', n: 'Caisse Abysse', price: 1500, c: '#0f4a4f', k: '#58ffd0', kn: ['karambit', 'butterfly'], gf: 1, s: `
+usp|Plancton|dots|#07262e,#36e0b5,#c7ffe9
+nova|Épave|camo|#3e2c22,#8d5a34,#4d7a74
+glock|Corail|topo|#ff6f61,#ffd2b8,#8f2d3f
+mac|Pression|hex|#0b2239,#2d6fa3,#0d1118
+mp9|Anémone|flowers|#251040,#ff5fa2,#ffd166
+p90|Méduse|fade|#13092b,#ff4fd8,#3fd8ff
+ssg|Sonar|rays|#041d1f,#2bffb0,#0d6a5a
+m4s|Encre vive|smoke|#0a0d18,#1fb6c9,#ff5d73
+ak|Récif|marble|#0c5a6b,#ff7d4d,#ffe5b0
+deagle|Baudroie|jaws|#0c1a24,#1fd6c1,#f4fff0
+awp|Fosse 11|topo|#030b16,#19e6d0,#1f4fff
+m4|Lumière noire|neon|#05060f,#00ffc6,#ff2d95
+m4s|Léviathan|scales|#06232b,#19c7a5,#f3e36b
+ak|Zone hadale|circuit|#04070f,#ff3b5c,#35fff0` },
+  { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
+glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
+mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
+usp|Cire|marble|#6b1a1f,#a93a36,#f0d8b8
+mp9|Douane|hex|#29415a,#c7a64c,#e8e3d2
+nova|Marqueterie|tri|#5b3318,#b97b3e,#e6bf83
+ssg|Diplomate|damask|#19241f,#c9a759,#efe5c2
+p90|Lingot|scales|#7a5510,#f2c14b,#fff0b8
+deagle|Porcelaine|flowers|#f3f1ea,#2850a8,#8aa7dc
+m4|Velours|damask|#3c0f2b,#d75f86,#f7d6c8
+ak|Pièce unique|damask|#101010,#d9b255,#f7efd6
+awp|Vitrail|tri|#152a6b,#e13f3f,#ffd04a
+m4s|Soie rouge|waves|#7d0f1c,#f0b04a,#ffe9c4
+awp|Coffre-fort|circuit|#1a1a1c,#ffd873,#ffffff
+ak|Couronne|rays|#280a3a,#ffcb45,#ff5470` }
+];
+const KFIN = [ // finitions des couteaux
+  ['Crépuscule', 'fade', '#ffb12b,#ff3d81,#6a35ff', .08, 1.6], ['Marbre ardent', 'marble', '#d4182b,#ffc21a,#1440d6', .08, 1.5],
+  ['Trempe bleue', 'heat', '#c08a3a,#2b5cff,#7a3fae', 1, 1.1], ['Damas', 'damas', '#8d9299,#4a4f56,#d6dade', .5, .8],
+  ['Nuit polaire', 'smoke', '#0c0f1a,#29386b,#6bd2ff', 1, .7], ['Émeraude', 'marble', '#04683a,#2dff8f,#022013', .08, 2.4]
+];
+const GFIN = [['Vipère', 'scales', '#1c2b1a,#7ec242,#e7f2b0', 1, 1], ['Rallye', 'stripes', '#f2efe8,#d42a2a,#17181c', 1, .9], ['Corail profond', 'hex', '#123a4a,#ff6a5b,#ffd9b8', 1, 1.2], ['Impériale', 'damask', '#4a1030,#e4b04a,#fff0c8', 1, 1.7]];
+const SK = {};
+for (const c of CASES) {
+  c.items = [[], [], [], [], []];
+  c.s.trim().split('\n').forEach((l, i) => {
+    const [g, n, st, col] = l.split('|'), r = i < 5 ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3, id = c.id + i;
+    const big = { ak: 1.25, awp: 1.25, m4: 1.1, m4s: 1.1, nova: .75, mp9: .85, mac: .85, ump: .85, famas: .95, p250: .9 }[g] || 1;
+    SK[id] = { id, g, n, st, col: col.split(','), r, c: c.id, max: st === 'fade' ? .4 : st === 'neon' || st === 'circuit' ? .7 : 1, base: c.price * RAR[r].v * big };
+    c.items[r].push(id);
+  });
+  const add = (g, f, j) => {
+    const id = c.id + '_' + g + j;
+    SK[id] = { id, g, n: f[0], st: f[1], col: f[2].split(','), r: 4, c: c.id, max: f[3], base: c.price * RAR[4].v * f[4] * .75 * ({ bowie: .8, m9: 1, gloves: .8, kukri: .95 }[g] || 1.1) };
+    c.items[4].push(id);
+  };
+  for (const g of c.kn) KFIN.forEach((f, j) => add(g, f, j));
+  if (c.gf) GFIN.forEach((f, j) => add('gloves', f, j));
+}
+// équilibre : une caisse rend en moyenne environ 92 % de son prix
+for (const c of CASES) {
+  const wm = m => { let t = 0; for (let i = 0; i < 400; i++) { const q = (i + .5) / 400, f = m * (q < .03 ? q / .03 * .07 : q < .27 ? .07 + (q - .03) / .24 * .08 : q < .6 ? .15 + (q - .27) / .33 * .23 : q < .84 ? .38 + (q - .6) / .24 * .07 : .45 + (q - .84) / .16 * .55); t += WEAR.find(w => f < w.max).m; } return t / 400 * 1.06; };
+  const ev = c.items.reduce((a, l, r) => a + RAR[r].p * l.reduce((t, s) => t + SK[s].base * wm(SK[s].max), 0) / l.length, 0);
+  c.items.flat().forEach(s => { SK[s].base *= c.price * .92 / ev; });
+}
+const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
+const CHARMS = { duck: ['Canard', '#ffcf2e'], dice: ['Dé pipé', '#e23b3b'], star: ['Étoile filante', '#ffe08a'], ghost: ['Petit fantôme', '#eef4ff'], gem: ['Gros caillou', '#3fe0ff'], shroom: ['Champignon', '#e8452f'], bomb: ['Mèche courte', '#24262b'], heart: ['Cœur vaillant', '#ff4d7d'] };

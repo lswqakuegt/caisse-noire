@@ -1,0 +1,30 @@
+{
+ "name": "Caisse noire",
+ "short_name": "Caisse noire",
+ "description": "Jeu d'ouverture de caisses, tout est fictif.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#10151a",
+ "theme_color": "#141a20",
+ "icons": [
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

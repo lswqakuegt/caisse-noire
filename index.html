@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caisse noire</title>
+<meta name="claude:search" content="Jeu mobile d'ouverture de caisses en 3D, en français. On ouvre des caisses avec une roulette, on collectionne des skins d'armes inventés avec usure et motif, on fait des contrats, un marché simulé, un terminal de courtier, un kit d'équipement avec gains passifs, du troc avec des joueurs simulés, des stickers, des duels de caisses, un jackpot et d'autres mini-jeux. Tout est fictif, sans argent réel. Style tactique sombre, simulateur de caisses (case opening simulator, case clicker).">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Caisse noire"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#141a20">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="scene" aria-hidden="true"></div><div id="veil" aria-hidden="true"></div>
+<header><button id="me" data-a="profile" aria-label="Profil et réglages"></button><div class="purse"><span id="stars" title="Étoiles"></span><span id="coins" title="Crédits"></span></div></header>
+<main id="main"><p class="boot">Chargement de l'atelier…</p></main>
+<nav id="nav" aria-label="Sections"></nav>
+<div id="over" hidden role="dialog" aria-modal="true"></div>
+<div id="sheet" hidden role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script src="js/three.min.js"></script><script src="js/data.js"></script><script src="js/art.js"></script><script src="js/models.js"></script><script src="js/core.js"></script><script src="js/app.js"></script><script src="js/more.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();</script>
+</body></html>
