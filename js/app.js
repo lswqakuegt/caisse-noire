@@ -118,6 +118,6 @@ ${L2.length ? `<div class="gap"><h3>Résultats possibles</h3><div class="grid">$
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { away(); save(); head(); } });
   function boot() {
   if (hadLocal) away(); draw(); linkCloud(() => { if (!busy && !bomb && over.hidden && sheet.hidden) draw(); else head(); });
-  if (document.fonts) document.fonts.load('800 60px Saira').then(() => { for (const k of [...cache.keys()]) if (k.startsWith('case|')) cache.delete(k); if (tab === 'case' && !busy && over.hidden && sheet.hidden) draw(1); }, () => { });
+  if (document.fonts && !cache.has('decor_ok')) document.fonts.load('800 60px Saira').then(() => { for (const k of [...cache.keys()]) if (k.startsWith('case|')) cache.delete(k); if (tab === 'case' && !busy && over.hidden && sheet.hidden) draw(1); }, () => { });
   }
   window.game = { ACT, get S() { return S; } }; // pour les tests

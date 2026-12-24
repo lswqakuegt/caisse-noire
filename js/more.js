@@ -228,7 +228,7 @@ addEventListener('resize', () => { if (AFTER[gameSeg] && tab === 'game' && !busy
 // ---------- démarrage ----------
 (async () => {
   const bar = p => { const m = $('.boot'); if (m) m.innerHTML = `Préparation du jeu, une seule fois<br><b>${Math.round(p * 100)} %</b><span class="bar"><i style="width:${p * 100}%"></i></span>`; }; let ok = false; try { ok = await loadPack(bar); } catch (e) { }
-  if (ok) { $('#scene').classList.add('baked'); try { indexedDB.deleteDatabase('caisse-noire'); } catch (e) { } } else { cache.set('decor', backdrop(mini().r)); mini().size(330, 206); }
+  if (ok) { cache.set('decor_ok', 1); $('#scene').classList.add('baked'); try { indexedDB.deleteDatabase('caisse-noire'); } catch (e) { } } else { cache.set('decor', backdrop(mini().r)); mini().size(330, 206); }
   $('#scene').style.backgroundImage = `url(${cache.get('decor')})`; boot();
   const d = new Date(), md = d.getMonth() * 100 + d.getDate(); if (md >= 1115 || md <= 5) { const f = document.createElement('div'); f.id = 'snow'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = [...Array(12)].map(() => `<i style="left:${rnd(4, 96)}%;--s:${rnd(2, 5)}px;--d:${rnd(-30, 30)}px;animation-duration:${rnd(6, 13)}s;animation-delay:${-rnd(13)}s"></i>`).join(''); $('#veil').after(f); } // neige pendant les fêtes
 })();
