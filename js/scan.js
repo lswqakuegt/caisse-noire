@@ -4,7 +4,7 @@
   if (S.noKeys) return; for (const c in S.key) { const n = (S.key[c] || 0) - (S.box[c] || 0); if (n > 0 && CASE[c]) S.coins += n * Math.round(CASE[c].price * .7); } S.key = {}; S.noKeys = 1; save(); head();
 })();
 SFX.scan = () => { tone(180, 1.9, .07, 'sawtooth', 0, 900); tone(90, 1.9, .12, 'sine', 0, 140); for (let i = 0; i < 9; i++) tone(1500 + i * 90, .05, .06, 'square', .12 + i * .2); noise(1.9, .08, 2500); };
-const claimCost = cid => S.box[cid] > 0 ? 0 : CASE[cid].price;
+const claimCost = cid => S.box[cid] > 0 ? 0 : boxPrice(cid);
 let scanFree = null; // la caisse gratuite ne prend pas la place en attente
 const openBox = openCase;
 openCase = function (cid, n, free) {

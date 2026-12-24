@@ -39,7 +39,8 @@ function setBonus(l = kit()) { const m = {}; l.forEach(o => addTo(m, SK[o.s].c))
 const kitGain = () => { const l = kit(); return l.reduce((a, o) => a + itemGain(o), 0) * (1 + setBonus(l).b) * (1 + S.medal * .1); };
 function bestKit() { const b = {}; for (const o of S.inv) { const s = slotOf(o); if (!b[s] || itemGain(o) > itemGain(b[s])) b[s] = o; } for (const s in b) S.eq[s] = b[s].i; }
 const OPS = [['Reconnaissance', 5, 150, 1, 1], ['Escorte', 30, 800, 3, 2], ['Opération de nuit', 240, 5000, 8, 5]];
-const keyPrice = () => 0, boxPrice = c => CASE[c].price, lack = (c, n) => Math.max(0, n - (S.box[c] || 0)) * boxPrice(c) + Math.max(0, n - (S.key[c] || 0)) * keyPrice(c);
+const PROMOS = ['mistral', 'bitume', 'kitsune', 'givre', 'orage', 'carnaval', 'abysse', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
+const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (c === promoId() ? .7 : 1)), lack = (c, n) => Math.max(0, n - (S.box[c] || 0)) * boxPrice(c) + Math.max(0, n - (S.key[c] || 0)) * keyPrice(c);
 const RANKS = ['Recrue', 'Soldat', 'Caporal', 'Sergent', 'Adjudant', 'Major', 'Lieutenant', 'Capitaine', 'Commandant', 'Colonel', 'Général'];
 const rollStk = () => pickOf(Object.keys(STK)) + rollRar([.7992, .1598, .032, .009]), STKC = ['#4b69ff', '#8847ff', '#d32ce6', '#e4ae39'], stkName = id => STK[id.slice(0, -1)][0] + (TIER[+id.slice(-1)] ? ` (${TIER[+id.slice(-1)]})` : '');
 // objet dont le prix est proche d'une valeur
