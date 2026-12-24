@@ -95,3 +95,8 @@ header{background:linear-gradient(rgba(8,11,15,.82),rgba(8,11,15,.28));border-bo
 .emb{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;pointer-events:none}.wflash{position:absolute!important;inset:0;max-width:none!important;z-index:9;background:radial-gradient(circle at 50% 45%,#fff,var(--c) 45%,transparent 80%);animation:fl .85s ease-out forwards;pointer-events:none}
 #over::before{background:radial-gradient(70% 38% at 50% 34%,var(--g,#39434c),transparent 75%),linear-gradient(rgba(8,11,15,.6),rgba(8,11,15,.78));opacity:.86}
 nav button[aria-current=page]{background:linear-gradient(rgba(255,255,255,.2),transparent 80%)}nav button[aria-current=page] svg{filter:drop-shadow(0 0 7px rgba(255,255,255,.65))}
+
+.purse #coins .usd{color:#a7e05a;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.sons .pan.row{flex-wrap:wrap;gap:8px;align-items:center}.sons .pan.row>div{flex:1 1 150px;min-width:0}.sons small{overflow-wrap:anywhere}.sons input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.sons label.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.sons label.btn:focus-within{outline:2px solid #fff;outline-offset:2px}
+.cred{padding-left:18px;font-size:13px;line-height:1.5;color:var(--mut)}.cred li{margin:6px 0}.cred a{color:#9cc4ff;overflow-wrap:anywhere}
+.pan.reg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sons label.btn{color:var(--ink,#eef1f3)}

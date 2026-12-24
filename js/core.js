@@ -3,18 +3,22 @@ const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [..
 const KEY = 'caisse-noire-1', fresh = () => ({ v: 1, rev: 0, coins: 1000, stars: 3, xp: 0, lv: 1, inv: [], uid: 1, tap: 0, auto: 0, crit: 0, cap: 0, box: { mistral: 3, bitume: 1 }, key: { mistral: 3, bitume: 1 }, eq: {}, stk: {}, op: null, trd: [], offers: null, pack: 0, packL: null, wheel: 0, streak: 0, medal: 0, px: 0, pt: [], pity: 0, q: null, ms: {}, sp: 1, sellb: 0, hap: 1, seen: {}, ch: {}, claim: {}, done: {}, bought: [], free: 0, term: null, hold: 0, last: Date.now(), snd: 1, fast: 0, st: { open: 0, sell: 0, contract: 0, upg: 0, click: 0, bomb: 0, duel: 0, trade: 0, ops: 0, stick: 0, jack: 0, kills: 0, spent: 0, won: 0, best: null, rar: [0, 0, 0, 0, 0] } });
 const valid = o => o && o.v === 1 && Array.isArray(o.inv) && Number.isFinite(o.coins);
 const merge = o => { const f = fresh(), s = { ...f, ...o, st: { ...f.st, ...o.st } }; s.inv = s.inv.filter(i => SK[i.s]); for (const k in s.eq) if (!s.inv.some(o => o.i === s.eq[k])) delete s.eq[k]; return s; };
-let S = fresh(), hadLocal = false, cloud = null, cloudOK = false, cT = 0, cBusy = false, cAgain = false;
+let S = fresh(), hadLocal = false, cT = 0;
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (valid(o)) { S = merge(o); hadLocal = true; } } catch (e) { }
-function save() { S.rev++; S.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (cloudOK && !cT) cT = setTimeout(push, 4000); }
-async function push() { cT = 0; if (cBusy) { cAgain = true; return; } cBusy = true; try { await cloud.set({ rev: S.rev, j: JSON.stringify(S) }); } catch (e) { } cBusy = false; if (cAgain) { cAgain = false; cT = setTimeout(push, 4000); } }
-async function linkCloud(onLoad) { // copie de secours en ligne : la partie la plus avancée gagne
-  try {
-    const db = window.claude && claude.use && await claude.use('db'); if (!db) return; cloud = db.doc('saves/main');
-    const sn = await cloud.get(); if (sn.metadata && sn.metadata.fromCache) return; if (sn.exists) { const d = sn.data(), o = JSON.parse(d.j); if (valid(o) && (!hadLocal && S.rev < 200 || o.rev > S.rev) && o.rev > 0) { S = merge(o); save(); onLoad(); } } cloudOK = true; if (S.rev) push();
-  } catch (e) { }
+// Tout reste dans l'appareil : la partie, une deuxième copie de secours et les sons personnels
+let dbP; const idb = () => dbP = dbP || new Promise((ok, no) => { const q = indexedDB.open('caisse-noire-2', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => { dbP = 0; no(q.error); }; });
+const dbDo = (mode, f) => idb().then(d => new Promise((ok, no) => { const t = d.transaction('k', mode), q = f(t.objectStore('k')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
+const dbGet = k => dbDo('readonly', s => s.get(k)), dbSet = (k, v) => dbDo('readwrite', s => s.put(v, k)), dbDel = k => dbDo('readwrite', s => s.delete(k));
+const copy2 = () => { cT = 0; try { dbSet('save', JSON.stringify(S)).catch(() => { }); } catch (e) { } };
+function save() { S.rev++; S.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (!cT) cT = setTimeout(copy2, 4000); }
+async function linkCopy(onLoad) { // si la première sauvegarde a disparu, la copie de secours prend le relais
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }
+  try { const o = JSON.parse(await dbGet('save') || 'null'); if (valid(o) && !hadLocal && S.rev < 200 && o.rev > 0) { S = merge(o); hadLocal = true; save(); onLoad(); } } catch (e) { }
 }
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pickOf = a => a[Math.floor(Math.random() * a.length)];
 const wearOf = f => WEAR.findIndex(w => f < w.max), nf = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g, ' ');
+// argent : dollars fictifs, 20 unités internes valent 1 $
+const usd = n => { const v = n / 20, d = Math.abs(v) >= 1000 ? 0 : 2; return v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u202f/g, '\u00a0') + '\u00a0$'; }, usdV = n => (n / 20).toFixed(2), unUsd = t => Math.round((parseFloat(String(t).replace(',', '.')) || 0) * 20), perMin = g => usd(g * 60) + '/min';
 const day = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
 const trend = (id, d = day()) => { const h = hash(id) % 1000 / 159; return 1 + .11 * Math.sin(h + d * .37) + .07 * Math.sin(h * 3 + d * 1.13) + .03 * Math.sin(h * 7 + d * 2.9); };
 function price(o, d) { const k = SK[o.s], w = WEAR[wearOf(o.f)].m; let p = k.base * w * (o.x ? 1.6 : 1) * trend(o.s, d); if (o.f < .01) p *= 1.25; if (k.st === 'heat') p *= .7 + blueShare(o.p) ** 3 * 5; return Math.max(1, Math.round(p)); }
@@ -25,7 +29,7 @@ function rollRar(w = RAR.map(r => r.p)) { let r = rnd(w.reduce((a, b) => a + b))
 const PITY = 40; function rollCase(cid) { S.pity++; let r = rollRar(); if (S.pity >= PITY) r = Math.max(r, 2); if (r > 1) S.pity = 0; return make(pickOf(CASE[cid].items[r])); } // jauge pleine : Classifié ou mieux
 const roll = (cid, w) => make(pickOf(CASE[cid].items[rollRar(w)]));
 const CAP = 500, addTo = (m, k, n = 1) => { m[k] = (m[k] || 0) + n; };
-// équipement : chaque objet équipé rapporte des crédits par seconde
+// équipement : chaque objet équipé rapporte de l'argent par seconde
 const KNIVES = ['karambit', 'butterfly', 'm9', 'bowie', 'stiletto', 'kukri'], slotOf = o => KNIVES.includes(SK[o.s].g) ? 'knife' : SK[o.s].g, SLOTS = ['knife', 'gloves', 'ak', 'm4', 'm4s', 'awp', 'ssg', 'glock', 'usp', 'deagle', 'mp9', 'mac', 'p90', 'nova', 'famas', 'aug', 'ump', 'p250'], slotName = s => s === 'knife' ? 'Couteau' : GUNS[s];
 const isEq = o => S.eq[slotOf(o)] === o.i, prot = o => !!(o.l || isEq(o));
 const stkBonus = o => (o.k || []).reduce((a, id) => a + (id ? [.02, .04, .08, .15][+id.slice(-1)] : 0), 0);
