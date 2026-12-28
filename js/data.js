@@ -159,19 +159,23 @@ for (const c of CASES) {
   if (c.gf) GFIN.forEach((f, j) => add('gloves', f, j));
 }
 // équilibre : une caisse rend en moyenne environ 92 % de son prix
+const HEAT = 1.105, heat = s => SK[s].st === 'heat' ? HEAT : 1; // bonus moyen des motifs bleus
+const wm = m => { let t = 0; for (let i = 0; i < 400; i++) { const q = (i + .5) / 400, f = m * (q < .03 ? q / .03 * .07 : q < .27 ? .07 + (q - .03) / .24 * .08 : q < .6 ? .15 + (q - .27) / .33 * .23 : q < .84 ? .38 + (q - .6) / .24 * .07 : .45 + (q - .84) / .16 * .55); t += WEAR.find(w => f < w.max).m; } return t / 400 * 1.06; };
 for (const c of CASES) {
-  const wm = m => { let t = 0; for (let i = 0; i < 400; i++) { const q = (i + .5) / 400, f = m * (q < .03 ? q / .03 * .07 : q < .27 ? .07 + (q - .03) / .24 * .08 : q < .6 ? .15 + (q - .27) / .33 * .23 : q < .84 ? .38 + (q - .6) / .24 * .07 : .45 + (q - .84) / .16 * .55); t += WEAR.find(w => f < w.max).m; } return t / 400 * 1.06; };
-  const ev = c.items.reduce((a, l, r) => a + RAR[r].p * l.reduce((t, s) => t + SK[s].base * wm(SK[s].max), 0) / l.length, 0);
+  const ev = c.items.reduce((a, l, r) => a + RAR[r].p * l.reduce((t, s) => t + SK[s].base * wm(SK[s].max) * heat(s), 0) / l.length, 0);
   c.items.flat().forEach(s => { SK[s].base *= c.price * .92 / ev; });
 }
 const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
 // caisses à part : gratuite, gants seuls, couteaux seuls. Elles réutilisent les skins des autres caisses.
-const every = f => Object.values(SK).filter(f).map(s => s.id), mean = l => l.reduce((a, s) => a + SK[s].base, 0) / l.length;
+const every = f => Object.values(SK).filter(f).map(s => s.id), fair = l => Math.round(l.reduce((a, s) => a + SK[s].base * wm(SK[s].max) * heat(s) / (SK[s].g === 'gloves' ? 1.06 : 1), 0) / l.length / .92);
 const knifeIds = every(s => s.r === 4 && s.g !== 'gloves'), gloveIds = every(s => s.g === 'gloves');
+// petits couteaux : les finitions les plus sobres, premier couteau à portée
+const smallIds = every(s => s.r === 4 && ['bowie', 'm9', 'stiletto', 'kukri'].includes(s.g) && ['Damas', 'Nuit polaire', 'Trempe bleue'].includes(s.n));
 const EXTRAS = [
   { id: 'recrue', n: 'Caisse Recrue', price: 0, c: '#56683f', k: '#d8dcc0', kn: [], w: [.85, .15, 0, 0, 0], items: [CASE.mistral.items[0], CASE.mistral.items[1], [], [], []] },
-  { id: 'gants', n: 'Caisse Gants', price: Math.round(mean(gloveIds)), c: '#6d3f6a', k: '#ffd9f4', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], gloveIds] },
-  { id: 'lames', n: 'Caisse Lames', price: Math.round(mean(knifeIds)), c: '#24272e', k: '#e4ae39', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], knifeIds] }
+  { id: 'gants', n: 'Caisse Gants', price: fair(gloveIds), c: '#6d3f6a', k: '#ffd9f4', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], gloveIds] },
+  { id: 'lames', n: 'Caisse Lames', price: fair(knifeIds), c: '#24272e', k: '#e4ae39', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], knifeIds] },
+  { id: 'canif', n: 'Caisse Canif', price: fair(smallIds), c: '#4a5a63', k: '#cfe9f5', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], smallIds] }
 ];
 for (const c of EXTRAS) CASE[c.id] = c;
 const CHARMS = { duck: ['Canard', '#ffcf2e'], dice: ['Dé pipé', '#e23b3b'], star: ['Étoile filante', '#ffe08a'], ghost: ['Petit fantôme', '#eef4ff'], gem: ['Gros caillou', '#3fe0ff'], shroom: ['Champignon', '#e8452f'], bomb: ['Mèche courte', '#24262b'], heart: ['Cœur vaillant', '#ff4d7d'] };

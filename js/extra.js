@@ -79,9 +79,12 @@ document.addEventListener('input', e => { if (e.target.id === 'cherche') { cherc
 // ---------- raccourcis et promo sur l'écran des caisses ----------
 const IC = { succes: 'M8 4h8v5a4 4 0 0 1-8 0zM8 5H4v2a3 3 0 0 0 4 3M16 5h4v2a3 3 0 0 1-4 3M12 13v4M8 20h8', vit: 'M4 20h16M6 20v-5h12v5M12 4l2.2 4.4 4.8.7-3.5 3.3', acc: 'M12 3l2.5 6 6.5.5-5 4.3 1.6 6.2L12 16.6 6.4 20l1.6-6.2-5-4.3 6.5-.5z', journal: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4', stats: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-7' };
 const tuiles = () => `<div class="tuiles">${[['succes', 'Succès'], ['vit', 'Vitrine'], ['acc', 'Accessoires'], ['journal', 'Journal'], ['stats', 'Stats']].map(([k, n]) => `<button data-a="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>${n}${k === 'succes' && aPrendre().length ? `<span>${aPrendre().length}</span>` : ''}</button>`).join('')}</div>`;
-const promoBox = () => { const c = CASE[promoId()]; return `<button class="promo" data-a="case" data-v="${c.id}" style="--c:${c.k}">${th('case|' + c.id)}<span><b>Promo du jour : ${c.n}</b><small><s>${usd(c.price)}</s> ${usd(boxPrice(c.id))} jusqu'à minuit</small></span></button>`; };
+const nextBox = () => { const l = Object.keys(LOCK).filter(lockLeft).sort((a, b) => LOCK[a] - LOCK[b])[0]; if (!l) return ''; const from = Math.max(0, ...Object.values(LOCK).filter(v => v <= S.st.open)); return `<button class="promo next" data-a="case" data-v="${l}">${th('case|' + l)}<span><b>Prochaine : ${CASE[l].n}</b><small>encore ${lockLeft(l)} ouverture${lockLeft(l) > 1 ? 's' : ''}</small><i><u style="width:${(S.st.open - from) / (LOCK[l] - from) * 100}%"></u></i></span></button>`; };
+const claim0 = ACT.claim;
+ACT.claim = v => { const n = S.st.open; claim0(v); const c = Object.keys(LOCK).find(k => LOCK[k] > n && LOCK[k] <= S.st.open); if (c) setTimeout(() => { toast(`Nouvelle caisse débloquée : ${CASE[c].n}`); SFX.unlock(); confetti('#8fe07f', 120); }, 2400); };
+const promoBox = () => { const c = CASE[promoId()]; if (!promoLeft()) return ''; return `<button class="promo" data-a="case" data-v="${c.id}" style="--c:${c.k}">${th('case|' + c.id)}<span><b>Promo du jour : ${c.n}</b><small><s>${usd(c.price)}</s> ${usd(boxPrice(c.id))}, encore ${promoLeft()} aujourd'hui</small></span></button>`; };
 const case0 = VIEW.case;
-VIEW.case = () => { case0(); const b = $('.rankbox', main); if (b) b.insertAdjacentHTML('beforebegin', tuiles() + promoBox()); };
+VIEW.case = () => { case0(); const b = $('.rankbox', main); if (b) b.insertAdjacentHTML('beforebegin', tuiles() + nextBox() + promoBox()); };
 
 // ---------- gros tirages : éclat et secousse ----------
 const scan0 = showScan;

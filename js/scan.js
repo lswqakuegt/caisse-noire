@@ -31,7 +31,7 @@ ACT.claim = v => {
   const p = v === 'paid' ? S.scan : scanFree; if (!p || busy) return;
   const cost = claimCost(p.c); if (S.coins < cost) { SFX.no(); return toast('Pas assez d’argent.'); }
   if (S.inv.length >= CAP) return toast('Inventaire plein : vends quelques objets.');
-  if (S.box[p.c] > 0) S.box[p.c]--; S.coins -= cost; S.st.spent += cost;
+  if (cost && inPromo(p.c)) { if (S.promoD !== day()) { S.promoD = day(); S.promoN = 0; } S.promoN++; } if (S.box[p.c] > 0) S.box[p.c]--; S.coins -= cost; S.st.spent += cost;
   if (v === 'paid') S.scan = null; else scanFree = null;
   NEW.clear(); if (!S.seen[p.o.s]) NEW.add(p.o.i); gain(p.o); S.st.open++; save(); head(); setBg(p.c); result([p.o], p.c);
 };

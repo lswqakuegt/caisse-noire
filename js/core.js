@@ -1,6 +1,6 @@
 // Cœur du jeu : sauvegarde, prix, tirages, sons. Aucun affichage ici.
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
-const KEY = 'caisse-noire-1', fresh = () => ({ v: 1, rev: 0, coins: 1000, stars: 3, xp: 0, lv: 1, inv: [], uid: 1, tap: 0, auto: 0, crit: 0, cap: 0, box: { mistral: 3, bitume: 1 }, key: { mistral: 3, bitume: 1 }, eq: {}, stk: {}, op: null, trd: [], offers: null, pack: 0, packL: null, wheel: 0, streak: 0, medal: 0, px: 0, pt: [], pity: 0, q: null, ms: {}, sp: 1, sellb: 0, hap: 1, seen: {}, ch: {}, claim: {}, done: {}, bought: [], free: 0, term: null, hold: 0, last: Date.now(), snd: 1, fast: 0, st: { open: 0, sell: 0, contract: 0, upg: 0, click: 0, bomb: 0, duel: 0, trade: 0, ops: 0, stick: 0, jack: 0, kills: 0, spent: 0, won: 0, best: null, rar: [0, 0, 0, 0, 0] } });
+const KEY = 'caisse-noire-1', fresh = () => ({ v: 1, rev: 0, log: [], hist: [], vit: [], ach: {}, promoD: 0, promoN: 0, coins: 1000, stars: 3, xp: 0, lv: 1, inv: [], uid: 1, tap: 0, auto: 0, crit: 0, cap: 0, box: { mistral: 3, bitume: 1 }, key: { mistral: 3, bitume: 1 }, eq: {}, stk: {}, op: null, trd: [], offers: null, pack: 0, packL: null, wheel: 0, streak: 0, medal: 0, px: 0, pt: [], pity: 0, q: null, ms: {}, sp: 1, sellb: 0, hap: 1, seen: {}, ch: {}, claim: {}, done: {}, bought: [], free: 0, term: null, hold: 0, last: Date.now(), snd: 1, fast: 0, st: { open: 0, sell: 0, contract: 0, upg: 0, click: 0, bomb: 0, duel: 0, trade: 0, ops: 0, stick: 0, jack: 0, kills: 0, spent: 0, won: 0, best: null, rar: [0, 0, 0, 0, 0] } });
 const valid = o => o && o.v === 1 && Array.isArray(o.inv) && Number.isFinite(o.coins);
 const merge = o => { const f = fresh(), s = { ...f, ...o, st: { ...f.st, ...o.st } }; s.inv = s.inv.filter(i => SK[i.s]); for (const k in s.eq) if (!s.inv.some(o => o.i === s.eq[k])) delete s.eq[k]; return s; };
 let S = fresh(), hadLocal = false, cT = 0;
@@ -40,7 +40,8 @@ const kitGain = () => { const l = kit(); return l.reduce((a, o) => a + itemGain(
 function bestKit() { const b = {}; for (const o of S.inv) { const s = slotOf(o); if (!b[s] || itemGain(o) > itemGain(b[s])) b[s] = o; } for (const s in b) S.eq[s] = b[s].i; }
 const OPS = [['Reconnaissance', 5, 150, 1, 1], ['Escorte', 30, 800, 3, 2], ['Opération de nuit', 240, 5000, 8, 5]];
 const PROMOS = ['mistral', 'bitume', 'kitsune', 'givre', 'orage', 'carnaval', 'abysse', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
-const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (c === promoId() ? .7 : 1)), lack = (c, n) => Math.max(0, n - (S.box[c] || 0)) * boxPrice(c) + Math.max(0, n - (S.key[c] || 0)) * keyPrice(c);
+const PROMO_MAX = 5, promoLeft = () => PROMO_MAX - (S.promoD === day() ? S.promoN : 0), inPromo = c => c === promoId() && promoLeft() > 0;
+const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (inPromo(c) ? .7 : 1)), lack = (c, n) => Math.max(0, n - (S.box[c] || 0)) * boxPrice(c) + Math.max(0, n - (S.key[c] || 0)) * keyPrice(c);
 const RANKS = ['Recrue', 'Soldat', 'Caporal', 'Sergent', 'Adjudant', 'Major', 'Lieutenant', 'Capitaine', 'Commandant', 'Colonel', 'Général'];
 const rollStk = () => pickOf(Object.keys(STK)) + rollRar([.7992, .1598, .032, .009]), STKC = ['#4b69ff', '#8847ff', '#d32ce6', '#e4ae39'], stkName = id => STK[id.slice(0, -1)][0] + (TIER[+id.slice(-1)] ? ` (${TIER[+id.slice(-1)]})` : '');
 // objet dont le prix est proche d'une valeur

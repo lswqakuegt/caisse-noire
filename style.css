@@ -129,6 +129,8 @@ nav button[aria-current=page]{background:linear-gradient(rgba(255,255,255,.2),tr
 .v3bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.v3bar .btn{padding:12px 2px;font-size:14px;min-width:0}
 .v3bar .btn[aria-pressed=false]{filter:grayscale(1) brightness(.7)}.v3tip{margin:10px 0 0;font-size:13px;opacity:.55}
 .v3open{display:block;width:100%;margin:8px 0}
+.v3look{width:100%;margin:0 0 8px;font-size:18px}
+.promo.next{background:linear-gradient(100deg,#183222,#1b232c 70%)}.next span{flex:1;min-width:0}.promo.next small{color:#a5e59a}.next i{display:block;height:5px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.next u{display:block;height:100%;background:#6cc25f}
 .it samp{display:inline;position:static;font:inherit;font-size:10px}.it samp.up_{color:#8fe07f}.it samp.down_{color:#ff6b61}
 .tuiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 0}
 .tuiles button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0 8px;border:0;border-radius:8px;background:#1b232c;color:inherit;font:600 12px "Saira Condensed",sans-serif;min-width:0}
