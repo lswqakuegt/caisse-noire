@@ -47,19 +47,19 @@ async function spin(el, cells, idx, W, ms, onTick) {
 // ---------- ouverture : clé, serrure, couvercle, roulette ----------
 async function openCase(cid, n, free) {
   const c = CASE[cid]; if (busy) return; if (!free && lockLeft(cid)) return toast(`Encore ${lockLeft(cid)} caisses à ouvrir pour la débloquer.`); if (S.inv.length + n > CAP) return toast('Inventaire plein : vends quelques objets.');
-  if (!free) { const p = lack(cid, n); if (S.coins < p) { SFX.no(); return toast('Pas assez d’argent.'); } S.coins -= p; S.st.spent += p; S.box[cid] = Math.max(0, (S.box[cid] || 0) - n); S.key[cid] = Math.max(0, (S.key[cid] || 0) - n); } else S.free = Date.now() + 6e5;
+  if (!free) { const p = lack(cid, n); if (S.coins < p) { SFX.no(); return toast('Pas assez d’argent.'); } if (p && inPromo(cid)) usePromo(cid); S.coins -= p; S.st.spent += p; S.box[cid] = Math.max(0, (S.box[cid] || 0) - n); S.key[cid] = Math.max(0, (S.key[cid] || 0) - n); } else S.free = Date.now() + 6e5;
   busy = true; const got = [...Array(n)].map(() => rollCase(cid)); NEW.clear(); for (const o of got) { if (!S.seen[o.s]) NEW.add(o.i); gain(o); } S.st.open += n; save(); head(); buzz(2); const spd = auto ? 3 : S.sp || 1, top = Math.max(...got.map(o => SK[o.s].r)), hint = top > 1 && Math.random() < .65, glowR = hint ? 2 + Math.floor(rnd(top - 1)) : 0; setBg(cid);
   if (S.fast) { busy = false; return result(got, cid, free); }
   show(over, `<div class="rays"></div><div class="stage cine"></div><p class="big cap">${c.n}</p><button class="btn ghost" data-a="skip">Passer</button>`); over._skip = 0; over._back = null;
   await ready((c.w ? c.items.flat() : c.items.slice(0, 4).flat()).map(s => s + '|0')); over._pre = null;
   if (n === 1) { const m = mdl(got[0]); live.pivot.add(m); live.size(8, 8); live.draw(); live.pivot.remove(m); over._pre = { i: got[0].i, m }; } // l'arme gagnée est prête avant la fin, donc aucun à-coup
-  const m = crateModel(c), u = m.userData, k = keyModel(c.k); k.scale.setScalar(.92); u.g.add(k); k.position.set(4, 2, 6); mount($('.stage', over), m, 0); live.pivot.rotation.set(.24, -.5, 0);
+  const m = crateModel(c), u = m.userData, k = keyModel(c.k); k.scale.setScalar(.92); u.g.add(k); k.position.set(4, 2, 6); k.visible = false; mount($('.stage', over), m, 0); live.pivot.rotation.set(.24, -.5, 0);
   hush = true; const done = {}, once = (q, f) => { if (!done[q]) { done[q] = 1; f(); } }, seg01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), so = t => t * t * (3 - 2 * t), P = live.pivot;
   await anim(3300 / [1, 1.6, 2.7][spd - 1], t => {
     if (over._skip) return false; const a = so(seg01(t, 0, .26)), b = so(seg01(t, .28, .38)), r = so(seg01(t, .43, .55)), o = seg01(t, .68, .95), lo = 1 - (1 - o) ** 3;
     P.rotation.y = -.5 + a * .42 - lo * .06; P.rotation.x = .24 + lo * .2; P.scale.setScalar(1 + a * .22 + lo * .5); P.position.y = -lo * .55;
     k.position.set((1 - a) * 3.4, -.12 + (1 - a) * 2.2, 3.25 + (1 - a) * 3.2 - b * 1.05); k.rotation.set((1 - a) * .9, (1 - a) * 1.5, -r * Math.PI / 2); u.slot.rotation.z = -r * Math.PI / 2;
-    if (t > .29) once('in', SFX.keyin); if (t > .44) once('tu', SFX.turn); for (const i of [0, 1]) { const q = so(seg01(t, .57 + i * .035, .64 + i * .035)); u.latch[i].rotation.x = -q * 1.5; if (t > .58 + i * .035) once('l' + i, SFX.latch); }
+    if (t > .44) once('tu', SFX.turn); for (const i of [0, 1]) { const q = so(seg01(t, .57 + i * .035, .64 + i * .035)); u.latch[i].rotation.x = -q * 1.5; if (t > .58 + i * .035) once('l' + i, SFX.latch); }
     if (t > .66) once('lid', () => { SFX.lid(); buzz(2); if (hint) { u.glow.color.set(RAR[glowR].c); u.beam.color.set(RAR[glowR].c); $('.rays', over).style.setProperty('--rc', RAR[glowR].c); SFX.hint(glowR); const e = $('.cap', over); e.textContent = 'La caisse brille…'; e.style.color = RAR[glowR].c; } $('.rays', over).classList.add('on'); }); u.lid.rotation.x = -1.95 * lo; u.glow.opacity = Math.min(1, o * 2); u.beam.opacity = o * .5; u.g.position.x = t > .43 && t < .67 ? Math.sin(t * 700) * .018 : 0;
   });
   u.lid.rotation.x = -1.95; u.glow.opacity = 1; u.beam.opacity = .5; k.visible = false; P.scale.setScalar(1.72); P.position.y = -.55; P.rotation.set(.44, -.14, 0); live.draw();
@@ -70,7 +70,7 @@ async function openCase(cid, n, free) {
   await wait(over._skip || spd > 2 ? 120 : 420); hush = false; busy = false; if (jobs.size) pump = pump || requestAnimationFrame(work); result(got, cid, free);
 }
 const buyBox = () => '';
-const dockBox = () => { const w = S.scan && CASE[cur].price, l = !w && lockLeft(cur), p = claimCost(cur); return `<button class="btn go w tall main" data-a="open" ${l ? 'disabled' : ''}>${w ? 'Voir le scan' : 'Scanner'}<small>${w ? 'un objet attend' : l ? 'encore ' + l + ' caisses' : p ? 'puis ' + usd(p) + ' pour récupérer' : 'gratuit'}</small></button>`; };
+const dockBox = () => { const w = S.scan && CASE[cur].price, l = !w && lockLeft(cur), p = claimCost(cur); const r = S.roue && !w; return `<div class="mode">${[[0, 'Scanner'], [1, 'Roulette']].map(([v, n]) => `<button data-a="mode" data-v="${v}" aria-pressed="${v === (S.roue || 0)}">${n}</button>`).join('')}</div><button class="btn go w tall main" data-a="open" ${l ? 'disabled' : ''}>${w ? 'Voir le scan' : r ? 'Ouvrir' : 'Scanner'}<small>${w ? 'un objet attend' : l ? 'encore ' + l + ' caisses' : !p ? 'gratuit' : r ? usd(p) : 'puis ' + usd(p) + ' pour récupérer'}</small></button>`; };
 const buyAgain = () => { $('#dock').innerHTML = dockBox(); $('#buy').innerHTML = buyBox(); const q = $('.pick [aria-pressed=true] small'), a = S.box[cur] || 0, b = S.key[cur] || 0; if (q) q.textContent = `${a} caisse${a > 1 ? 's' : ''}, ${b} clé${b > 1 ? 's' : ''}`; head(); };
 VIEW.case = () => {
   const c = CASE[cur], left = S.free - Date.now(); $('#dock').innerHTML = dockBox();
@@ -199,6 +199,7 @@ async function runDuel() {
 
 // ---------- actions ----------
 Object.assign(ACT, {
+  mode(v) { if (busy) return; S.roue = +v; save(); $('#dock').innerHTML = dockBox(); },
   gclaim() { const i = S.guide || 0; if (i >= STEPS.length || !STEPS[i][1]()) return; S.guide = i + 1; giveKey('bitume'); S.stars++; save(); SFX.win(1); toast(S.guide === STEPS.length ? 'Premiers pas terminés, bravo !' : 'Cadeau ajouté'); draw(1); },
   bbox() { const p = boxPrice(cur); if (S.coins < p) { SFX.no(); return toast('Pas assez d’argent.'); } S.coins -= p; S.st.spent += p; addTo(S.box, cur); save(); SFX.coin(); buyAgain(); }, bkey() { const p = keyPrice(cur); if (S.coins < p) { SFX.no(); return toast('Pas assez d’argent.'); } S.coins -= p; S.st.spent += p; addTo(S.key, cur); save(); SFX.coin(); buyAgain(); },
   best() { bestKit(); save(); SFX.latch(); SFX.ok(); draw(1); }, equip(v) { const o = find(v), s = slotOf(o); if (isEq(o)) delete S.eq[s]; else S.eq[s] = o.i; save(); SFX.latch(); inspect(o); }, slot(v) { const l = S.inv.filter(o => slotOf(o) === v).sort((a, b) => itemGain(b) - itemGain(a)); if (!l.length) return toast(`Aucun objet pour l'emplacement ${slotName(v)}.`); show(sheet, `${X('sheet')}<h2>${slotName(v)}</h2><div class="grid">${l.slice(0, 80).map(o => card(o, 'eqs', '+' + perMin(itemGain(o)), isEq(o) ? 'on' : '')).join('')}</div>${S.eq[v] ? `<button class="btn gap" data-a="uneq" data-v="${v}">Vider l'emplacement</button>` : ''}`); }, eqs(v) { const o = find(v); S.eq[slotOf(o)] = o.i; save(); SFX.latch(); close(sheet); }, uneq(v) { delete S.eq[v]; save(); close(sheet); },
