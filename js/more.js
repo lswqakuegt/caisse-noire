@@ -5,14 +5,14 @@ function confetti(c, n) {
   anim(2600, k => { x.clearRect(0, 0, w, h); for (const p of P) { p.vx *= .975; p.vy = p.vy * .975 + .24; p.x += p.vx; p.y += p.vy; p.r += p.q; x.globalAlpha = Math.min(1, (1 - k) * 2.2); x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }).then(() => el.remove());
 }
 // images 3D déjà fabriquées, rangées dans un seul fichier gardé par le téléphone
-const PACK = 'img/pack4.bin', PCACHE = 'caisse-noire-img-4', keep = () => { };
+const PACKS = [['img/pack4.bin', 13.4e6], ['img/pack5.bin',3.2e6]], PCACHE = 'caisse-noire-img-4', keep = () => { };
 async function stored(u, T, onp = keep) { // fichier gardé dans l'appareil après le premier téléchargement
   let b = null, box = null; try { box = await caches.open(PCACHE); const r = await box.match(u); if (r) b = await r.blob(); } catch (e) { }
   if (!b) { const r = await fetch(u); if (!r.ok) throw 0; const R = r.body && r.body.getReader(), l = []; if (R) { let n = 0; for (; ;) { const { done, value } = await R.read(); if (done) break; l.push(value); n += value.length; onp(Math.min(.99, n / T)); } b = new Blob(l); } else b = await r.blob(); try { box && await box.put(u, new Response(b)); } catch (e) { } } return b;
 }
 async function loadPack(onp) {
-  const pr = [0, 0], up = i => p => { pr[i] = p; onp(pr[0] * .8 + pr[1] * .2); }; const arms = loadArms(u => stored(u, 3e6, up(1)).then(b => b.arrayBuffer())), b = await stored(PACK, 13.4e6, up(0));
-  const n = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), ix = JSON.parse(await b.slice(4, 4 + n).text()); for (const k in ix) cache.set(k, URL.createObjectURL(b.slice(4 + n + ix[k][0], 4 + n + ix[k][0] + ix[k][1], 'image/webp'))); await arms; return true;
+  const pr = [0, 0, 0, 0], W = [.7, .13, .14, .03], up = i => p => { pr[i] = p; onp(pr.reduce((a, v, j) => a + v * W[j], 0)); }; const arms = loadArms(u => stored(u, u === ARMS[0] ? 3e6 : 5e5, up(u === ARMS[0] ? 2 : 3)).then(b => b.arrayBuffer()));
+  await Promise.all(PACKS.map(async ([u, t], i) => { const b = await stored(u, t, up(i)), n = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), ix = JSON.parse(await b.slice(4, 4 + n).text()); for (const k in ix) cache.set(k, URL.createObjectURL(b.slice(4 + n + ix[k][0], 4 + n + ix[k][0] + ix[k][1], 'image/webp'))); })); await arms; return true;
 }
 const warm = ks => { for (const k of ks) if (!cache.has(k) && !jobs.has(k)) jobs.set(k, []); if (jobs.size && !pump) pump = requestAnimationFrame(work); };
 
@@ -163,7 +163,7 @@ ${S.pack ? `<button class="btn go gap tall" style="width:100%;display:flex" data
 <div class="pan"><h3>Tes breloques</h3><div class="grid">${Object.keys(CHARMS).map(k => `<div class="it ${S.ch[k] ? '' : 'un'}" style="--c:#8fd0ff">${th('charm|' + k)}<b>${CHARMS[k][0]}</b><small>${S.ch[k] || 0} en stock</small></div>`).join('')}</div></div>`;
 };
 const GIFT = { box: g => [th('case|' + g.c), CASE[g.c].n, `${g.n} offerte${g.n > 1 ? 's' : ''}`, '#6cc25f'], skin: g => [th(g.o.s + '|' + wearOf(g.o.f)), GUNS[SK[g.o.s].g], SK[g.o.s].n, RAR[SK[g.o.s].r].c], stk: g => [stkPic(g.id), stkName(g.id), 'Sticker', STKC[+g.id.slice(-1)]], charm: g => [th('charm|' + g.id), CHARMS[g.id][0], 'Breloque', '#8fd0ff'], coins: g => [th('key|bitume'), usd(g.n), 'Dollars', '#e6c778'] };
-function mkPack() { const L = Math.min(20, S.lv), k = near(40 * L ** 1.5, 15 * L), a = [{ k: 'box', c: L > 12 ? pickOf(['orage', 'carnaval', 'abysse']) : L > 5 ? pickOf(['kitsune', 'givre', 'orage']) : pickOf(['bitume', 'kitsune']), n: 1 + Math.floor(rnd(2)) }, { k: 'skin', o: { s: k.s, f: k.f, p: k.p, x: 0 } }, Math.random() < .5 ? { k: 'stk', id: rollStk() } : { k: 'charm', id: pickOf(Object.keys(CHARMS)) }, { k: 'coins', n: 300 * L }]; return a.sort(() => Math.random() - .5); }
+function mkPack() { const L = Math.min(20, S.lv), k = near(40 * L ** 1.5, 15 * L), a = [{ k: 'box', c: L > 12 ? pickOf(['orage', 'carnaval', 'volcan', 'abysse']) : L > 5 ? pickOf(['kitsune', 'givre', 'orage']) : pickOf(['bitume', 'garnison', 'kitsune']), n: 1 + Math.floor(rnd(2)) }, { k: 'skin', o: { s: k.s, f: k.f, p: k.p, x: 0 } }, Math.random() < .5 ? { k: 'stk', id: rollStk() } : { k: 'charm', id: pickOf(Object.keys(CHARMS)) }, { k: 'coins', n: 300 * L }]; return a.sort(() => Math.random() - .5); }
 let pSel = []; function drawPackage() { show(over, `${X('over')}<div class="center"><h1 class="ttl">Colis de niveau</h1><p class="mut">Choisis 2 cadeaux sur 4</p><div class="grid two">${S.packL.map((g, i) => { const [im, a, b, c] = GIFT[g.k](g); return `<button class="it tile ${pSel.includes(i) ? 'on' : ''}" style="--c:${c}" data-a="pksel" data-v="${i}">${im}<b>${a}</b><small>${b}</small></button>`; }).join('')}</div></div><button class="btn go tall" data-a="packok" ${pSel.length === 2 ? '' : 'disabled'}>Prendre ces 2 cadeaux</button>`, '#5b7a4b'); }
 
 // ---------- jeux ----------
@@ -239,7 +239,7 @@ addEventListener('resize', () => { if (AFTER[gameSeg] && tab === 'game' && !busy
 
 // ---------- démarrage ----------
 (async () => {
-  const bar = p => { const m = $('.boot'); if (m) m.innerHTML = `Préparation du jeu, une seule fois<br><b>${Math.round(p * 100)} %</b><span class="bar"><i style="width:${p * 100}%"></i></span>`; }; let ok = false; try { ok = await loadPack(bar); } catch (e) { }
+  const bar = p => { const m = $('.boot p'); if (m) m.innerHTML = `Préparation du jeu, une seule fois<br><b>${Math.round(p * 100)} %</b><span class="bar"><i style="width:${p * 100}%"></i></span>`; }; let ok = false; try { ok = await loadPack(bar); } catch (e) { }
   if (ok) { cache.set('decor_ok', 1); $('#scene').classList.add('baked'); try { indexedDB.deleteDatabase('caisse-noire'); } catch (e) { } } else { cache.set('decor', backdrop(mini().r)); mini().size(330, 206); $('#scene').style.backgroundImage = `url(${cache.get('decor')})`; }
   setBg(cur); boot();
   const d = new Date(), md = d.getMonth() * 100 + d.getDate(); if (md >= 1115 || md <= 5) { const f = document.createElement('div'); f.id = 'snow'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = [...Array(12)].map(() => `<i style="left:${rnd(4, 96)}%;--s:${rnd(2, 5)}px;--d:${rnd(-30, 30)}px;animation-duration:${rnd(6, 13)}s;animation-delay:${-rnd(13)}s"></i>`).join(''); $('#veil').after(f); } // neige pendant les fêtes

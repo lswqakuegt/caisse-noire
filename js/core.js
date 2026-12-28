@@ -30,7 +30,7 @@ const PITY = 40; function rollCase(cid) { const w = CASE[cid].w; if (w) return m
 const roll = (cid, w) => make(pickOf(CASE[cid].items[rollRar(w)]));
 const CAP = 500, addTo = (m, k, n = 1) => { m[k] = (m[k] || 0) + n; };
 // équipement : chaque objet équipé rapporte de l'argent par seconde
-const KNIVES = ['karambit', 'butterfly', 'm9', 'bowie', 'stiletto', 'kukri'], slotOf = o => KNIVES.includes(SK[o.s].g) ? 'knife' : SK[o.s].g, SLOTS = ['knife', 'gloves', 'ak', 'm4', 'm4s', 'awp', 'ssg', 'glock', 'usp', 'deagle', 'mp9', 'mac', 'p90', 'nova', 'famas', 'aug', 'ump', 'p250'], slotName = s => s === 'knife' ? 'Couteau' : GUNS[s];
+const KNIVES = ['karambit', 'butterfly', 'm9', 'bowie', 'stiletto', 'kukri'], slotOf = o => KNIVES.includes(SK[o.s].g) ? 'knife' : SK[o.s].g, SLOTS = ['knife', 'gloves', 'ak', 'm4', 'm4s', 'awp', 'ssg', 'glock', 'usp', 'deagle', 'mp9', 'mac', 'p90', 'nova', 'famas', 'aug', 'ump', 'p250', 'galil', 'sg553', 'mp7', 'g3sg1', 'duals', 'negev'], slotName = s => s === 'knife' ? 'Couteau' : GUNS[s];
 const isEq = o => S.eq[slotOf(o)] === o.i, prot = o => !!(o.l || isEq(o));
 const stkBonus = o => (o.k || []).reduce((a, id) => a + (id ? [.02, .04, .08, .15][+id.slice(-1)] : 0), 0);
 const itemGain = o => price(o) ** .55 * .02 * (1 + (o.h ? .1 : 0) + stkBonus(o)) * (o.x ? 1.15 : 1);
@@ -39,7 +39,7 @@ function setBonus(l = kit()) { const m = {}; l.forEach(o => addTo(m, SK[o.s].c))
 const kitGain = () => { const l = kit(); return l.reduce((a, o) => a + itemGain(o), 0) * (1 + setBonus(l).b) * (1 + S.medal * .1); };
 function bestKit() { const b = {}; for (const o of S.inv) { const s = slotOf(o); if (!b[s] || itemGain(o) > itemGain(b[s])) b[s] = o; } for (const s in b) S.eq[s] = b[s].i; }
 const OPS = [['Reconnaissance', 5, 150, 1, 1], ['Escorte', 30, 800, 3, 2], ['Opération de nuit', 240, 5000, 8, 5]];
-const PROMOS = ['mistral', 'bitume', 'kitsune', 'givre', 'orage', 'carnaval', 'abysse', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
+const PROMOS = ['mistral', 'bitume', 'garnison', 'kitsune', 'givre', 'orage', 'carnaval', 'volcan', 'abysse', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
 const PROMO_MAX = 5, promoLeft = () => PROMO_MAX - (S.promoD === day() ? S.promoN : 0), inPromo = c => c === promoId() && promoLeft() > 0;
 const usePromo = c => { if (S.promoD !== day()) { S.promoD = day(); S.promoN = 0; } S.promoN++; };
 const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (inPromo(c) ? .7 : 1)), lack = (c, n) => Math.max(0, n - (S.box[c] || 0)) * boxPrice(c) + Math.max(0, n - (S.key[c] || 0)) * keyPrice(c);

@@ -11,7 +11,7 @@ const WEAR = [
   { n: 'Testée sur le terrain', s: 'TT', max: .38, m: .9 }, { n: 'Usée', s: 'U', max: .45, m: .78 },
   { n: 'Marquée au combat', s: 'MC', max: 1.01, m: .65 }
 ];
-const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', aug: 'AUG', ump: 'UMP-45', p250: 'P250', stiletto: 'Stylet', kukri: 'Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
+const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', galil: 'Galil AR', sg553: 'SG 553', mp7: 'MP7', g3sg1: 'G3SG1', duals: 'Dual Berettas', negev: 'Negev', aug: 'AUG', ump: 'UMP-45', p250: 'P250', stiletto: 'Stylet', kukri: 'Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
 // arme | nom | motif | couleurs | usure max ; 5 militaires, 4 restreints, 3 classifiés, 2 secrets
 const CASES = [
   { id: 'mistral', n: 'Caisse Mistral', price: 60, c: '#3d6d8a', k: '#e8c36a', kn: ['bowie'], gf: 0, s: `
@@ -44,6 +44,21 @@ awp|Bombe aérosol|splat|#e8e6df,#ff5a1f,#2867ff
 usp|Dernier métro|circuit|#10222b,#54e0a6,#f7f2d9
 ak|Mur porteur|splat|#1b1c1f,#ff4b2b,#ffd23e
 m4|Molosse|jaws|#3a3f44,#c22a22,#f5efe0` },
+  { id: 'garnison', n: 'Caisse Garnison', price: 180, c: '#5d6b3a', k: '#f0d48a', kn: ['kukri'], gf: 0, s: `
+galil|Sac de sable|camo|#b7a27a,#8a7650,#5f5238
+mp7|Rangers|topo|#3b3f36,#7c8468,#b9b28f
+duals|Paire de dés|dots|#20242a,#f2efe4,#c23b2e
+negev|Barbelé|hex|#4a4f45,#8f967f,#23261f
+sg553|Treillis|camo|#4c5b33,#7d8a4e,#2b3020
+g3sg1|Guérite|stripes|#e9e2cf,#b5322a,#3a3d33
+mp7|Fusée éclairante|rays|#2a1210,#ff6a2a,#ffe08a
+galil|État-major|topo|#e8ddbd,#5c8a5a,#b0563a
+duals|Clairon|damask|#6e1d1f,#e6b84a,#f6e6bd
+negev|Couvre-feu|smoke|#11151f,#3d5f8a,#f0b24a
+sg553|Faucon|scales|#4a3420,#d99a3c,#f4e8cf
+g3sg1|Sentinelle|circuit|#10201a,#59e08a,#f0e6b8
+galil|Chien de garde|jaws|#39402c,#c7361f,#f6f0dc
+duals|Frères d'armes|tri|#12305a,#f3f1ea,#d8323a` },
   { id: 'kitsune', n: 'Caisse Kitsuné', price: 260, c: '#8f2436', k: '#f0d9b0', kn: ['karambit'], gf: 0, s: `
 mp9|Origami|tri|#c94a4a,#f3e7d6,#7a2230
 glock|Encre|smoke|#e9e4d8,#1b1b1f,#77747a
@@ -104,6 +119,21 @@ aug|Paon|scales|#0b3954,#17b890,#ffd23f
 p90|Grand huit|neon|#1a0b2e,#ff3fa4,#ffe14a
 awp|Reine de la nuit|flowers|#1b0f33,#ff4fd8,#ffd84a
 ak|Feu d'artifice|splat|#0e0b24,#ff3c78,#39e6ff` },
+  { id: 'volcan', n: 'Caisse Volcan', price: 1200, c: '#5e1f16', k: '#ff9a3a', kn: ['butterfly', 'stiletto'], gf: 1, s: `
+mp7|Basalte|hex|#1c1d20,#4c4f55,#0e0f11
+galil|Cendre|smoke|#2b2b2e,#8b8784,#d8cfc4
+negev|Soufre|marble|#d8c22a,#f6ee9a,#6a5a12
+sg553|Pierre ponce|dots|#b9b1a6,#8a8279,#e9e3d8
+g3sg1|Coulée|waves|#1a0e0c,#e2481a,#ffb23a
+duals|Braise|splat|#17100f,#ff5a1f,#ffc04a
+mp7|Geyser|fade|#0c3a4a,#3fd6d0,#ffb45a
+galil|Obsidienne|tri|#0c0c12,#3a2f55,#8f7ad6
+sg553|Magma|marble|#1b0a08,#ff5a1a,#ffd45a
+negev|Éruption|splat|#1c0d12,#ff3b1f,#ffd23e
+g3sg1|Fumerolle|neon|#160b12,#ff6a1a,#ff2d6f
+mp7|Salamandre|scales|#14110e,#ffb81f,#e0401a
+duals|Phénix|flowers|#2a0a10,#ff6a1f,#ffe08a
+ak|Cœur de lave|marble|#0e0606,#ff3d0a,#ffd84a` },
   { id: 'abysse', n: 'Caisse Abysse', price: 1500, c: '#0f4a4f', k: '#58ffd0', kn: ['karambit', 'butterfly'], gf: 1, s: `
 usp|Plancton|dots|#07262e,#36e0b5,#c7ffe9
 nova|Épave|camo|#3e2c22,#8d5a34,#4d7a74
@@ -146,7 +176,7 @@ for (const c of CASES) {
   c.items = [[], [], [], [], []];
   c.s.trim().split('\n').forEach((l, i) => {
     const [g, n, st, col] = l.split('|'), r = i < 5 ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3, id = c.id + i;
-    const big = { ak: 1.25, awp: 1.25, m4: 1.1, m4s: 1.1, nova: .75, mp9: .85, mac: .85, ump: .85, famas: .95, p250: .9 }[g] || 1;
+    const big = { ak: 1.25, awp: 1.25, m4: 1.1, m4s: 1.1, nova: .75, mp9: .85, mac: .85, ump: .85, famas: .95, p250: .9, galil: .95, mp7: .9, g3sg1: .95, duals: .9, negev: .8 }[g] || 1;
     SK[id] = { id, g, n, st, col: col.split(','), r, c: c.id, max: st === 'fade' ? .4 : st === 'neon' || st === 'circuit' ? .7 : 1, base: c.price * RAR[r].v * big };
     c.items[r].push(id);
   });
