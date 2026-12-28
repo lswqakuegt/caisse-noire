@@ -86,6 +86,34 @@ const promoBox = () => { const c = CASE[promoId()]; if (!promoLeft()) return '';
 const case0 = VIEW.case;
 VIEW.case = () => { case0(); const b = $('.rankbox', main); if (b) b.insertAdjacentHTML('beforebegin', tuiles() + nextBox() + promoBox()); };
 
+// ---------- albums : un par caisse, les manquants en silhouette ----------
+const PRIME = [5, 10, 15, 25, 40]; // étoiles pour une rareté complète
+let album = null;
+const vus = l => l.filter(s => S.seen[s]).length;
+const primeDue = c => RAR.some((r, i) => c.items[i].length && !S.pal[c.id + i] && vus(c.items[i]) === c.items[i].length) || !S.done[c.id] && vus(c.items.flat()) === c.items.flat().length;
+function albums() {
+  const tout = CASES.flatMap(c => c.items.flat());
+  return `<div class="row sp gap"><h2>${vus(tout)} sur ${tout.length}</h2><small>skins découverts</small></div><div class="bar"><i style="width:${vus(tout) / tout.length * 100}%"></i></div><div class="albums">${CASES.map(c => { const l = c.items.flat(), n = vus(l); return `<button data-a="album" data-v="${c.id}" style="--c:${c.k}">${th('case|' + c.id)}<b>${c.n.replace(/^(Caisse|Collection) /, '')}</b><small>${n} sur ${l.length}</small><i><u style="width:${n / l.length * 100}%"></u></i>${primeDue(c) ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div>`;
+}
+function pageAlbum() {
+  const c = CASE[album], l = c.items.flat(), n = vus(l);
+  return `<div class="row gtop"><button class="btn" data-a="album" data-v="" aria-label="Tous les albums">${ic('back')}</button><h2>${c.n}</h2></div><div class="row sp"><small>${n} sur ${l.length} découverts</small></div><div class="bar"><i style="width:${n / l.length * 100}%"></i></div>${n === l.length && !S.done[c.id] ? `<button class="btn go gap" style="width:100%" data-a="dex" data-v="${c.id}">Album complet : prendre 25 étoiles</button>` : ''}${[4, 3, 2, 1, 0].filter(i => c.items[i].length).map(i => { const a = c.items[i], k = vus(a), plein = k === a.length; return `<div class="rang" style="--c:${RAR[i].c}"><b>${RAR[i].n}</b><small>${k} sur ${a.length}</small>${S.pal[c.id + i] ? '<em>Récompense prise</em>' : plein ? `<button class="btn go" data-a="albumprime" data-v="${i}">${ic('star')}${PRIME[i]}</button>` : `<em>${ic('star')}${PRIME[i]} si complet</em>`}</div><div class="grid">${a.map(s => `<button class="it r${i} ${S.seen[s] ? '' : 'manque'}" style="--c:${RAR[i].c}" data-a="albumvoir" data-v="${s}">${th(s + '|0')}<b>${GUNS[SK[s].g]}</b><small>${SK[s].n}</small></button>`).join('')}</div>`; }).join('')}`;
+}
+function albumVoir(sid) {
+  const k = SK[sid], c = CASE[k.c], l = S.inv.filter(o => o.s === sid).sort((a, b) => price(b) - price(a)); if (l.length) return inspect(l[0]);
+  const p = c.hidden ? 0 : RAR[k.r].p / c.items[k.r].length * 100, lk = lockLeft(c.id);
+  show(sheet, `${X('sheet')}<div class="fiche${S.seen[sid] ? '' : ' manque'}">${th(sid + '|0')}</div><div class="drop"><span class="tag" style="--c:${RAR[k.r].c}">${RAR[k.r].n}</span><h2>${GUNS[k.g]} | ${k.n}</h2><small>${S.seen[sid] ? 'Déjà obtenu, plus en stock.' : 'Pas encore découvert.'}</small></div><div class="pan"><dl><dt>Se trouve dans</dt><dd>${c.hidden ? 'Terminal du courtier' : c.n}</dd>${p ? `<dt>Chance par ouverture</dt><dd>${p.toLocaleString('fr-FR', { maximumFractionDigits: p < 1 ? 3 : 2 })} %</dd>` : ''}${lk ? `<dt>Caisse débloquée dans</dt><dd>${lk} ouvertures</dd>` : ''}</dl></div>${c.hidden ? '' : `<button class="btn go gap tall" style="width:100%" data-a="albumcaisse" data-v="${c.id}">Aller à la caisse</button>`}`, RAR[k.r].c);
+}
+const inv1 = VIEW.inv;
+VIEW.inv = () => { if (invSeg !== 'dex') return inv1(); main.innerHTML = seg('invseg', invSeg, [['mine', 'Mes objets'], ['dex', 'Collection']]) + (album ? pageAlbum() : albums()); };
+DOT.inv = () => CASES.some(primeDue);
+const invseg0 = ACT.invseg;
+Object.assign(ACT, {
+  invseg(v) { album = null; invseg0(v); }, album(v) { album = v || null; draw(); }, albumvoir: albumVoir,
+  albumprime(v) { const c = CASE[album], i = +v; if (!c || S.pal[c.id + i] || vus(c.items[i]) !== c.items[i].length) return; S.pal[c.id + i] = 1; S.stars += PRIME[i]; save(); head(); SFX.sell(); confetti(RAR[i].c, 90); toast(`+${PRIME[i]} étoiles`); draw(1); },
+  albumcaisse(v) { sheet.hidden = true; sheet.innerHTML = ''; tab = 'case'; cur = v; setBg(v); draw(); }
+});
+
 // ---------- gros tirages : éclat et secousse ----------
 const scan0 = showScan;
 showScan = async (p, sweep) => { await scan0(p, sweep); const r = SK[p.o.s].r; if (!sweep || r < 2 || over.hidden) return; const x = $('.xray', over); if (x) { x.classList.add('eclat'); if (r > 2) x.classList.add('secoue'); } if (r > 2) { confetti(RAR[r].c, r === 4 ? 190 : 100); buzz(3); } };
