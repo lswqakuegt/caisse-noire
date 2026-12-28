@@ -40,11 +40,19 @@ function paintReel(R, cells, W, pos, hit = -1, k = 0, tilt = 0) {
 }
 async function spin(el, cells, idx, W, ms, onTick) {
   const R = reelOf(el), cw = cells[idx].w, end = idx * W + cw / 2 + rnd(-.42, .42) * (cw - 6), from = 2.6 * W; let last = -1, tilt = 0;
-  await anim(ms, k => { if (over._skip) k = 1; const pos = from + (end - from) * (1 - (1 - k) ** 4.6), i = Math.floor((pos + 4) / W); if (i !== last) { last = i; tilt = 1; if (k < 1) onTick(k); } tilt *= .8; paintReel(R, cells, W, pos, -1, 0, tilt); if (k === 1) return false; });
+  await anim(ms, k => { if (over._skip) k = 1; const pos = from + (end - from) * (1 - (1 - k) ** 4.6), i = Math.floor((pos + 4) / W); if (i !== last) { last = i; tilt = 1; if (k < 1) onTick(k, i); } tilt *= .8; paintReel(R, cells, W, pos, -1, 0, tilt); if (k === 1) return false; });
   anim(420, k => paintReel(R, cells, W, end, idx, k)); await wait(over._skip ? 60 : 300);
 }
 
-// ---------- ouverture : clé, serrure, couvercle, roulette ----------
+// chaque carte garde la couleur de sa rareté ; « z » agrandit la bande quand on n'ouvre qu'une caisse
+const carte = (sid, h, z) => { const c = cardCell(sid, h / z); c.w *= z; c.h *= z; c.g = RAR[sid ? SK[sid].r : 4].c; return c; };
+// sous la bande : ce que la caisse peut donner, les exceptionnels restant cachés derrière une étoile
+function contenu(c) {
+  const l = c.w ? c.items.flat() : c.items.slice(0, 4).flat(), vus = l.slice(0, c.w ? 15 : 14).reverse(), or = !c.w && c.items[4].length;
+  return `<div class="contenu"><small>Dans cette caisse</small><div>${or ? `<span class="or" style="--c:${RAR[4].c}">★</span>` : ''}${vus.map(s => `<span style="--c:${RAR[SK[s].r].c}"><img src="${cache.get(s + '|0') || render(s + '|0')}" alt="${GUNS[SK[s].g]} ${SK[s].n}"></span>`).join('')}</div></div>`;
+}
+
+// ---------- ouverture : serrure, couvercle, roulette ----------
 async function openCase(cid, n, free) {
   const c = CASE[cid]; if (busy) return; if (!free && lockLeft(cid)) return toast(`Encore ${lockLeft(cid)} caisses à ouvrir pour la débloquer.`); if (S.inv.length + n > CAP) return toast('Inventaire plein : vends quelques objets.');
   if (!free) { const p = lack(cid, n); if (S.coins < p) { SFX.no(); return toast('Pas assez d’argent.'); } if (p && inPromo(cid)) usePromo(cid); S.coins -= p; S.st.spent += p; S.box[cid] = Math.max(0, (S.box[cid] || 0) - n); S.key[cid] = Math.max(0, (S.key[cid] || 0) - n); } else S.free = Date.now() + 6e5;
@@ -55,7 +63,7 @@ async function openCase(cid, n, free) {
   if (n === 1) { const m = mdl(got[0]); live.pivot.add(m); live.size(8, 8); live.draw(); live.pivot.remove(m); over._pre = { i: got[0].i, m }; } // l'arme gagnée est prête avant la fin, donc aucun à-coup
   const m = crateModel(c), u = m.userData, k = keyModel(c.k); k.scale.setScalar(.92); u.g.add(k); k.position.set(4, 2, 6); k.visible = false; mount($('.stage', over), m, 0); live.pivot.rotation.set(.24, -.5, 0);
   hush = true; const done = {}, once = (q, f) => { if (!done[q]) { done[q] = 1; f(); } }, seg01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), so = t => t * t * (3 - 2 * t), P = live.pivot;
-  await anim(3300 / [1, 1.6, 2.7][spd - 1], t => {
+  await anim(1900 / [1, 1.6, 2.7][spd - 1], t => {
     if (over._skip) return false; const a = so(seg01(t, 0, .26)), b = so(seg01(t, .28, .38)), r = so(seg01(t, .43, .55)), o = seg01(t, .68, .95), lo = 1 - (1 - o) ** 3;
     P.rotation.y = -.5 + a * .42 - lo * .06; P.rotation.x = .24 + lo * .2; P.scale.setScalar(1 + a * .22 + lo * .5); P.position.y = -lo * .55;
     k.position.set((1 - a) * 3.4, -.12 + (1 - a) * 2.2, 3.25 + (1 - a) * 3.2 - b * 1.05); k.rotation.set((1 - a) * .9, (1 - a) * 1.5, -r * Math.PI / 2); u.slot.rotation.z = -r * Math.PI / 2;
@@ -63,10 +71,10 @@ async function openCase(cid, n, free) {
     if (t > .66) once('lid', () => { SFX.lid(); buzz(2); if (hint) { u.glow.color.set(RAR[glowR].c); u.beam.color.set(RAR[glowR].c); $('.rays', over).style.setProperty('--rc', RAR[glowR].c); SFX.hint(glowR); const e = $('.cap', over); e.textContent = 'La caisse brille…'; e.style.color = RAR[glowR].c; } $('.rays', over).classList.add('on'); }); u.lid.rotation.x = -1.95 * lo; u.glow.opacity = Math.min(1, o * 2); u.beam.opacity = o * .5; u.g.position.x = t > .43 && t < .67 ? Math.sin(t * 700) * .018 : 0;
   });
   u.lid.rotation.x = -1.95; u.glow.opacity = 1; u.beam.opacity = .5; k.visible = false; P.scale.setScalar(1.72); P.position.y = -.55; P.rotation.set(.44, -.14, 0); live.draw();
-  $('.cap', over).remove(); $('.cine', over).classList.add('dim'); $('.rays', over).classList.add('on'); $('.btn', over).classList.remove('ghost'); await wait(120); live.draw(); L.still = 1; over._skip = 0;
-  const box = document.createElement('div'), rows = Math.min(n, 5); box.className = 'reels'; box.style.setProperty('--n', rows); box.innerHTML = got.slice(0, 5).map(() => '<div class="reel"></div>').join(''); $('.btn', over).before(box);
-  const N = 48, W = 158, memo = {}, H = Math.max(70, $('.reel', over).clientHeight - 16), cellOf = id => memo[id] = memo[id] || cardCell(id, H);
-  await Promise.all($$('.reel', over).map((el, j) => { const o = got[j]; const cells = [...Array(N + 5)].map((_, i) => { const w = i === N ? o : null, r = w ? SK[w.s].r : rollRar(c.w); return cellOf(r === 4 && !c.w ? '' : w ? w.s : pickOf(c.items[r])); }); cells[N].g = RAR[SK[o.s].r].c; return spin(el, cells, N, W, (6400 + j * 750 + rnd(500)) / [1, 1.7, 3][spd - 1], q => { if (n < 4 || Math.random() < .5) SFX.tick(q); if (q > .55) buzz(); }).then(() => { impact(SK[o.s].r); el.classList.add('won'); el.style.setProperty('--c', RAR[SK[o.s].r].c); SFX.stop(); if (n > 1) SFX.win(SK[o.s].r); }); }));
+  $('.cap', over).remove(); $('.cine', over).classList.add('dim'); $('.rays', over).classList.add('on'); $('.btn', over).classList.remove('ghost'); await wait(120); live.draw(); L.still = 1;
+  const box = document.createElement('div'), rows = Math.min(n, 5); box.className = n === 1 ? 'reels solo' : 'reels'; box.style.setProperty('--n', rows); box.innerHTML = got.slice(0, 5).map(() => '<div class="reel"></div>').join('') + (n === 1 ? contenu(c) : ''); $('.btn', over).before(box);
+  const z = n === 1 ? 1.3 : 1, N = n === 1 ? 56 : 48, W = 158 * z, memo = {}, H = Math.max(70, $('.reel', over).clientHeight - 16), cellOf = id => memo[id] = memo[id] || carte(id, H, z);
+  await Promise.all($$('.reel', over).map((el, j) => { const o = got[j]; const cells = [...Array(N + 5)].map((_, i) => { const w = i === N ? o : null, r = w ? SK[w.s].r : rollRar(c.w); return cellOf(r === 4 && !c.w ? '' : w ? w.s : pickOf(c.items[r])); }); cells[N].g = RAR[SK[o.s].r].c; return spin(el, cells, N, W, ((n === 1 ? 7600 : 6400) + j * 750 + rnd(500)) / [1, 1.7, 3][spd - 1], (q, i) => { if (n < 4 || Math.random() < .5) SFX.tick(q); if (q > .55) buzz(); el.classList.add('vif'); el.style.setProperty('--c', cells[i].g); }).then(() => { impact(SK[o.s].r); el.classList.add('won'); el.style.setProperty('--c', RAR[SK[o.s].r].c); SFX.stop(); if (n > 1) SFX.win(SK[o.s].r); }); }));
   await wait(over._skip || spd > 2 ? 120 : 420); hush = false; busy = false; if (jobs.size) pump = pump || requestAnimationFrame(work); result(got, cid, free);
 }
 const buyBox = () => '';
