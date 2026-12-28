@@ -114,6 +114,30 @@ Object.assign(ACT, {
   albumcaisse(v) { sheet.hidden = true; sheet.innerHTML = ''; tab = 'case'; cur = v; setBg(v); draw(); }
 });
 
+// ---------- doublons : on garde le plus cher de chaque skin, jamais un rare ni un objet personnalisé ----------
+function doublons() {
+  const eu = new Set(); return [...S.inv].sort((a, b) => price(b) - price(a)).filter(o => { if (!eu.has(o.s)) { eu.add(o.s); return false; } return !prot(o) && SK[o.s].r < 3 && !o.x && !o.n && !o.h && !(o.k || []).some(Boolean); });
+}
+function doublonsSheet() {
+  const l = doublons(); if (!l.length) return toast('Aucun doublon à vendre.');
+  show(sheet, `${X('sheet')}<h2>Vendre les doublons</h2><p class="mut">Tu gardes le plus cher de chaque skin. Les Secrets, les Exceptionnels et les objets à compteur, renommés, décorés, protégés ou équipés restent aussi.</p><button class="btn go gap tall" style="width:100%" data-a="doubvendre">Vendre ${l.length} objet${l.length > 1 ? 's' : ''}<small>${usd(l.reduce((a, o) => a + price(o), 0))}</small></button><div class="grid">${l.slice(0, 90).map(o => card(o, 'none')).join('')}</div>`);
+}
+const inv2 = VIEW.inv;
+VIEW.inv = () => { inv2(); if (invSeg !== 'mine' || sel) return; const n = doublons().length, g = $('#cherche', main); if (n && g) g.insertAdjacentHTML('beforebegin', `<button class="btn gap" style="width:100%" data-a="doub">Vendre les doublons (${n})</button>`); };
+
+// ---------- contrat : les objets se fondent en un seul ----------
+const csign0 = ACT.csign;
+Object.assign(ACT, {
+  doub: doublonsSheet,
+  doubvendre() { const l = doublons(); if (!l.length) return; const t = sell(l.map(o => o.i)); save(); SFX.sell(); toast(`${l.length} doublons vendus, +${usd(t)}`); head(); close(sheet); },
+  async csign() {
+    const l = S.inv.filter(o => cSel.includes(o.i)); if (l.length !== cNeed(cRar) || busy) return; busy = true; over._back = null;
+    show(over, `<p class="big cap">Signature du contrat</p><div class="fusion" style="--c:${RAR[cRar + 1].c}">${l.map((o, i) => `<span style="--a:${i / l.length}turn;--d:${i * .06}s">${th(o.s + '|' + wearOf(o.f))}</span>`).join('')}<i></i></div>`, RAR[cRar + 1].c);
+    l.forEach((o, i) => setTimeout(() => SFX.tick(i / l.length), i * 110)); setTimeout(() => SFX.hint(Math.max(2, cRar + 1)), 900);
+    await wait(S.fast ? 80 : 2000); busy = false; csign0();
+  }
+});
+
 // ---------- gros tirages : éclat et secousse ----------
 const scan0 = showScan;
 showScan = async (p, sweep) => { await scan0(p, sweep); const r = SK[p.o.s].r; if (!sweep || r < 2 || over.hidden) return; const x = $('.xray', over); if (x) { x.classList.add('eclat'); if (r > 2) x.classList.add('secoue'); } if (r > 2) { confetti(RAR[r].c, r === 4 ? 190 : 100); buzz(3); } };
