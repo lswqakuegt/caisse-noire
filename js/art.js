@@ -33,7 +33,7 @@ const ART = {
   smoke(x, [a, b, c], R) { for (let i = 0; i < 120; i++) { const px = R() * TW, py = R() * TH, r = 40 + R() * 120, g = x.createRadialGradient(px, py, 0, px, py, r), k = R() < .6 ? b : R() < .5 ? c : a; g.addColorStop(0, k + 'a0'); g.addColorStop(1, k + '00'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); } }
 };
 const blueShare = p => { const q = rng(p * 31 + 7)(); return p === 387 || p === 661 || p === 42 || p === 955 ? .97 : .1 + q * .55; };
-function skinCanvas(sk, fl, pat, q = 1, spots) { // q = finesse ; renvoie [couleur, métal et brillance]
+function skinCanvas(sk, fl, pat, q = 1) { // q = finesse ; renvoie [couleur, métal et brillance]
   const cv = document.createElement('canvas'); cv.width = TW * q; cv.height = TH * q; const x = cv.getContext('2d'); x.scale(q, q);
   const orm = document.createElement('canvas'); orm.width = TW / 2; orm.height = TH / 2; const o = orm.getContext('2d'); o.scale(.5, .5);
   const R = rng(hash(sk.id) + pat * 7919), kn = sk.r === 4 && sk.g !== 'gloves', gl = sk.g === 'gloves', shiny = /fade|marble|heat|damas/.test(sk.st);
@@ -43,10 +43,9 @@ function skinCanvas(sk, fl, pat, q = 1, spots) { // q = finesse ; renvoie [coule
   else { x.fillStyle = sk.col[0]; x.fillRect(0, 0, TW, TH); ART[sk.st](x, sk.col, R, blueShare(pat)); }
   // profondeur : lumière en haut, ombre en bas, grain très fin
   const g = x.createLinearGradient(0, 120, 0, 420); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); x.fillStyle = g; x.fillRect(0, 0, TW, TH);
-  if (!kn && !gl && spots) { const f = rng(hash(sk.n)), ink = sk.col[2], u = spots[spots.length - 1]; x.save(); x.translate(u[0], u[1]); x.fillStyle = ink; x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 3; x.globalAlpha = .92; if (sk.r > 0 && /^(ak|m4|m4s|awp|ssg|p90|nova|famas|aug|galil|sg553|g3sg1|negev)$/.test(sk.g)) { x.font = '800 20px Saira, "Arial Narrow", sans-serif'; x.textAlign = 'center'; const t = sk.n.toUpperCase(); x.strokeText(t, 0, 6, 150); x.fillText(t, 0, 6, 150); } x.font = '600 9px Saira, sans-serif'; x.textAlign = 'center'; x.fillText('N° ' + String(Math.floor(f() * 9000 + 1000)) + '-' + String(pat).padStart(3, '0'), 0, 20); x.restore(); }
   const W = rng(pat + 99), n = Math.floor(fl * fl * 260 + fl * 60);
   for (let i = 0; i < n; i++) { const px = W() * TW, py = W() * TH, r = 3 + W() * (6 + fl * 26), sd = W() * 1e6 | 0; x.globalAlpha = .55; x.fillStyle = '#15171a'; blob(x, px + 1, py + 1.5, r * 1.12, rng(sd), 9, 1.3); x.globalAlpha = .95; x.fillStyle = i % 2 ? '#6d7278' : '#8b9096'; blob(x, px, py, r, rng(sd), 9, 1.3); o.fillStyle = rm(.34, .95); blob(o, px, py, r, rng(sd), 9, 1.3); }
-  x.strokeStyle = '#b4b9be'; o.strokeStyle = rm(.3, .95); for (let i = 0; i < 6 + fl * 190; i++) { x.globalAlpha = .12 + W() * (.2 + fl * .5); x.lineWidth = .6 + W() * 1.4; o.lineWidth = x.lineWidth; const u = W() * TW, v = W() * TH, p = [[u, v], [u + (W() - .5) * 130, v + (W() - .5) * 34]]; line(x, p); line(o, p); }
+  x.strokeStyle = '#b4b9be'; o.strokeStyle = rm(.3, .95); for (let i = 0; i < fl * 190; i++) { x.globalAlpha = .12 + W() * (.2 + fl * .5); x.lineWidth = .6 + W() * 1.4; o.lineWidth = x.lineWidth; const u = W() * TW, v = W() * TH, p = [[u, v], [u + (W() - .5) * 130, v + (W() - .5) * 34]]; line(x, p); line(o, p); }
   x.globalAlpha = fl * .28; x.fillStyle = '#241f1a'; x.fillRect(0, 0, TW, TH); x.globalAlpha = 1;
   return [cv, orm];
 }
