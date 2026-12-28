@@ -51,7 +51,7 @@ const S_ = (id, v, w, rate, wet) => hit(bake(id, ...SND[id]), v, w, rate, wet);
 let lastT = 0; Object.assign(SFX, {
   tick(k = 0) { const t = performance.now(); if (t - lastT < 22) return; lastT = t; S_('tick0', .8, 0, 1 + (Math.random() - .5) * .012, .05); },
   keyin() { S_('key', .72, 0, 1, .1); }, turn() { S_('turn', .85, 0, 1, .16); }, latch(w = 0) { S_('latch', .8, typeof w === 'number' ? w : 0, .98 + Math.random() * .04, .18); }, lid() { S_('lid', 1, 0, 1, .32); }, stop() { S_('stop', .9, 0, 1, .2); },
-  scan() { S_('scan', .8, 0, 1, .18); }, draw(g) { const id = KNIVES.includes(g) ? 'knife' : g === 'gloves' ? 'glove' : ['glock', 'usp', 'deagle', 'p250', 'duals'].includes(g) ? 'pistol' : 'rifle'; S_(id, .75, 0, .97 + Math.random() * .06, .14); }, flick() { S_('flick', .75, 0, 1, .14); },
+  scan() { S_('scan', .8, 0, 1, .18); }, draw(g) { const id = KNIVES.includes(g) ? 'knife' : g === 'gloves' ? 'glove' : ['glock', 'usp', 'deagle', 'p250', 'duals', 'p2000', 'fiveseven', 'cz75', 'r8', 'tec9', 'zeus'].includes(g) ? 'pistol' : 'rifle'; S_(id, .75, 0, .97 + Math.random() * .06, .14); }, flick() { S_('flick', .75, 0, 1, .14); },
   big() { S_('big', 1, 0, 1, .2); }, win(r) { S_('win' + r, [.8, .82, .88, .95, 1][r], 0, 1, [.35, .4, .48, .55, .6][r]); }, hint(r) { S_(r > 2 ? 'hint3' : 'hint2', .65, 0, 1, .35); }, heart() { }, up() { S_('win1', .55, 0, 1.12, .3); },
   ui() { S_('ui', .32); }, tap() { S_('tap', .6); }, coin() { S_('cash', .4, 0, 1.1); }, sell() { S_('cash', .6); }, ok() { S_('ok', .6, 0, 1, .2); }, no() { S_('no', .55); }, boom() { S_('boom', 1, 0, 1, .4); }, unlock() { S_('turn', .7, 0, 1, .15); S_('latch', .7, .3, 1, .15); }
 });

@@ -11,7 +11,7 @@ const WEAR = [
   { n: 'Testée sur le terrain', s: 'TT', max: .38, m: .9 }, { n: 'Usée', s: 'U', max: .45, m: .78 },
   { n: 'Marquée au combat', s: 'MC', max: 1.01, m: .65 }
 ];
-const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', galil: 'Galil AR', sg553: 'SG 553', mp7: 'MP7', g3sg1: 'G3SG1', duals: 'Dual Berettas', negev: 'Negev', aug: 'AUG', ump: 'UMP-45', p250: 'P250', stiletto: 'Stylet', kukri: 'Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
+const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', galil: 'Galil AR', sg553: 'SG 553', mp7: 'MP7', g3sg1: 'G3SG1', duals: 'Dual Berettas', negev: 'Negev', aug: 'AUG', ump: 'UMP-45', p250: 'P250', p2000: 'P2000', fiveseven: 'Five-SeveN', cz75: 'CZ75-Auto', r8: 'Revolver R8', tec9: 'Tec-9', zeus: 'Zeus x27', mag7: 'MAG-7', scie: 'Canon scié', xm1014: 'XM1014', mp5: 'MP5-SD', bizon: 'PP-Bizon', m249: 'M249', scar20: 'SCAR-20', stiletto: 'Stylet', kukri: 'Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
 // arme | nom | motif | couleurs | usure max ; 5 militaires, 4 restreints, 3 classifiés, 2 secrets
 const CASES = [
   { id: 'mistral', n: 'Caisse Mistral', price: 60, c: '#3d6d8a', k: '#e8c36a', kn: ['bowie'], gf: 0, s: `
@@ -104,6 +104,21 @@ m4s|Œil du cyclone|marble|#101b3a,#5b7cff,#f2f6ff
 deagle|Foudre dorée|bolt|#221505,#ffb621,#fff6cf
 ak|Supercellule|smoke|#1a1030,#b03cff,#57e4ff
 awp|Tonnerre blanc|bolt|#f1f3f7,#3553ff,#0b0f2a` },
+  { id: 'faubourg', n: 'Caisse Faubourg', price: 780, c: '#b0761a', k: '#fff0cf', kn: ['kukri', 'stiletto'], gf: 1, s: `
+p2000|Ramoneur|pochoir|#2a2c31,#e8e2d4,#e2622b
+bizon|Vitrier|tri|#cfe3e6,#6fb3bf,#f2a03d
+mag7|Paveur|hex|#5a5856,#b3aca1,#e2622b
+xm1014|Cantonnier|stripes|#f08a1c,#26282c,#fff1d6
+scar20|Arpenteur|topo|#e9dfc4,#2f6b5e,#c4472f
+cz75|Affichiste|bauhaus|#f2e8d5,#d8352a,#1f4fa8
+mp5|Rémouleur|rays|#23303b,#8fa6b5,#ffcf3a
+tec9|Teinturière|marble|#3b1d6e,#e0489a,#ffd9a0
+m249|Chiffonnier|camo|#8c4b2f,#d9a441,#2e4a52
+scie|Horloger|damask|#1f1a17,#d7a13c,#f4e3b5
+zeus|Fée électrique|bolt|#2536a6,#ffe23d,#9ff0ff
+mp5|Typographe|pochoir|#f4f0e6,#17181b,#e6332a
+r8|Souffleur de verre|fade|#ffb638,#ff3f6e,#3a22a8
+fiveseven|Allumeur|bauhaus|#14162b,#ffc72e,#ff4d5e` },
   { id: 'carnaval', n: 'Caisse Carnaval', price: 950, c: '#7a2a6e', k: '#ffd84a', kn: ['kukri'], gf: 1, s: `
 ump|Confettis|dots|#fff4e2,#ff4f8b,#2fb7e8
 p250|Serpentins|waves|#ffcf3f,#e5387f,#5b2a86
@@ -176,7 +191,7 @@ for (const c of CASES) {
   c.items = [[], [], [], [], []];
   c.s.trim().split('\n').forEach((l, i) => {
     const [g, n, st, col] = l.split('|'), r = i < 5 ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3, id = c.id + i;
-    const big = { ak: 1.25, awp: 1.25, m4: 1.1, m4s: 1.1, nova: .75, mp9: .85, mac: .85, ump: .85, famas: .95, p250: .9, galil: .95, mp7: .9, g3sg1: .95, duals: .9, negev: .8 }[g] || 1;
+    const big = { ak: 1.25, awp: 1.25, m4: 1.1, m4s: 1.1, nova: .75, mp9: .85, mac: .85, ump: .85, famas: .95, p250: .9, galil: .95, mp7: .9, g3sg1: .95, duals: .9, negev: .8, p2000: .9, bizon: .8, mag7: .75, xm1014: .75, scar20: .95, cz75: .9, mp5: .9, tec9: .85, m249: .8, scie: .75, zeus: .9, r8: 1, fiveseven: 1.05 }[g] || 1;
     SK[id] = { id, g, n, st, col: col.split(','), r, c: c.id, max: st === 'fade' ? .4 : st === 'neon' || st === 'circuit' ? .7 : 1, base: c.price * RAR[r].v * big };
     c.items[r].push(id);
   });

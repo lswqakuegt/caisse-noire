@@ -2,7 +2,7 @@
 const VIEWS = { face: [.1, -.25, 1], dos: [.1, Math.PI - .25, 1], dessus: [1.05, -.2, 1], pres: [.12, -.5, 1.9] };
 let v3 = null; // { el, obj, back }
 function setView(n) { const [x, y, z] = VIEWS[n]; L.spin = 0; L.vy = 0; L.z = z; live.pivot.rotation.set(x, y, 0); live.pivot.scale.setScalar(z); L.touch = performance.now(); }
-function open3d(o) {
+function open3d(o) { if (v3) close3d();
   const k = SK[o.s], c = RAR[k.r].c, el = document.createElement('div'), own = OWNIMG[k.g];
   el.id = 'insp'; el.style.setProperty('--c', c); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   el.innerHTML = `<button class="x" data-a="v3close" aria-label="Fermer">${ic('x')}</button><header3><span class="tag">${RAR[k.r].n}</span><h2>${name(o)}</h2><small>${WEAR[wearOf(o.f)].n} · usure ${o.f.toFixed(6).replace('.', ',')} · motif ${o.p}</small></header3><div class="stage full"></div>${own ? '' : `<button class="btn v3look" data-a="v3look">Examiner</button><div class="v3bar">${[['face', 'Face'], ['dos', 'Dos'], ['dessus', 'Dessus'], ['pres', 'Gros plan']].map(([n, l]) => `<button class="btn" data-a="v3view" data-v="${n}">${l}</button>`).join('')}<button class="btn go" data-a="v3spin" aria-pressed="true">Rotation</button></div><p class="v3tip">Glisse pour tourner, pince pour zoomer</p>`}`;
