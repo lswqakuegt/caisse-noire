@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><script>
 // iOS donne parfois à une appli installée une hauteur amputée de l'encoche : on prend la vraie taille de l'écran.
 (() => { const e = document.documentElement, f = () => { if (navigator.standalone !== true) return; e.classList.add('pwa'); const p = innerHeight > innerWidth, s = p ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width), d = s - innerHeight; e.style.setProperty('--H', (d > 0 && d < 110 ? s : innerHeight) + 'px'); scrollTo(0, 0); }; f(); for (const n of ['resize', 'orientationchange', 'pageshow']) addEventListener(n, () => { f(); setTimeout(f, 350); }); })();
+// Un fichier du jeu mal reçu (réseau coupé) : on recharge tout seul, trois fois au plus, puis on propose de réessayer.
+addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'SCRIPT' || !t.src) return; let n = 3; try { n = +sessionStorage.getItem('essai') || 0; sessionStorage.setItem('essai', n < 3 ? n + 1 : 0); } catch (_) { } if (n < 3) return void setTimeout(() => location.reload(), 500 + n * 1000); const b = document.querySelector('.boot'); if (b) { b.querySelector('p').textContent = "Connexion coupée. Touche l'écran pour réessayer."; b.onclick = () => location.reload(); } }, true);
 </script></head>
 <body>
 <div id="scene" aria-hidden="true"></div><div id="veil" aria-hidden="true"></div>
@@ -21,6 +23,7 @@
 <div id="toast" role="status"></div>
 <script src="js/three.min.js"></script><script src="js/data.js"></script><script src="js/art.js"></script><script src="js/models.js"></script><script src="js/core.js"></script><script src="js/perso.js"></script><script src="js/app.js"></script><script src="js/rank.js"></script><script src="js/view3d.js"></script><script src="js/more.js"></script><script src="js/plus.js"></script><script src="js/sons.js"></script><script src="js/scan.js"></script><script src="js/extra.js"></script><script src="js/music.js"></script>
 <script>
+addEventListener('load', () => { if (!document.querySelector('.boot')) try { sessionStorage.removeItem('essai'); } catch (_) { } });
 if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); })); let once = 0; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || once++) return; const go = () => { if (busy || bomb || (mine && !mine.end) || !over.hidden || !sheet.hidden) setTimeout(go, 2000); else { save(); location.reload(); } }; go(); }); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 </script>

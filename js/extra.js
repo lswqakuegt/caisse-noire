@@ -41,7 +41,7 @@ function vitPick() {
 
 // ---------- journal ----------
 function journal() {
-  show(sheet, `${X('sheet')}<h1 class="ttl">Journal des tirages</h1><p class="mut">Tes ${S.log.length} derniers objets obtenus.</p><div class="achl">${S.log.map(o => `<div class="ach" style="border-left:4px solid ${RAR[SK[o.s].r].c}"><div><b>${name(o)}</b><small>${WEAR[wearOf(o.f)].n} · ${new Date(o.t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div><em>${usd(price(o))}</em></div>`).join('') || '<p class="mut">Rien pour l\'instant.</p>'}</div>`);
+  show(sheet, `${X('sheet')}<h1 class="ttl">Journal des tirages</h1><p class="mut">Tes ${S.log.length} derniers objets obtenus.</p><div class="achl">${S.log.map(o => `<div class="ach teinte" style="--c:${RAR[SK[o.s].r].c}"><div><b>${name(o)}</b><small>${WEAR[wearOf(o.f)].n} · ${new Date(o.t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div><em>${usd(price(o))}</em></div>`).join('') || '<p class="mut">Rien pour l\'instant.</p>'}</div>`);
 }
 
 // ---------- statistiques ----------
@@ -52,7 +52,7 @@ function courbe() {
 }
 function stats() {
   releve(); const tot = S.st.rar.reduce((a, b) => a + b, 0);
-  show(sheet, `${X('sheet')}<h1 class="ttl">Statistiques</h1><p class="mut">Fortune (argent et skins)</p><h2>${usd(fortune())}</h2>${courbe()}<dl><dt>Caisses ouvertes</dt><dd>${nf(S.st.open)}</dd><dt>Dépensé</dt><dd>${usd(S.st.spent)}</dd><dt>Gagné en ventes et jeux</dt><dd>${usd(S.st.won)}</dd><dt>Plus belle prise</dt><dd>${S.st.best ? `${GUNS[SK[S.st.best.s].g]} ${SK[S.st.best.s].n}, ${usd(S.st.best.v)}` : 'aucune'}</dd></dl><h3>Ce que tu as tiré</h3><div class="odds">${RAR.map((r, i) => `<div style="--c:${r.c}"><span>${r.n}</span><i style="width:${Math.max(1, tot ? nb(i) / tot * 100 : 1)}%"></i><span>${nf(nb(i))}</span></div>`).join('')}</div>`);
+  show(sheet, `${X('sheet')}<h1 class="ttl">Statistiques</h1><p class="mut">Fortune (argent et skins)</p><h2>${usd(fortune())}</h2>${courbe()}<dl><dt>Caisses ouvertes</dt><dd>${nf(S.st.open)}</dd><dt>Dépensé</dt><dd>${usd(S.st.spent)}</dd><dt>Gagné en ventes et jeux</dt><dd>${usd(S.st.won)}</dd><dt>Plus belle prise</dt><dd>${S.st.best ? `${GUNS[SK[S.st.best.s].g]} ${SK[S.st.best.s].n}, ${usd(S.st.best.v)}` : 'aucune'}</dd></dl><h3>Ce que tu as tiré</h3><div class="odds">${RAR.map((r, i) => `<div style="--c:${r.c}"><span>${r.n}</span><i style="width:${nb(i) ? Math.max(1.5, nb(i) / tot * 100) : 0}%"></i><span>${nf(nb(i))}</span></div>`).join('')}</div>`);
 }
 
 // ---------- caisse d'accessoires : stickers et breloques ----------
