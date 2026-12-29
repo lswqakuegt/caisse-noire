@@ -66,7 +66,7 @@ async function openCase(cid, n, free) {
     if (over._skip) return false; const a = so(seg01(t, 0, .26)), b = so(seg01(t, .28, .38)), r = so(seg01(t, .43, .55)), o = seg01(t, .68, .95), lo = 1 - (1 - o) ** 3;
     P.rotation.y = -.5 + a * .42 - lo * .06; P.rotation.x = .24 + lo * .2; P.scale.setScalar(1 + a * .22 + lo * .5); P.position.y = -lo * .55;
     k.position.set((1 - a) * 3.4, -.12 + (1 - a) * 2.2, 3.25 + (1 - a) * 3.2 - b * 1.05); k.rotation.set((1 - a) * .9, (1 - a) * 1.5, -r * Math.PI / 2); u.slot.rotation.z = -r * Math.PI / 2;
-    if (t > .44) once('tu', SFX.turn); for (const i of [0, 1]) { const q = so(seg01(t, .57 + i * .035, .64 + i * .035)); u.latch[i].rotation.x = -q * 1.5; if (t > .58 + i * .035) once('l' + i, SFX.latch); }
+    if (t > .29) once('ke', SFX.keyin); if (t > .44) once('tu', SFX.turn); for (const i of [0, 1]) { const q = so(seg01(t, .57 + i * .035, .64 + i * .035)); u.latch[i].rotation.x = -q * 1.5; if (t > .58 + i * .035) once('l' + i, SFX.latch); }
     if (t > .66) once('lid', () => { SFX.lid(); buzz(2); if (hint) { u.glow.color.set(RAR[glowR].c); u.beam.color.set(RAR[glowR].c); $('.rays', over).style.setProperty('--rc', RAR[glowR].c); SFX.hint(glowR); const e = $('.cap', over); e.textContent = 'La caisse brille…'; e.style.color = RAR[glowR].c; } $('.rays', over).classList.add('on'); }); u.lid.rotation.x = -1.95 * lo; u.glow.opacity = Math.min(1, o * 2); u.beam.opacity = o * .5; u.g.position.x = t > .43 && t < .67 ? Math.sin(t * 700) * .018 : 0;
   });
   u.lid.rotation.x = -1.95; u.glow.opacity = 1; u.beam.opacity = .5; k.visible = false; P.scale.setScalar(1.72); P.position.y = -.55; P.rotation.set(.44, -.14, 0); live.draw();

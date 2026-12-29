@@ -14,3 +14,8 @@ Les armes, les couteaux et les gants sont des modèles originaux, dessinés dans
 - `img/pack6.bin` et `img/pack7.bin` : les vignettes, caisses, clés, breloques, stickers et décors, rendus à partir du jeu lui-même.
 
 Jusqu'à la version 24, les armes étaient tirées de photos libres de Wikimedia Commons. Leurs crédits restent dans l'historique du dépôt.
+
+## Sons
+
+Bruits de métal et de bois : « 100 CC0 metal and wood SFX » par rubberduck, domaine public (CC0), https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Le reste est calculé par le jeu.
