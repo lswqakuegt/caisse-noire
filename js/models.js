@@ -159,7 +159,7 @@ function charmMesh(id) {
 function tex(cv) { const t = new V.CanvasTexture(cv); t.encoding = V.sRGBEncoding; t.anisotropy = 4; t.wrapS = t.wrapT = V.MirroredRepeatWrapping; return t; }
 function shade(root) { root.traverse(o => { if (o.isMesh && !o.userData.flat) o.castShadow = o.receiveShadow = true; }); return root; }
 // ---------- objets de la forge : volumes massifs, peinture nette, arêtes usées, creux sombres ----------
-const FORGE = ['img/forge1.bin', 'img/forge2.bin'], GUN = {}; let armsP;
+const FORGE = ['img/forge3.bin', 'img/forge4.bin'], GUN = {}; let armsP;
 function loadArms(get) { return armsP = armsP || Promise.all(FORGE.map((u, i) => (get ? get(u, i) : fetch(u).then(r => r.arrayBuffer())).then(async b => { const n = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, D = await new Response(new Blob([new Uint8Array(b, o, J.geo)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   await Promise.all(Object.entries(J.g).map(([k, g]) => new Promise((ok, no) => { g.buf = new Uint8Array(D); g.i = new Image(); g.i.onload = () => { GUN[k] = g; ok(); }; g.i.onerror = no; g.i.src = URL.createObjectURL(new Blob([new Uint8Array(b, o + J.geo + g.img[0], g.img[1])], { type: 'image/webp' })); }))); return 1; }).catch(() => 0))).then(r => r.every(Boolean) || (armsP = 0, false)); }
 const GL_N = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;

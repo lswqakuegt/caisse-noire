@@ -5,13 +5,13 @@ function confetti(c, n) {
   anim(2600, k => { x.clearRect(0, 0, w, h); for (const p of P) { p.vx *= .975; p.vy = p.vy * .975 + .24; p.x += p.vx; p.y += p.vy; p.r += p.q; x.globalAlpha = Math.min(1, (1 - k) * 2.2); x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }).then(() => el.remove());
 }
 // images 3D déjà fabriquées, rangées dans un seul fichier gardé par le téléphone
-const PACKS = [['img/pack6.bin', 11e6], ['img/pack7.bin', 1.2e6]], PCACHE = 'caisse-noire-img-5', keep = () => { };
+const PACKS = [['img/pack8.bin', 13.9e6]], PCACHE = 'caisse-noire-img-6', keep = () => { };
 async function stored(u, T, onp = keep) { // fichier gardé dans l'appareil après le premier téléchargement
   let b = null, box = null; try { box = await caches.open(PCACHE); const r = await box.match(u); if (r) b = await r.blob(); } catch (e) { }
   if (!b) { const r = await fetch(u); if (!r.ok) throw 0; const R = r.body && r.body.getReader(), l = []; if (R) { let n = 0; for (; ;) { const { done, value } = await R.read(); if (done) break; l.push(value); n += value.length; onp(Math.min(.99, n / T)); } b = new Blob(l); } else b = await r.blob(); try { box && await box.put(u, new Response(b)); } catch (e) { } } return b;
 }
 async function loadPack(onp) {
-  const pr = [0, 0, 0, 0], W = [.52, .06, .29, .13], up = i => p => { pr[i] = p; onp(pr.reduce((a, v, j) => a + v * W[j], 0)); }; const arms = loadArms((u, i) => stored(u, [6e6, 3e6][i], up(PACKS.length + i)).then(b => b.arrayBuffer()));
+  const pr = [0, 0, 0], W = [.58, .29, .13], up = i => p => { pr[i] = p; onp(pr.reduce((a, v, j) => a + v * W[j], 0)); }; const arms = loadArms((u, i) => stored(u, [6e6, 3e6][i], up(PACKS.length + i)).then(b => b.arrayBuffer()));
   const lus = await Promise.all(PACKS.map(async ([u, t], i) => { try { const b = await stored(u, t, up(i)), n = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), ix = JSON.parse(await b.slice(4, 4 + n).text()); for (const k in ix) cache.set(k, URL.createObjectURL(b.slice(4 + n + ix[k][0], 4 + n + ix[k][0] + ix[k][1], 'image/webp'))); return 1; } catch (e) { return 0; } })); await arms; return !!lus[0]; // un paquet manquant est redemandé au prochain lancement
 }
 const warm = ks => { for (const k of ks) if (!cache.has(k) && !jobs.has(k)) jobs.set(k, []); if (jobs.size && !pump) pump = requestAnimationFrame(work); };
