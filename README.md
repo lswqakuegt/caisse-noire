@@ -11,7 +11,7 @@ Tout est fictif : skins et caisses inventés, dollars fictifs sans valeur réell
 Les armes, les couteaux et les gants sont des modèles originaux, dessinés dans Blender pour ce jeu : volumes massifs, métal sombre usé, couleur vive réservée à la peinture. Ils ne reprennent aucun fichier d'un autre jeu.
 
 - `img/forge3.bin` et `img/forge4.bin` : les 42 modèles et leurs reliefs cuits.
-- `img/pack8.bin` : les vignettes, caisses, clés, breloques, stickers et décors, rendus à partir du jeu lui-même.
+- `img/pack8.bin` et `img/pack9.bin` : les vignettes, caisses, clés, breloques, stickers et décors, rendus à partir du jeu lui-même.
 
 Jusqu'à la version 24, les armes étaient tirées de photos libres de Wikimedia Commons. Leurs crédits restent dans l'historique du dépôt.
 

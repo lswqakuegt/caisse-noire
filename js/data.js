@@ -134,6 +134,21 @@ aug|Paon|scales|#0b3954,#17b890,#ffd23f
 p90|Grand huit|neon|#1a0b2e,#ff3fa4,#ffe14a
 awp|Reine de la nuit|flowers|#1b0f33,#ff4fd8,#ffd84a
 ak|Feu d'artifice|splat|#0e0b24,#ff3c78,#39e6ff` },
+  { id: 'nocturne', n: 'Caisse Nocturne', price: 1080, c: '#262a4a', k: '#ffd36b', h: ['phalene', ['#161b3d', '#d98a3a', '#ffe08a', '#7a3f9e'], 300], kn: ['m9', 'karambit'], gf: 1, s: `
+p2000|Veilleur|lunes|#23283f,#e9dfb8,#5a6696
+bizon|Rosée|dots|#16323a,#a8e0d4,#4b7f8c
+mag7|Sous-bois|guet|#1d3527,#4f7d4a,#ffd85a
+ump|Réverbère|stripes|#1d2030,#565f85,#ffb84a
+tec9|Ver luisant|smoke|#0c1712,#c8f04a,#1f7a58
+cz75|Somnambule|waves|#2a2358,#8f7fe0,#ffd9b8
+sg553|Loup-garou|jaws|#20242e,#8a94a8,#ffdf6b
+famas|Chouette effraie|scales|#3a2a1e,#d9a866,#f7ead2
+fiveseven|Belladone|flowers|#1d1030,#a04fd6,#9fe07a
+aug|Aux aguets|guet|#12324a,#2a8a8f,#ffb43d,#ff5f6b
+m4|Minuit pile|lunes|#0c1230,#ffd36b,#6a7fe0
+deagle|Sphinx|phalene|#2a0f2c,#e4527c,#ffd9a0,#5c3aa8
+awp|Papillon lune|phalene|#071f26,#28b79a,#f6f2a6,#1d6f93
+ak|Grand paon de nuit|phalene|#151a40,#e8903a,#ffe59a,#8a46b0` },
   { id: 'volcan', n: 'Caisse Volcan', price: 1200, c: '#5e1f16', k: '#ff9a3a', kn: ['butterfly', 'stiletto'], gf: 1, s: `
 mp7|Basalte|hex|#1c1d20,#4c4f55,#0e0f11
 galil|Cendre|smoke|#2b2b2e,#8b8784,#d8cfc4
