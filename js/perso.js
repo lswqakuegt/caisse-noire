@@ -14,7 +14,7 @@ const loadImgs = () => Promise.all(Object.keys(GUNS).map(async g => { try { cons
 const clearImgs = () => Promise.all(Object.keys(OWNIMG).map(g => { setImg(g); return dbDel('img:' + g).catch(() => { }); }));
 
 // nombre de caisses à ouvrir avant de débloquer chacune
-const LOCK = { bitume: 10, garnison: 18, kitsune: 25, gants: 40, givre: 55, canif: 65, orage: 80, faubourg: 95, carnaval: 110, nocturne: 120, lames: 130, volcan: 145, abysse: 160, cathedrale: 180, archives: 205, ecusson: 230 };
+const LOCK = { bitume: 10, garnison: 18, kitsune: 25, gants: 40, givre: 55, canif: 65, orage: 80, faubourg: 95, carnaval: 110, nocturne: 120, lames: 130, volcan: 145, abysse: 160, cathedrale: 180, archives: 205, ecusson: 230, magot: 260 };
 const lockLeft = id => Math.max(0, (LOCK[id] || 0) - S.st.open);
 
 // un seul fichier .zip : on l'ouvre ici, puis chaque son et image est rangé comme d'habitude

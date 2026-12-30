@@ -224,6 +224,21 @@ m4|Chef de meute|satin|#5a0f1c,#ffb21f,#e9e4d8,#2f8f8a
 m4s|Doublure satin|satin|#0c5a58,#ff6a3a,#f3ead6,#ffc84a
 awp|Pilote de nuit|ecusson|#1b2233,#ff5a2a,#3f9bff,#ffd23a,#f4ecd6
 ak|Vétéran|ecusson|#2f3826,#ffb21f,#e2372b,#27a3a0,#f4ecd6` },
+  { id: 'magot', n: 'Caisse Magot', price: 3600, c: '#5a3c0c', k: '#ffdf8a', h: ['magot', ['#120a02', '#e8ac2c', '#d9dde4', '#d3162c'], 40], kn: ['m9', 'butterfly'], kf: [['Pactole', 'magot', '#120a02,#d9930f,#c3cad4,#7a2bdc', .15, 3.8]], gf: 1, s: `
+glock|Faux billets|billets|#dfe6cf,#1f5a3a,#7d9c4a,#c22a22
+mag7|Chaîne d'ancre|chaines|#1d2a33,#76828c,#a65a2c,#e2902a
+mp9|Carte au trésor|carte|#d9ae62,#4a2a12,#c4231a,#6f9890
+cz75|Porte blindée|coffre|#7f8b96,#14181d,#c99a3c,#d8a21c
+xm1014|Liasse|billets|#e3ddec,#2b3f86,#a04f8e,#d1801f
+ump|Gourmette|chaines|#4a0f1a,#e0a126,#cfd5dc,#1ea36a
+p250|Combinaison|coffre|#3b4a5c,#0d1218,#e0a93a,#d0301f
+sg553|Île perdue|carte|#e6c98f,#13233a,#e0531f,#1f6f7c
+aug|Rançon|billets|#f0dcc0,#8a1f22,#d08a2a,#1c5a78
+deagle|Cuivre rouge|magot|#120704,#b8481a,#d08a1c,#0a9a5a
+m4|Réserve d'or|lingots|#120a02,#e0a01e,#c9d0d8,#b5201a
+m4s|Écrin|pierres|#c9ced6,#f3d27a,#d3162c,#1c62ea,#0f9c5a,#8a35e0,#f0a21a
+awp|Argenterie|magot|#07090e,#b9c2ce,#8593a6,#1c62ea
+ak|Trésor de guerre|magot|#120a02,#c47a08,#e2a52a,#c80f26` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
