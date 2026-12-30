@@ -17,7 +17,7 @@ const ACH = [
   ['Commerçant', 'Vends 50 objets', () => S.st.sell, 50, 150], ['Grossiste', 'Vends 500 objets', () => S.st.sell, 500, 800],
   ['Notaire', 'Signe 5 contrats', () => S.st.contract, 5, 300], ['Pari tenu', 'Réussis 10 upgrades', () => S.st.upg, 10, 300], ['Démineur', 'Gagne 20 jeux de mise', () => S.st.bomb, 20, 300], ['Duelliste', 'Gagne 10 duels', () => S.st.duel, 10, 300],
   ['Mille dollars', 'Aie 1 000 $ en poche', () => S.coins / 20, 1000, 200], ['Coffre-fort', 'Aie 10 000 $ en poche', () => S.coins / 20, 10000, 1000],
-  ['Grosse prise', 'Trouve un objet à 500 $', () => S.st.best ? S.st.best.v / 20 : 0, 500, 400], ['Curieux', 'Vois 100 skins différents', () => Object.keys(S.seen).length, 100, 500], ['Global', 'Atteins le rang Global Elite', () => rankIx() === ELO.length - 1 ? 1 : 0, 1, 5000]
+  ['Grosse prise', 'Trouve un objet à 500 $', () => S.st.best ? S.st.best.v / 20 : 0, 500, 400], ['Curieux', 'Vois 100 skins différents', () => Object.keys(S.seen).length, 100, 500], ['Global', 'Atteins le rang The Global Elite', () => rankIx() === ELO.length - 1 ? 1 : 0, 1, 5000]
 ].map(([n, d, f, g, r]) => ({ n, d, f, g, r: r * 20 }));
 const achDone = a => a.f() >= a.g, aPrendre = () => ACH.filter(a => achDone(a) && !S.ach[a.n]);
 const annonces = new Set(aPrendre().map(a => a.n));

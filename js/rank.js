@@ -1,5 +1,5 @@
-// Classement : de « Sans rang » à Global Elite, selon l'argent en poche et la rareté des skins. Insignes maison.
-const ELO = [['Silver I', 0], ['Silver II', 250], ['Silver III', 450], ['Silver IV', 700], ['Silver Elite', 1000], ['Silver Elite Master', 1350], ['Gold Nova I', 1750], ['Gold Nova II', 2200], ['Gold Nova III', 2700], ['Gold Nova Master', 3300], ['Master Guardian I', 4000], ['Master Guardian II', 4800], ['Master Guardian Elite', 5700], ['Distinguished Master Guardian', 6800], ['Legendary Eagle', 8100], ['Legendary Eagle Master', 9700], ['Supreme Master First Class', 11600], ['Global Elite', 14000]];
+// Classement : de « Sans rang » à The Global Elite, selon l'argent en poche et la rareté des skins. Insignes maison.
+const ELO = [['Silver I', 0], ['Silver II', 250], ['Silver III', 450], ['Silver IV', 700], ['Silver Elite', 1000], ['Silver Elite Master', 1350], ['Gold Nova I', 1750], ['Gold Nova II', 2200], ['Gold Nova III', 2700], ['Gold Nova Master', 3300], ['Master Guardian I', 4000], ['Master Guardian II', 4800], ['Master Guardian Elite', 5700], ['Distinguished Master Guardian', 6800], ['Legendary Eagle', 8100], ['Legendary Eagle Master', 9700], ['Supreme Master First Class', 11600], ['The Global Elite', 14000]];
 const RARPTS = [2, 10, 40, 150, 600], TOPN = 50; // seuls les 50 skins les plus rares comptent
 const eloSkins = () => S.inv.map(o => RARPTS[SK[o.s].r]).sort((a, b) => b - a).slice(0, TOPN).reduce((a, b) => a + b, 0);
 const eloCash = () => Math.round(10 * Math.sqrt(Math.max(0, S.coins) / 20)); // en dollars
