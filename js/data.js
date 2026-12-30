@@ -194,6 +194,21 @@ deagle|Buisson ardent|vitrail|#15110c,#ff8a1c,#d6261f,#ffd24a
 m4s|Bleu de Chartres|vitrail|#0a0c18,#0b2bb0,#1550e0,#0a1f86,#2f9af0,#c8142c
 awp|Rose du nord|vitrail|#101014,#7a1fd0,#e2347f,#2fb7f0,#ffd35a
 ak|Grande verrière|vitrail|#14141a,#1746c9,#c3142f,#f7b500,#0f9d7a` },
+  { id: 'archives', n: 'Caisse Archives', price: 2400, c: '#8a6a3c', k: '#f1e4c3', h: ['dossier', ['#c79a57', '#1c1a18', '#cf2a1e', '#f0e5c8'], 60], kn: ['m9', 'butterfly'], kf: [['Pièce à conviction', 'empreinte', '#15161b,#e9e2d0,#e02a1f,#ffc23a', .15, 3.4]], gf: 1, s: `
+mag7|Papier carbone|smoke|#0e1022,#28346e,#7f8fd8
+p2000|Papier kraft|topo|#b98a52,#7a5229,#e8cd9d
+ump|Code-barres|barres|#efe9da,#17181b,#cf2a1e
+bizon|Encre sympathique|fade|#f1e8d2,#c9a45e,#2b2f6a
+tec9|Broyeuse|circuit|#23262c,#d9d2c0,#d0241a
+mp5|Chemise cartonnée|dossier|#c79a57,#1c1a18,#2456b8,#f3e9cf
+cz75|Brevet déposé|plan|#12408c,#cfe4ff,#ffcf4a
+galil|Filature|enquete|#a8733c,#f4ecd8,#d3221c,#ffd24a
+sg553|Main courante|empreinte|#e9e0c8,#26282f,#1f4fa8,#d0241a
+deagle|Classé sans suite|dossier|#3a4b63,#101722,#ffb52e,#d9e2ea
+m4|Tableau d'enquête|enquete|#27445a,#f4ecd8,#ff3a2a,#ffc93c
+m4s|Plan d'évasion|plan|#10131c,#ff7a2a,#ffe9c4
+awp|Agent dormant|empreinte|#0f1a1c,#36e0b0,#ff5a36,#fff0c4
+ak|Très secret|dossier|#c79a57,#1c1a18,#d0241a,#f3e9cf` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
