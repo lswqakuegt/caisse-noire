@@ -269,6 +269,21 @@ usp|Peau de dragon|dragonne|#8f1720,#f0b030,#d8481c,#4a0d2a,#ffd23a
 m4|Dame à la licorne|millefleurs|#14284e,#efb638,#c8323c,#2f9a7c,#f6ecd6
 awp|Langue fourchue|serpents|#0c2233,#e9ab33,#1f8f6a,#7a3bb5,#f0dfb6
 ak|Serpent gardien|gardien|#2a0f1a,#e9ab33,#c52b2b,#2458b8,#f0dfb6` },
+  { id: 'teletel', n: 'Caisse 3615', price: 5800, c: '#232838', k: '#2ee6d6', h: ['mosaique', ['#0a0c12', '#08b4d0', '#f2c400', '#ec1230', '#d010b8', '#06b844', '#1838f0'], 40], kn: ['m9', 'butterfly'], kf: [['Fin de ligne', 'lignes', '#0a0c18,#2a6bff,#19c8e6,#ff2f55,#ffd23a,#e23bd0', .15, 3.8]], gf: 1, s: `
+scie|Annuaire|annuaire|#f2c21c,#1c4fc4,#e2342a,#38c0d8
+mag7|Carte mère|puces|#0d6b48,#e8b93a,#ff4a3a,#ffd23a,#2fd0ff
+tec9|Touche étoile|clavier|#e9dfc6,#f2c33a,#17a89a,#e8472e,#2b3f9e
+negev|Dring|cadran|#f0b429,#d7362c,#1f8f8a,#f1e6cc,#2a2f45
+g3sg1|Neige|teles|#1d2340,#e8542f,#f2b72c,#1fa39a,#7d4bc4
+p250|Messagerie|bulles|#2a1048,#ff4f9a,#ffc83a,#35d0e0,#8a5cff
+ump|Partie gratuite|arcade|#0c1030,#ff4d3d,#26d07c,#ffd02e,#3f8cff
+glock|Touche dièse|clavier|#2b3040,#6a45d8,#ff5fa2,#22c7d6,#ffc93a
+ssg|Mire|mire|#6d7682,#e23030,#f2d21c,#22b14c,#18b8d8
+deagle|Tonalité|mosaique|#140818,#d010b8,#f0103c,#ff7a00,#5a1cf0
+m4s|Dernier niveau|niveau|#160a24,#ff2f5e,#ff9b21,#ffe14a,#18d3c5
+p90|Téléphone rouge|cadran|#1c2030,#e0202c,#f0ead8,#e8a91e,#e0202c
+awp|Longue distance|poteaux|#1a1346,#7a1f8e,#ff5a4a,#ffc93a,#25d6c8
+ak|Connexion|connexion|#0a0c12,#08b4d0,#f2c400,#ec1230,#d010b8,#06b844,#1838f0` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
