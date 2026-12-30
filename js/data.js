@@ -209,6 +209,21 @@ m4|Tableau d'enquête|enquete|#27445a,#f4ecd8,#ff3a2a,#ffc93c
 m4s|Plan d'évasion|plan|#10131c,#ff7a2a,#ffe9c4
 awp|Agent dormant|empreinte|#0f1a1c,#36e0b0,#ff5a36,#fff0c4
 ak|Très secret|dossier|#c79a57,#1c1a18,#d0241a,#f3e9cf` },
+  { id: 'ecusson', n: 'Caisse Écusson', price: 3000, c: '#3c4630', k: '#ffc23a', h: ['ecusson', ['#2f3826', '#ffb21f', '#e2372b', '#27a3a0', '#f4ecd6'], 40], kn: ['m9', 'karambit'], kf: [['Fil rouge', 'ecusson', '#17181e,#ff3f6c,#37d3c0,#ffd23a,#f4ecd6', .15, 3.6]], gf: 1, s: `
+nova|Grosse toile|couture|#4f5a38,#e0ad3c,#c3c8cc,#7a6440
+mac|Fermeture éclair|couture|#1e222a,#ff7a2a,#d7dce2,#39404c
+p2000|Jean brut|couture|#27406a,#f0a83c,#d08a3c,#4a6c9c
+mp7|Pull de tranchée|tricot|#33452f,#efe4c8,#d0452c,#e6a93a
+bizon|Cache-nez|tricot|#8a1f2c,#f6ead0,#1d2a40,#f0b43c
+famas|Sergent-chef|galons|#2c3622,#f7b92e,#dc3a2a,#f4ead0
+galil|Quart de nuit|tricot|#18253f,#dfe9f4,#3f9bd8,#ffb63a
+fiveseven|Mercerie|boutons|#1c2430,#e2372b,#ffb21f,#27a3a0,#f4ecd6,#3b5fd0
+ssg|Caporal|galons|#1b2130,#37c3b2,#f4ead0,#ff7a3a
+deagle|Vestiaire|ecusson|#561a22,#ffc23a,#f4ecd6,#38b6a4,#ff7a3a
+m4|Chef de meute|satin|#5a0f1c,#ffb21f,#e9e4d8,#2f8f8a
+m4s|Doublure satin|satin|#0c5a58,#ff6a3a,#f3ead6,#ffc84a
+awp|Pilote de nuit|ecusson|#1b2233,#ff5a2a,#3f9bff,#ffd23a,#f4ecd6
+ak|Vétéran|ecusson|#2f3826,#ffb21f,#e2372b,#27a3a0,#f4ecd6` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
