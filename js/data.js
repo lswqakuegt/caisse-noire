@@ -239,6 +239,21 @@ m4|Réserve d'or|lingots|#120a02,#e0a01e,#c9d0d8,#b5201a
 m4s|Écrin|pierres|#c9ced6,#f3d27a,#d3162c,#1c62ea,#0f9c5a,#8a35e0,#f0a21a
 awp|Argenterie|magot|#07090e,#b9c2ce,#8593a6,#1c62ea
 ak|Trésor de guerre|magot|#120a02,#c47a08,#e2a52a,#c80f26` },
+  { id: 'origami', n: 'Caisse Origami', price: 4300, c: '#0f4249', k: '#f4b52e', h: ['pliage', ['#0d3b43', '#f0ae2a', '#f3ead6', '#e04a2c'], 40], kn: ['m9', 'karambit'], kf: [['Coupure de papier', 'pliage', '#14161e,#ff5b3a,#f4ecd8,#2fb7c4', .15, 3.8]], gf: 1, s: `
+nova|Notice de pliage|notice|#efe6cf,#1c2f4a,#2f9fb0,#d8432f
+tec9|Gros titres|journal|#dfd3b4,#17181d,#b3221b,#f0c01e
+duals|Papier cadeau|papier|#b81f33,#17605c,#e39a22,#1c2342
+mac|Coup de vent|eventail|#14203c,#d98a12,#17797a,#b9281f
+bizon|Fil de soie|guirlande|#2a1b4d,#f0673a,#f4c23c,#2fb39a
+usp|Mode d'emploi|notice|#17375e,#f4ecd8,#e8a126,#ff5a3a
+mp5|Théâtre d'ombres|decoupe|#1a0f2e,#c2382a,#f0a01e,#5e2272
+p90|Bouquet plié|boule|#0f332d,#d02660,#f0d9b0,#e08c12
+galil|Papier de soie|papier|#2b2f6b,#e6c98f,#d3456a,#1c1d2b
+deagle|Dragon rouge|pliage|#7c1a1c,#f4ecd8,#20242f,#f0ae2a
+m4|Mont plié|decoupe|#0b1f33,#58a6b8,#f2553a,#1f5f7a
+m4s|Étoile pliée|boule|#1a1530,#12a0b4,#f0dfbc,#c9281f
+awp|Loup de papier|pliage|#2b1238,#f58aa0,#f7efe6,#35b592
+ak|Tête de mort pliée|pliage|#0d3b43,#f0ae2a,#f3ead6,#e04a2c` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
