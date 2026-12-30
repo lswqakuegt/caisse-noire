@@ -25,8 +25,9 @@ const fitText = (x, t, w) => { if (x.measureText(t).width <= w) return t; while 
 const aplat = (x, w, h, c, a = 1) => { x.globalAlpha = a; x.fillStyle = c; x.beginPath(); if (x.roundRect) x.roundRect(0, 0, w, h, 6); else x.rect(0, 0, w, h); x.fill(); x.globalAlpha = 1; };
 const cardCell = (sid, h) => cell(150, h, (x, w, h) => {
   const gold = !sid, k = SK[sid], r = gold ? 4 : k.r; aplat(x, w, h, '#1d262e'); aplat(x, w, h, RAR[r].c, [.44, .44, .44, .52, .47][r]);
-  const ih = h - 50; if (gold) { x.save(); const s = Math.min((w - 20) / 150, ih / 88); x.translate(w / 2 - 75 * s, 6 + (ih - 88 * s) / 2); x.scale(s, s); const q = x.createLinearGradient(20, 20, 130, 70); q.addColorStop(0, '#fff2b8'); q.addColorStop(.5, '#e4ae39'); q.addColorStop(1, '#8d5c10'); x.fillStyle = q; x.fill(new Path2D('M20 58C50 24 84 18 104 26c-24 2-44 14-58 34zM104 26l28 30-10 10-26-30z')); x.strokeStyle = '#e4ae39'; x.lineWidth = 5; x.beginPath(); x.arc(128, 66, 8, 0, TAU); x.stroke(); x.restore(); }
+  const bas = h < 88, ih = bas ? h - 22 : h - 50; if (gold) { x.save(); const s = Math.min((w - 20) / 150, ih / 88); x.translate(w / 2 - 75 * s, 6 + (ih - 88 * s) / 2); x.scale(s, s); const q = x.createLinearGradient(20, 20, 130, 70); q.addColorStop(0, '#fff2b8'); q.addColorStop(.5, '#e4ae39'); q.addColorStop(1, '#8d5c10'); x.fillStyle = q; x.fill(new Path2D('M20 58C50 24 84 18 104 26c-24 2-44 14-58 34zM104 26l28 30-10 10-26-30z')); x.strokeStyle = '#e4ae39'; x.lineWidth = 5; x.beginPath(); x.arc(128, 66, 8, 0, TAU); x.stroke(); x.restore(); }
   else { const i = OWNPIC[k.g] || pics.get(sid + '|0'); if (i && i.naturalWidth) { const s = Math.min((w - 8) / i.naturalWidth, ih / i.naturalHeight), a = i.naturalWidth * s, b = i.naturalHeight * s; x.imageSmoothingQuality = 'high'; x.drawImage(i, (w - a) / 2, 4 + (ih - b) / 2, a, b); } }
+  if (bas) { x.fillStyle = '#fff'; x.font = `600 14px ${COND}`; x.textAlign = 'center'; x.fillText(gold ? '★ Objet exceptionnel' : fitText(x, k.n, w - 14), w / 2, h - 7); return; } // bande basse : l’arme en grand, une seule ligne
   x.fillStyle = '#fff'; x.font = `600 16px ${COND}`; x.fillText(gold ? '★ Objet exceptionnel' : GUNS[k.g], 10, h - 29, w - 20); x.fillStyle = '#d3dae0'; x.font = `400 13px ${TXT}`; x.fillText(gold ? 'Couteau ou gants' : fitText(x, k.n, w - 20), 10, h - 13);
 });
 function reelOf(el) { let c = $('canvas', el); if (!c) { c = document.createElement('canvas'); el.prepend(c); } const d = DPR(), w = el.clientWidth, h = el.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } return { x: c.getContext('2d'), w, h, d }; }
@@ -35,7 +36,7 @@ function paintReel(R, cells, W, pos, hit = -1, k = 0, tilt = 0) {
   const put = i => { const c = cells[i], px = w / 2 + i * W - pos, py = (h - c.h) / 2; if (i === hit) { const s = 1 + Math.sin(Math.min(1, k * 1.15) * Math.PI) * .09 + k * .03; x.save(); x.translate(px + c.w / 2, h / 2); x.scale(s, s); x.shadowColor = c.g || '#fff'; x.shadowBlur = 26 * k; x.drawImage(c, -c.w / 2, -c.h / 2, c.w, c.h); x.restore(); } else { x.globalAlpha = 1 - k * .7; x.drawImage(c, px, py, c.w, c.h); x.globalAlpha = 1; } };
   for (let i = a; i <= b; i++) if (i !== hit) put(i); if (hit >= a && hit <= b) put(hit);
   x.globalCompositeOperation = 'destination-out'; for (const [u, v] of [[0, w * .2], [w, w * .8]]) { const g = x.createLinearGradient(u, 0, v, 0); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(Math.min(u, v), 0, w * .2, h); } x.globalCompositeOperation = 'source-over';
-  x.fillStyle = '#ffd84a'; for (const [y, s] of [[0, 1], [h, -1]]) { x.beginPath(); x.moveTo(w / 2 - 13, y); x.lineTo(w / 2 + 13, y); x.lineTo(w / 2 + tilt * -8, y + 18 * s); x.fill(); }
+  const f = h < 150 ? .6 : 1; x.fillStyle = '#ffd84a'; for (const [y, s] of [[0, 1], [h, -1]]) { x.beginPath(); x.moveTo(w / 2 - 13 * f, y); x.lineTo(w / 2 + 13 * f, y); x.lineTo(w / 2 + tilt * -8 * f, y + 18 * f * s); x.fill(); }
 }
 async function spin(el, cells, idx, W, ms, onTick) {
   const R = reelOf(el), cw = cells[idx].w, end = idx * W + cw / 2 + rnd(-.42, .42) * (cw - 6), from = 2.6 * W; let last = -1, tilt = 0;
@@ -51,25 +52,32 @@ function contenu(c) {
   return `<div class="contenu"><small>Dans cette caisse</small><div>${or ? `<span class="or" style="--c:${RAR[4].c}">★</span>` : ''}${vus.map(s => `<span style="--c:${RAR[SK[s].r].c}"><img src="${cache.get(s + '|0') || render(s + '|0')}" alt="${GUNS[SK[s].g]} ${SK[s].n}"></span>`).join('')}</div></div>`;
 }
 
+// plusieurs caisses ouvertes ensemble : taille, puis place de chacune
+const LOT = { 2: [1.14, [[0, 2], [0, -4.2]]], 3: [.86, [[0, 3.6], [0, -1.1], [0, -5.8]]], 4: [.68, [[-2.5, 1.5], [2.5, 1.5], [-2.5, -3], [2.5, -3]]], 5: [.68, [[-2.5, 3.2], [2.5, 3.2], [0, -1.1], [-2.5, -5.4], [2.5, -5.4]]] };
+const pieces = (g, u) => { const q = n => g.getObjectByName(n); return { g, lid: q('lid'), slot: q('slot'), latch: [q('l0'), q('l1')], glow: u.glow, beam: u.beam }; };
 // ---------- ouverture : serrure, couvercle, roulette ----------
 async function openCase(cid, n, free) {
   const c = CASE[cid]; if (busy) return; if (!free && lockLeft(cid)) return toast(`Encore ${lockLeft(cid)} caisses à ouvrir pour la débloquer.`); if (S.inv.length + n > CAP) return toast('Inventaire plein : vends quelques objets.');
-  if (!free) { const p = lack(cid, n); if (S.coins < p) { SFX.no(); return toast('Pas assez d’argent.'); } if (p && inPromo(cid)) usePromo(cid); S.coins -= p; S.st.spent += p; S.box[cid] = Math.max(0, (S.box[cid] || 0) - n); S.key[cid] = Math.max(0, (S.key[cid] || 0) - n); } else S.free = Date.now() + 6e5;
+  if (!free) { if (!payCase(cid, n)) { SFX.no(); return toast('Pas assez d’argent.'); } } else S.free = Date.now() + 6e5;
   busy = true; const got = [...Array(n)].map(() => rollCase(cid)); NEW.clear(); for (const o of got) { if (!S.seen[o.s]) NEW.add(o.i); gain(o); } S.st.open += n; save(); head(); buzz(2); const spd = auto ? 3 : S.sp || 1, top = Math.max(...got.map(o => SK[o.s].r)), hint = top > 1 && Math.random() < .65, glowR = hint ? 2 + Math.floor(rnd(top - 1)) : 0; setBg(cid);
   if (S.fast) { busy = false; return result(got, cid, free); }
   show(over, `<div class="rays"></div><div class="stage cine"></div><p class="big cap">${c.n}</p><button class="btn ghost" data-a="skip">Passer</button>`); over._skip = 0; over._back = null;
   await ready((c.w ? c.items.flat() : c.items.slice(0, 4).flat()).map(s => s + '|0')); over._pre = null;
   if (n === 1) { const m = mdl(got[0]); live.pivot.add(m); live.size(8, 8); live.draw(); live.pivot.remove(m); over._pre = { i: got[0].i, m }; } // l'arme gagnée est prête avant la fin, donc aucun à-coup
-  const m = crateModel(c), u = m.userData, k = keyModel(c.k); k.scale.setScalar(.92); u.g.add(k); k.position.set(4, 2, 6); k.visible = false; mount($('.stage', over), m, 0); live.pivot.rotation.set(.24, -.5, 0);
-  hush = true; const done = {}, once = (q, f) => { if (!done[q]) { done[q] = 1; f(); } }, seg01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), so = t => t * t * (3 - 2 * t), P = live.pivot;
-  await anim(1900 / [1, 1.6, 2.7][spd - 1], t => {
-    if (over._skip) return false; const a = so(seg01(t, 0, .26)), b = so(seg01(t, .28, .38)), r = so(seg01(t, .43, .55)), o = seg01(t, .68, .95), lo = 1 - (1 - o) ** 3;
-    P.rotation.y = -.5 + a * .42 - lo * .06; P.rotation.x = .24 + lo * .2; P.scale.setScalar(1 + a * .22 + lo * .5); P.position.y = -lo * .55;
-    k.position.set((1 - a) * 3.4, -.12 + (1 - a) * 2.2, 3.25 + (1 - a) * 3.2 - b * 1.05); k.rotation.set((1 - a) * .9, (1 - a) * 1.5, -r * Math.PI / 2); u.slot.rotation.z = -r * Math.PI / 2;
-    if (t > .29) once('ke', SFX.keyin); if (t > .44) once('tu', SFX.turn); for (const i of [0, 1]) { const q = so(seg01(t, .57 + i * .035, .64 + i * .035)); u.latch[i].rotation.x = -q * 1.5; if (t > .58 + i * .035) once('l' + i, SFX.latch); }
-    if (t > .66) once('lid', () => { SFX.lid(); buzz(2); if (hint) { u.glow.color.set(RAR[glowR].c); u.beam.color.set(RAR[glowR].c); $('.rays', over).style.setProperty('--rc', RAR[glowR].c); SFX.hint(glowR); const e = $('.cap', over); e.textContent = 'La caisse brille…'; e.style.color = RAR[glowR].c; } $('.rays', over).classList.add('on'); }); u.lid.rotation.x = -1.95 * lo; u.glow.opacity = Math.min(1, o * 2); u.beam.opacity = o * .5; u.g.position.x = t > .43 && t < .67 ? Math.sin(t * 700) * .018 : 0;
+  const m = crateModel(c), u = m.userData, k = keyModel(c.k); k.scale.setScalar(.92); u.g.add(k); k.name = 'cle'; k.position.set(4, 2, 6);
+  // une seule caisse est construite : les autres sont ses copies et partagent ses matières
+  const lot = LOT[Math.min(n, 5)], unes = [{ ...u, k, P: live.pivot, s: 1, y: 0 }];
+  if (lot) { u.lid.name = 'lid'; u.slot.name = 'slot'; u.latch.forEach((l, i) => l.name = 'l' + i); const copies = lot[1].slice(1).map(() => u.g.clone(true)); unes.length = 0; [u.g, ...copies].forEach((g, i) => { const P = new V.Group(), [x, y] = lot[1][i]; P.position.set(x, y, 0); P.scale.setScalar(lot[0]); P.rotation.set(.24, -.5, 0); m.add(P); P.add(g); unes.push({ ...pieces(g, u), k: g.getObjectByName('cle'), P, s: lot[0], y }); }); }
+  mount($('.stage', over), m, 0); live.pivot.rotation.set(lot ? 0 : .24, lot ? 0 : -.5, 0);
+  hush = true; const done = {}, once = (q, f) => { if (!done[q]) { done[q] = 1; f(); } }, seg01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), so = t => t * t * (3 - 2 * t);
+  await anim((lot ? 2300 : 1900) / [1, 1.6, 2.7][spd - 1], T => {
+    if (over._skip) return false; unes.forEach(({ P, k, slot, latch, lid, g, s, y }, j) => { const t = lot ? seg01(T, j * .045, 1 - (unes.length - 1 - j) * .045) : T, a = so(seg01(t, 0, .26)), b = so(seg01(t, .28, .38)), r = so(seg01(t, .43, .55)), o = seg01(t, .68, .95), lo = 1 - (1 - o) ** 3;
+    P.rotation.y = -.5 + a * .42 - lo * .06; P.rotation.x = .24 + lo * .2; P.scale.setScalar(s * (lot ? 1 + a * .05 + lo * .04 : 1 + a * .22 + lo * .5)); P.position.y = y - lo * (lot ? .25 : .55);
+    k.position.set((1 - a) * 3.4, -.12 + (1 - a) * 2.2, 3.25 + (1 - a) * 3.2 - b * 1.05); k.rotation.set((1 - a) * .9, (1 - a) * 1.5, -r * Math.PI / 2); slot.rotation.z = -r * Math.PI / 2;
+    if (t > .29) once('ke', SFX.keyin); if (t > .44) once('tu', SFX.turn); for (const i of [0, 1]) { const q = so(seg01(t, .57 + i * .035, .64 + i * .035)); latch[i].rotation.x = -q * 1.5; if (t > .58 + i * .035) once('l' + i + j, SFX.latch); }
+    if (t > .66) once('lid', () => { SFX.lid(); buzz(2); if (hint) { u.glow.color.set(RAR[glowR].c); u.beam.color.set(RAR[glowR].c); $('.rays', over).style.setProperty('--rc', RAR[glowR].c); SFX.hint(glowR); const e = $('.cap', over); e.textContent = 'La caisse brille…'; e.style.color = RAR[glowR].c; } $('.rays', over).classList.add('on'); }); lid.rotation.x = -1.95 * lo; if (!j) { u.glow.opacity = Math.min(1, o * 2); u.beam.opacity = o * .5; } g.position.x = t > .43 && t < .67 ? Math.sin(t * 700) * .018 : 0; });
   });
-  u.lid.rotation.x = -1.95; u.glow.opacity = 1; u.beam.opacity = .5; k.visible = false; P.scale.setScalar(1.72); P.position.y = -.55; P.rotation.set(.44, -.14, 0); live.draw();
+  u.glow.opacity = 1; u.beam.opacity = .5; for (const { P, k, lid, s, y } of unes) { lid.rotation.x = -1.95; k.visible = false; P.scale.setScalar(lot ? s * 1.09 : 1.72); P.position.y = y - (lot ? .25 : .55); P.rotation.set(.44, -.14, 0); } live.draw();
   $('.cap', over).remove(); $('.cine', over).classList.add('dim'); $('.rays', over).classList.add('on'); $('.btn', over).classList.remove('ghost'); await wait(120); live.draw(); L.still = 1;
   const box = document.createElement('div'), rows = Math.min(n, 5); box.className = n === 1 ? 'reels solo' : 'reels'; box.style.setProperty('--n', rows); box.innerHTML = got.slice(0, 5).map(() => '<div class="reel"></div>').join('') + (n === 1 ? contenu(c) : ''); $('.btn', over).before(box);
   const z = n === 1 ? 1.3 : 1, N = n === 1 ? 56 : 48, W = 158 * z, memo = {}, H = Math.max(70, $('.reel', over).clientHeight - 16), cellOf = id => memo[id] = memo[id] || carte(id, H, z);
@@ -77,7 +85,7 @@ async function openCase(cid, n, free) {
   await wait(over._skip || spd > 2 ? 120 : 420); hush = false; busy = false; if (jobs.size) pump = pump || requestAnimationFrame(work); result(got, cid, free);
 }
 const buyBox = () => '';
-const dockBox = () => { const w = S.scan && CASE[cur].price, l = !w && lockLeft(cur), p = claimCost(cur); const r = S.roue && !w; return `<div class="mode">${[[0, 'Scanner'], [1, 'Roulette']].map(([v, n]) => `<button data-a="mode" data-v="${v}" aria-pressed="${v === (S.roue || 0)}">${n}</button>`).join('')}</div><button class="btn go w tall main" data-a="open" ${l ? 'disabled' : ''}>${w ? 'Voir le scan' : r ? 'Ouvrir' : 'Scanner'}<small>${w ? 'un objet attend' : l ? 'encore ' + l + ' caisses' : !p ? 'gratuit' : r ? usd(p) : 'puis ' + usd(p) + ' pour récupérer'}</small></button>`; };
+const dockBox = () => { const w = S.scan && CASE[cur].price, l = !w && lockLeft(cur), p = lack(cur, count), nb = w ? lotDe(S.scan).length : count, cs = nb > 1 ? ` ${nb} caisses` : ''; const r = S.roue && !w; return `<div class="mode">${[[0, 'Scanner'], [1, 'Roulette']].map(([v, n]) => `<button data-a="mode" data-v="${v}" aria-pressed="${v === (S.roue || 0)}">${n}</button>`).join('')}</div><div class="mode nbc" role="group" aria-label="Nombre de caisses à ouvrir">${[1, 2, 3, 4, 5].map(v => `<button data-a="count" data-v="${v}" aria-label="${v} caisse${v > 1 ? 's' : ''}" aria-pressed="${v === nb}" ${w ? 'disabled' : ''}>×${v}</button>`).join('')}</div><button class="btn go w tall main" data-a="open" ${l ? 'disabled' : ''}>${w ? 'Voir le scan' : (r ? 'Ouvrir' : 'Scanner') + cs}<small>${w ? nb > 1 ? nb + ' objets attendent' : 'un objet attend' : l ? 'encore ' + l + ' caisses' : !p ? 'gratuit' : r ? usd(p) : 'puis ' + usd(p) + ' pour récupérer'}</small></button>`; };
 const buyAgain = () => { $('#dock').innerHTML = dockBox(); $('#buy').innerHTML = buyBox(); const q = $('.pick [aria-pressed=true] small'), a = S.box[cur] || 0, b = S.key[cur] || 0; if (q) q.textContent = `${a} caisse${a > 1 ? 's' : ''}, ${b} clé${b > 1 ? 's' : ''}`; head(); };
 VIEW.case = () => {
   const c = CASE[cur], left = S.free - Date.now(); $('#dock').innerHTML = dockBox();

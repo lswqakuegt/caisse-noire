@@ -140,7 +140,7 @@ Object.assign(ACT, {
 
 // ---------- gros tirages : éclat et secousse ----------
 const scan0 = showScan;
-showScan = async (p, sweep) => { await scan0(p, sweep); const r = SK[p.o.s].r; if (!sweep || r < 2 || over.hidden) return; const x = $('.xray', over); if (x) { x.classList.add('eclat'); if (r > 2) x.classList.add('secoue'); } if (r > 2) { confetti(RAR[r].c, r === 4 ? 190 : 100); buzz(3); } };
+showScan = async (p, sweep) => { await scan0(p, sweep); const r = SK[p.o.s].r; if (!sweep || r < 2 || over.hidden) return; const x = $('.xray.top', over) || $('.xray', over); if (x) { x.classList.add('eclat'); if (r > 2) x.classList.add('secoue'); } if (r > 2) { confetti(RAR[r].c, r === 4 ? 190 : 100); buzz(3); } };
 
 Object.assign(ACT, {
   succes, vit: vitSheet, vitpick: vitPick, journal, stats, acc: () => accSheet(), accopen: accOpen,

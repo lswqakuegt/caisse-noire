@@ -42,7 +42,11 @@ const OPS = [['Reconnaissance', 5, 150, 1, 1], ['Escorte', 30, 800, 3, 2], ['Op�
 const PROMOS = ['mistral', 'bitume', 'garnison', 'kitsune', 'givre', 'orage', 'faubourg', 'carnaval', 'nocturne', 'volcan', 'abysse', 'cathedrale', 'archives', 'ecusson', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
 const PROMO_MAX = 5, promoLeft = () => PROMO_MAX - (S.promoD === day() ? S.promoN : 0), inPromo = c => c === promoId() && promoLeft() > 0;
 const usePromo = c => { if (S.promoD !== day()) { S.promoD = day(); S.promoN = 0; } S.promoN++; };
-const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (inPromo(c) ? .7 : 1)), lack = (c, n) => Math.max(0, n - (S.box[c] || 0)) * boxPrice(c) + Math.max(0, n - (S.key[c] || 0)) * keyPrice(c);
+const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (inPromo(c) ? .7 : 1));
+// prix de n caisses : les offertes d'abord, puis les places de promo restantes, puis le plein tarif
+const promoNb = (c, n) => inPromo(c) ? Math.min(Math.max(0, n - (S.box[c] || 0)), promoLeft()) : 0;
+const lack = (c, n) => { const a = Math.max(0, n - (S.box[c] || 0)), p = promoNb(c, n); return p * boxPrice(c) + (a - p) * CASE[c].price; };
+const payCase = (c, n) => { const p = lack(c, n); if (S.coins < p) return false; for (let i = promoNb(c, n); i > 0; i--) usePromo(c); S.box[c] = Math.max(0, (S.box[c] || 0) - n); S.coins -= p; S.st.spent += p; return true; };
 const RANKS = ['Recrue', 'Soldat', 'Caporal', 'Sergent', 'Adjudant', 'Major', 'Lieutenant', 'Capitaine', 'Commandant', 'Colonel', 'Général'];
 const rollStk = () => pickOf(Object.keys(STK)) + rollRar([.7992, .1598, .032, .009]), STKC = ['#4b69ff', '#8847ff', '#d32ce6', '#e4ae39'], stkName = id => STK[id.slice(0, -1)][0] + (TIER[+id.slice(-1)] ? ` (${TIER[+id.slice(-1)]})` : '');
 // objet dont le prix est proche d'une valeur
