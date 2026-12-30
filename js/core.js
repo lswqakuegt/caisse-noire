@@ -39,7 +39,7 @@ function setBonus(l = kit()) { const m = {}; l.forEach(o => addTo(m, SK[o.s].c))
 const kitGain = () => { const l = kit(); return l.reduce((a, o) => a + itemGain(o), 0) * (1 + setBonus(l).b) * (1 + S.medal * .1); };
 function bestKit() { const b = {}; for (const o of S.inv) { const s = slotOf(o); if (!b[s] || itemGain(o) > itemGain(b[s])) b[s] = o; } for (const s in b) S.eq[s] = b[s].i; }
 const OPS = [['Reconnaissance', 5, 150, 1, 1], ['Escorte', 30, 800, 3, 2], ['Opération de nuit', 240, 5000, 8, 5]];
-const PROMOS = ['mistral', 'bitume', 'garnison', 'kitsune', 'givre', 'orage', 'faubourg', 'carnaval', 'nocturne', 'volcan', 'abysse', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
+const PROMOS = ['mistral', 'bitume', 'garnison', 'kitsune', 'givre', 'orage', 'faubourg', 'carnaval', 'nocturne', 'volcan', 'abysse', 'cathedrale', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
 const PROMO_MAX = 5, promoLeft = () => PROMO_MAX - (S.promoD === day() ? S.promoN : 0), inPromo = c => c === promoId() && promoLeft() > 0;
 const usePromo = c => { if (S.promoD !== day()) { S.promoD = day(); S.promoN = 0; } S.promoN++; };
 const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (inPromo(c) ? .7 : 1)), lack = (c, n) => Math.max(0, n - (S.box[c] || 0)) * boxPrice(c) + Math.max(0, n - (S.key[c] || 0)) * keyPrice(c);

@@ -10,6 +10,22 @@ function blob(x, px, py, r, R, n = 9, j = .5) {
 const line = (x, pts) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); };
 const poly = (x, pts) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); };
 const pickC = (K, p, R) => { let k; do k = K[Math.floor(R() * K.length)]; while (k === p); return k; };
+// un verre bombé et son plomb
+const VERRE = (x, a) => ({
+  verre: (tr, k, cx, cy, r) => { x.beginPath(); tr(); x.fillStyle = k; x.fill(); const g = x.createRadialGradient(cx - r * .2, cy - r * .3, r * .05, cx, cy, r); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.45, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,0,.42)'); x.fillStyle = g; x.fill(); },
+  plomb: (tr, w = 8) => { x.beginPath(); tr(); x.lineWidth = w; x.strokeStyle = a; x.stroke(); x.lineWidth = w * .22; x.strokeStyle = 'rgba(255,255,255,.3)'; x.stroke(); }
+});
+function rosace(x, a, G, cx, cy, r, R) {
+  const { verre, plomb } = VERRE(x, a), pick = () => G[Math.floor(R() * G.length)], p = [10, 12, 8][Math.floor(R() * 3)], k1 = pick(), k2 = pick(), k3 = pick(), d = R() * 6, h = TAU / p / 2;
+  x.fillStyle = a; x.beginPath(); x.arc(cx, cy, r + 7, 0, TAU); x.fill();
+  for (let i = 0; i < p; i++) {
+    const q = d + i * TAU / p, C = (e, z) => [cx + Math.cos(q + e) * r * z, cy + Math.sin(q + e) * r * z];
+    const ext = () => { x.arc(cx, cy, r, q - h, q + h); x.lineTo(...C(h, .62)); x.lineTo(...C(0, .8)); x.lineTo(...C(-h, .62)); x.closePath(); }; verre(ext, i % 2 ? k2 : k3, ...C(0, .88), r * .32); plomb(ext, 5);
+    const pet = () => { x.moveTo(...C(0, .3)); x.quadraticCurveTo(...C(-h * 1.5, .6), ...C(0, .82)); x.quadraticCurveTo(...C(h * 1.5, .6), ...C(0, .3)); }; verre(pet, k1, ...C(0, .58), r * .3); plomb(pet, 5);
+  }
+  for (const [z, k, w] of [[.3, k2, 6], [.15, k1, 5]]) { const c = () => x.arc(cx, cy, r * z, 0, TAU); verre(c, k, cx, cy, r * (z + .02)); plomb(c, w); }
+  plomb(() => x.arc(cx, cy, r + 3, 0, TAU), 11);
+}
 const ART = {
   camo(x, [a, b, c], R) { for (const [k, n, r] of [[b, 46, 62], [c, 34, 42], [a, 20, 34]]) { x.fillStyle = k; for (let i = 0; i < n; i++) blob(x, R() * TW, R() * TH, r * (.5 + R()), R, 8, .9); } },
   hex(x, [a, b, c], R) { const s = 30, h = s * Math.sqrt(3); for (let i = -1; i < TW / (s * 1.5) + 1; i++) for (let j = -1; j < TH / h + 1; j++) { const cx = i * s * 1.5, cy = j * h + (i & 1) * h / 2, q = R(); x.fillStyle = q < .5 ? b : q < .62 ? c : a; x.globalAlpha = q < .5 ? .35 + R() * .65 : 1; poly(x, [...Array(6)].map((_, k) => [cx + Math.cos(k * TAU / 6) * s * .9, cy + Math.sin(k * TAU / 6) * s * .9])); } x.globalAlpha = 1; },
@@ -37,6 +53,29 @@ const ART = {
     for (let i = 0; i < 9; i++) { const px = R() * TW, py = R() * TH, r = 90 + R() * 120, g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, (i % 3 ? b : c) + '38'); g.addColorStop(1, b + '00'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); }
     for (let j = 0; j < 5; j++) { const s = [92, 128, 150, 128, 92][j], v = [28, 142, 268, 396, 496][j]; for (let u = -R() * 60, i = 0; u < TW + 60; i++) { const w = s * .82; x.save(); x.translate(u + w / 2, v + (R() - .5) * 10); x.rotate((R() - .5) * .09); const f = R(); x.fillStyle = f < .26 ? c : b; if (R() < .16) x.fillRect(-w * .4, -s * .36, w * .8, s * .72); else { x.font = `800 ${s}px Saira, "Arial Narrow", sans-serif`; x.fillText(W[Math.floor(R() * 10)], 0, 0); } x.fillStyle = a; x.fillRect(-s * .04, -s * .6, s * .08, s * 1.2); x.restore(); if (R() < .35) { x.fillStyle = f < .26 ? c : b; x.fillRect(u + w * (.2 + R() * .5), v + s * .2, 3, 24 + R() * 40); } u += w; } }
     x.fillStyle = b; for (let i = 0; i < 160; i++) { x.globalAlpha = .3 + R() * .5; x.beginPath(); x.arc(R() * TW, R() * TH, .8 + R() * 2.6, 0, TAU); x.fill(); } x.globalAlpha = 1; x.fillStyle = c; for (let k = 0; k < 4; k++) { const u = R() * TW, v = 120 + R() * 280; x.save(); x.translate(u, v); poly(x, [[-26, -9], [16, -9], [16, -24], [46, 0], [16, 24], [16, 9], [-26, 9]]); x.restore(); } },
+  // cathédrale : a = plomb ou pierre, puis les verres. Vitrail (losanges et rosaces), ogives, tuyaux d'orgue
+  vitrail(x, [a, ...G], R) {
+    const { verre, plomb } = VERRE(x, a), pick = () => G[Math.floor(R() * G.length)], s = 74, o = R() * s;
+    for (let j = -1; j < 9; j++) for (let i = -1; i < 16; i++) { const u = i * s + (j & 1) * s / 2 + o - s / 2, v = j * s * .82, tr = () => { x.moveTo(u, v - s * .82); x.lineTo(u + s / 2, v); x.lineTo(u, v + s * .82); x.lineTo(u - s / 2, v); x.closePath(); }; verre(tr, pick(), u, v, s * .8); plomb(tr, 6); }
+    for (let n = 0; n < 4; n++) rosace(x, a, G, 120 + n * 262 + (R() - .5) * 50, 262 + (R() - .5) * 60, 118 + R() * 18, R);
+  },
+  ogive(x, [a, b, ...G], R) {
+    const { verre, plomb } = VERRE(x, '#0c0c12'), g = x.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, b); g.addColorStop(1, a); x.fillStyle = g; x.fillRect(0, 0, TW, TH);
+    x.globalAlpha = .28; x.strokeStyle = '#000'; x.lineWidth = 2; for (let v = 0, j = 0; v < TH; v += 32, j++) { line(x, [[0, v], [TW, v]]); for (let u = (j & 1) * 32; u < TW; u += 64) line(x, [[u, v], [u, v + 32]]); } x.globalAlpha = 1;
+    const w = 40, H = 168; for (let j = -1; j < 4; j++) for (let i = -1; i < 11; i++) { const u = i * 104 + (j & 1) * 52 + 40, v = j * 196 + 34, k = [G[Math.floor(R() * G.length)], G[Math.floor(R() * G.length)], G[Math.floor(R() * G.length)]];
+      const arc = (e = 0) => { x.moveTo(u - w - e, v + H + e); x.lineTo(u - w - e, v + 62); x.quadraticCurveTo(u - w - e, v + 14 - e, u, v - 12 - e * 1.5); x.quadraticCurveTo(u + w + e, v + 14 - e, u + w + e, v + 62); x.lineTo(u + w + e, v + H + e); x.closePath(); };
+      x.beginPath(); arc(9); x.fillStyle = b; x.fill(); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.55)'; x.stroke(); x.save(); x.beginPath(); arc(); x.clip();
+      for (let r = 0; r < 5; r++) for (let q = 0; q < 2; q++) { const p = u - w + q * w, t = v + 48 + r * 26, c = () => x.rect(p, t, w, 26); verre(c, k[(r + q) % 3], p + w / 2, t + 13, 30); plomb(c, 4); }
+      const h = () => x.rect(u - w, v - 20, w * 2, 68), o = () => x.arc(u, v + 26, 17, 0, TAU); verre(h, k[2], u, v + 20, 52); plomb(h, 4); verre(o, k[0], u, v + 26, 19); plomb(o, 5); x.restore(); plomb(arc, 7); }
+  },
+  orgues(x, [a, b, c]) {
+    const e = 62; x.fillStyle = '#07070b'; x.fillRect(0, 0, TW, TH);
+    for (let i = -1; i < 18; i++) for (let j = 3; j >= -1; j--) {
+      const m = Math.abs((i + 40) % 6 - 3), u = i * e + (j & 1) * e / 2, w = e - 7, z = u + w / 2, v = j * 172 + m * 26 - 20, g = x.createLinearGradient(u, 0, u + w, 0); g.addColorStop(0, a); g.addColorStop(.18, b); g.addColorStop(.38, c); g.addColorStop(.5, b); g.addColorStop(.86, a); g.addColorStop(1, b);
+      x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(u - 5, v - 6, w + 10, 260); x.fillStyle = g; x.fillRect(u, v, w, 260); x.fillStyle = '#07070b'; x.beginPath(); x.ellipse(z, v, w / 2, 8, 0, 0, TAU); x.fill(); x.lineWidth = 3; x.strokeStyle = c; x.stroke();
+      x.fillStyle = b; x.beginPath(); x.moveTo(z - 19, v + 112); x.lineTo(z, v + 58); x.lineTo(z + 19, v + 112); x.closePath(); x.fill(); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.6)'; x.stroke(); x.fillStyle = '#07070b'; x.fillRect(z - 20, v + 112, 40, 13); x.fillStyle = c; x.fillRect(z - 20, v + 125, 40, 4);
+    }
+  },
   // nuit : papillons (a = nuit, b = aile, c = lueur, d = seconde aile), lunes, yeux dans les feuilles
   phalene(x, [a, b, c, d = b], R) {
     const nr = '#07070d', g = x.createLinearGradient(0, 60, 0, 460); g.addColorStop(0, a); g.addColorStop(1, '#05060c'); x.fillStyle = g; x.fillRect(0, 0, TW, TH); x.fillStyle = c; for (let i = 0; i < 150; i++) { x.globalAlpha = .25 + R() * .6; x.beginPath(); x.arc(R() * TW, R() * TH, .8 + R() * 2.6, 0, TAU); x.fill(); } x.globalAlpha = 1;

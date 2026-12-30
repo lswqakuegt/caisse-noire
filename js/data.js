@@ -179,6 +179,21 @@ awp|Fosse 11|topo|#030b16,#19e6d0,#1f4fff
 m4|Lumière noire|neon|#05060f,#00ffc6,#ff2d95
 m4s|Léviathan|scales|#06232b,#19c7a5,#f3e36b
 ak|Zone hadale|circuit|#04070f,#ff3b5c,#35fff0` },
+  { id: 'cathedrale', n: 'Caisse Cathédrale', price: 1900, c: '#2b2f45', k: '#f2c14e', h: ['vitrail', ['#14141a', '#1f5fd6', '#c81e3a', '#f2b51d', '#18a07a', '#7a2bc4'], 300], kn: ['karambit', 'butterfly'], kf: [['Rosace', 'vitrail', '#101016,#1c50d8,#d01c3c,#ffc21a,#12a87c', .15, 3.2]], gf: 1, s: `
+glock|Bénitier|marble|#d2ccbd,#f6f2e6,#8b8578
+mp7|Cierge|smoke|#2a160c,#f0a93c,#fff0c4
+xm1014|Dallage|tri|#25272e,#8d8f98,#e2dccb
+p250|Ardoise|scales|#2a3342,#5f7086,#a9bbcc
+mp9|Gargouille|guet|#262a33,#6f7885,#ffb43d
+usp|Grandes orgues|orgues|#3a2210,#c08a34,#fff0b8
+p90|Enluminure|damask|#14286e,#e6b23c,#c22a38
+ssg|Clocher|orgues|#14202c,#4c7d86,#c9efe2
+scar20|Arc-boutant|ogive|#2c2f3a,#8a8c98,#ffb52e,#ff7a2a,#ffe08a
+m4|Nef|ogive|#1b1d2a,#5c6079,#1f5fd6,#d41f3f,#ffc02a,#1aa87e
+deagle|Buisson ardent|vitrail|#15110c,#ff8a1c,#d6261f,#ffd24a
+m4s|Bleu de Chartres|vitrail|#0a0c18,#0b2bb0,#1550e0,#0a1f86,#2f9af0,#c8142c
+awp|Rose du nord|vitrail|#101014,#7a1fd0,#e2347f,#2fb7f0,#ffd35a
+ak|Grande verrière|vitrail|#14141a,#1746c9,#c3142f,#f7b500,#0f9d7a` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
@@ -215,7 +230,7 @@ for (const c of CASES) {
     SK[id] = { id, g, n: f[0], st: f[1], col: f[2].split(','), r: 4, c: c.id, max: f[3], base: c.price * RAR[4].v * f[4] * .75 * ({ bowie: .8, m9: 1, gloves: .8, kukri: .95 }[g] || 1.1) };
     c.items[4].push(id);
   };
-  for (const g of c.kn) KFIN.forEach((f, j) => add(g, f, j));
+  for (const g of c.kn) KFIN.concat(c.kf || []).forEach((f, j) => add(g, f, j)); // kf : finitions réservées à cette caisse
   if (c.gf) GFIN.forEach((f, j) => add('gloves', f, j));
 }
 // équilibre : une caisse rend en moyenne environ 92 % de son prix
@@ -227,7 +242,7 @@ for (const c of CASES) {
 }
 const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
 // caisses à part : gratuite, gants seuls, couteaux seuls. Elles réutilisent les skins des autres caisses.
-const every = f => Object.values(SK).filter(f).map(s => s.id), fair = l => Math.round(l.reduce((a, s) => a + SK[s].base * wm(SK[s].max) * heat(s) / (SK[s].g === 'gloves' ? 1.06 : 1), 0) / l.length / .92);
+const every = f => Object.values(SK).filter(s => f(s) && !CASE[s.c].kf).map(s => s.id), fair = l => Math.round(l.reduce((a, s) => a + SK[s].base * wm(SK[s].max) * heat(s) / (SK[s].g === 'gloves' ? 1.06 : 1), 0) / l.length / .92);
 const knifeIds = every(s => s.r === 4 && s.g !== 'gloves'), gloveIds = every(s => s.g === 'gloves');
 // petits couteaux : les finitions les plus sobres, premier couteau à portée
 const smallIds = every(s => s.r === 4 && ['bowie', 'm9', 'stiletto', 'kukri'].includes(s.g) && ['Damas', 'Nuit polaire', 'Trempe bleue'].includes(s.n));
