@@ -254,6 +254,21 @@ m4|Mont plié|decoupe|#0b1f33,#58a6b8,#f2553a,#1f5f7a
 m4s|Étoile pliée|boule|#1a1530,#12a0b4,#f0dfbc,#c9281f
 awp|Loup de papier|pliage|#2b1238,#f58aa0,#f7efe6,#35b592
 ak|Tête de mort pliée|pliage|#0d3b43,#f0ae2a,#f3ead6,#e04a2c` },
+  { id: 'bestiaire', n: 'Caisse Bestiaire', price: 5000, c: '#4a1520', k: '#f0bd4a', h: ['bestiaire', ['#2a0f1a', '#e9ab33', '#c52b2b', '#2458b8', '#f0dfb6'], 40], kn: ['m9', 'stiletto'], kf: [['Page interdite', 'bestiaire', '#8a1838,#ffcc4e,#f0305a,#2f86ff,#fff3d6', .15, 3.8]], gf: 1, s: `
+fiveseven|Page arrachée|lettrine|#dcc08a,#d99a1e,#b3261e,#1f3f86
+xm1014|Grand tournoi|blasons|#1b2f5e,#e6a92c,#c22a24,#1f7a4c,#f1e4c2
+cz75|Nœud sans fin|entrelacs|#0f3b38,#e0a02a,#c8372b,#2a7fa8,#efe0b8
+m249|Cuir gaufré|reliure|#5e2412,#dc9a28,#1f4a3a,#7a1a22
+p2000|Mille fleurs|millefleurs|#8c1c26,#eab038,#2b62b0,#e8792c,#f4e8cc
+famas|Guerre des escargots|bataille|#dcc391,#dd9c22,#b32a22,#23508f
+scar20|Armoiries|blasons|#3c1226,#efb233,#234fa0,#a8202c,#f4e6c4
+r8|Soleil et lune|astres|#10204a,#eaa92c,#c93a2a,#2f6fae,#f0dcae
+aug|Moine copiste|lettrine|#e3c998,#e0a024,#1f7a58,#5b2368
+deagle|Marge dorée|bestiaire|#10271c,#f0b63a,#c8322a,#2c7f54,#f3e4bf
+usp|Peau de dragon|dragonne|#8f1720,#f0b030,#d8481c,#4a0d2a,#ffd23a
+m4|Dame à la licorne|millefleurs|#14284e,#efb638,#c8323c,#2f9a7c,#f6ecd6
+awp|Langue fourchue|serpents|#0c2233,#e9ab33,#1f8f6a,#7a3bb5,#f0dfb6
+ak|Serpent gardien|gardien|#2a0f1a,#e9ab33,#c52b2b,#2458b8,#f0dfb6` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
