@@ -137,7 +137,7 @@
   let o9 = null, armes = [], sortie = [], chute = null; const TOURS = [1, 1.5, 2.2];
   // une ou plusieurs armes, posées entre la bourse et les boutons quelle que soit la taille de l'écran
   const LARG = { 2: .7, 3: .52, 4: .43, 5: .43 }; function POSE(n) {
-    if (n === 1) return [[0, G.cote ? 0 : 2.1, G.cote ? .74 : .86, 0]];
+    if (n === 1) return [[0, G.cote ? 0 : 2.1, G.cote ? .74 : .82, 0]];
     const u = G.U, haut = G.H / 2 / u - (G.cote ? 14 : ($('header').offsetHeight || 64) + 8) / u, bas = -(G.H / 2 / u - (G.cote ? 10 : 152 * G.f + 96) / u), r = { 2: [1, 1], 3: [1, 1, 1], 4: [2, 2], 5: [2, 1, 2] }[n], h = Math.min((haut - bas) / r.length, 5.4), y0 = (haut + bas) / 2 + h * r.length / 2, s = Math.min(LARG[n], (h - 1) / 4.9), l = [];
     r.forEach((k, j) => { for (let i = 0; i < k; i++) l.push([k > 1 ? i * 4.1 - 2.05 : 0, y0 - h * j - (h - 1) / 2, s, Math.min((h - 1) / 2 + .02, 2.6 * s)]); }); return l;
   }
@@ -271,7 +271,7 @@
     } catch (e) { console.warn(e); }
   }
   VIEW.case = () => { main.innerHTML = '<div id="buy" hidden></div>'; if (!on) { on = true; sc.hidden = false; const neuf = !KS.size; P9 = but9 = rang(cur); V9 = 0; mesure(); prendre(); caisse(cur); if (neuf) chauffe(); tombe(null, neuf ? .25 : .02); } prendre(); if (mode === 'home') { if (!tire && RAYON[Math.round(but9)].id !== cur) aller(cur); sync(); } else if (mode === 'win' && o9) { const l = o9.got.filter(o => S.inv.includes(o)); if (!l.length) { range(); partir(-1); tombe(); } else if (l.length < o9.n || l.some(prot)) fini(); } };
-  function quitte() { if (!on) return; on = false; sc.hidden = true; if (mode !== 'home') { range(); libere(); etat('home'); } sortie.forEach(jeteArme); sortie = []; chute = null; o9 = null; rendre(); }
+  function quitte() { if (!on) return; on = false; sc.hidden = true; if (cri.className) { cri.className = ''; criFin = now() + .3; } if (mode !== 'home') { range(); libere(); etat('home'); } sortie.forEach(jeteArme); sortie = []; chute = null; o9 = null; rendre(); }
 
   // ---------- trois onglets : le reste est rangé dans « Jeux » ----------
   TABS.splice(0, TABS.length, ['case', 'Caisses', 'case'], ['inv', 'Objets', 'bag'], ['game', 'Jeux', 'game']);
