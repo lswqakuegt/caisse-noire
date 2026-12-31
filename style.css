@@ -295,7 +295,8 @@ input:focus,select:focus,textarea:focus{background:#3a4855;outline:0;filter:none
 .hit9{position:absolute;inset:0;touch-action:none}
 .fl{position:absolute;bottom:calc(var(--nb) + 10px + 82px*var(--f));width:56px;height:calc(56px*var(--f) + 4px);display:grid;place-items:center;color:#fff;opacity:.8;transition:opacity .2s,transform .25s;animation:fl9 1.6s ease-in-out infinite}.fl svg.i{width:34px;height:34px;stroke-width:2.6}.fg{left:0}.fd{right:0;--s9:-1}.fl svg{transform:scaleX(var(--s9,1))}@keyframes fl9{50%{translate:calc(var(--s9,1)*-5px) 0}}
 #sc:not([data-m=home]) .fl{opacity:0;pointer-events:none}
-.bas9,.fin9{position:absolute;left:0;right:0;bottom:calc(var(--nb) + 12px);display:grid;justify-items:center;padding:0 24px;transition:transform .42s cubic-bezier(.2,1.45,.4,1),opacity .2s}
+.bas9,.fin9{pointer-events:none;position:absolute;left:0;right:0;bottom:calc(var(--nb) + 12px);display:grid;justify-items:center;padding:0 24px;transition:transform .42s cubic-bezier(.2,1.45,.4,1),opacity .2s}
+.bas9 button,.fin9 button{pointer-events:auto}#sc:not([data-m=home]) .bas9 button,#sc:not([data-m=win]) .fin9 button{pointer-events:none}.fl{z-index:1}
 .pt9{font-size:calc(21px*var(--f));font-weight:600;line-height:1.1;color:#fff}.pips9{display:flex;gap:calc(8px*var(--f));margin:calc(12px*var(--f)) 0 calc(20px*var(--f))}.pips9 i{width:calc(25px*var(--f));height:9px;background:#ffffff2b}
 .rang9{display:flex;gap:10px;width:100%;max-width:460px}
 .go9{flex:1;width:100%;max-width:460px;min-height:calc(82px*var(--f));display:flex;align-items:center;justify-content:center;gap:16px;background:var(--k,#fff);color:#15110a;font:700 calc(38px*var(--f))/1 "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.go9 b{font-weight:700}.go9 span{opacity:.66}.go9 .cher{opacity:1;color:#a01515}.go9.blanc{background:#fff}

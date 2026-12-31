@@ -12,6 +12,18 @@
   const RAYON = [...CASES, ...EXTRAS].filter(c => !c.hidden).sort((a, b) => (LOCK[a.id] || (a.price ? 1 : 0)) - (LOCK[b.id] || (b.price ? 1 : 0))), rang = id => Math.max(0, RAYON.findIndex(c => c.id === id));
   I.cadeau = 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S16 7 12 7'; I.duel = 'M4 5l9 9M13 11l3 3-3 3-3-3M20 5l-9 9M4 20l4-4M20 20l-4-4'; I.note = 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0'; I.roue = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400'; I.liste = 'M4 7l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8'; I.canard = IC.acc; I.vitrine = IC.vit; I.coupe = IC.succes; I.journal = IC.journal; I.stats = IC.stats;
 
+  // ---------- rien ne doit pouvoir bloquer un bouton ----------
+  const VERSION = '43.1'; let dernier = ''; const souci = e => { dernier = String(e && (e.message || e.reason && e.reason.message || e.reason) || e).slice(0, 140); console.warn(e); };
+  addEventListener('error', souci); addEventListener('unhandledrejection', souci);
+  for (const k in SFX) if (typeof SFX[k] === 'function') { const f = SFX[k]; SFX[k] = function () { try { return f.apply(this, arguments); } catch (e) { souci(e); } }; } // un son en panne n'arrête plus le jeu
+  // iOS avale parfois le toucher sans envoyer de clic : au bout d'un instant, le bouton visé est actionné quand même
+  { const D9 = new Map(), but = e => { const b = e && e.closest && e.closest('[data-a]'); return b && !b.disabled && !e.closest('input,select,textarea,label') ? b : null; }, cle = b => b.dataset.a + '|' + (b.dataset.v || ''); let clic = { t: 0, k: '' }, force = null, defile = -1e4;
+    addEventListener('scroll', () => defile = performance.now(), { passive: true, capture: true });
+    addEventListener('pointerdown', e => { force = null; if (e.pointerType === 'mouse') return; const b = but(e.target), t = performance.now(); if (b && t - defile > 250) D9.set(e.pointerId, { x: e.clientX, y: e.clientY, t, k: cle(b) }); }, { passive: true, capture: true });
+    addEventListener('pointercancel', e => D9.delete(e.pointerId), { passive: true, capture: true });
+    addEventListener('pointerup', e => { const d = D9.get(e.pointerId); D9.delete(e.pointerId); const t = performance.now(); if (!d || t - d.t > 700 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return; setTimeout(() => { if (clic.t >= t - 5 && clic.k === d.k || defile > d.t) return; const b = but(document.elementFromPoint(d.x, d.y)); if (!b || cle(b) !== d.k) return; b.click(); force = d.k; }, 130); }, { passive: true, capture: true });
+    addEventListener('click', e => { if (!e.isTrusted) return; const b = but(e.target); if (!b) return; const k = cle(b); if (force === k) { force = null; e.stopImmediatePropagation(); e.preventDefault(); return; } clic = { t: performance.now(), k }; }, true); }
+
   // ---------- décor de la scène ----------
   const sc = document.createElement('div'); sc.id = 'sc'; sc.hidden = true; sc.dataset.m = 'home';
   const grain = () => { const c = document.createElement('canvas'); c.width = c.height = 220; const x = c.getContext('2d'), d = x.createImageData(220, 220); for (let i = 0; i < d.data.length; i += 4) { const q = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = q > .5 ? 255 : 0; d.data[i + 3] = Math.abs(q - .5) * 42; } x.putImageData(d, 0, 0); return c.toDataURL(); };
@@ -121,7 +133,7 @@
     if (S.st.open > 4 && S.wheel !== today()) return ['Roue du jour', () => ACT.wheel()]; return null;
   }
   let don = null, file9 = null; function bulle() { don = mode === 'home' ? cadeau() : null; if (!don) { bul.hidden = true; return; } const h = ic('cadeau') + `<b>${don[0]}</b>`; if (bul.dataset.h !== don[0]) { bul.dataset.h = don[0]; bul.innerHTML = h; } bul.hidden = false; }
-  const etat = m => { mode = m; sc.dataset.m = document.body.dataset.m = m; };
+  let debut = 0; const etat = m => { mode = m; debut = now(); sc.dataset.m = document.body.dataset.m = m; };
 
   // ---------- passer d'une caisse à l'autre ----------
   let P9 = rang(cur), V9 = 0, but9 = P9, tire = null, bgT = 0;
@@ -252,14 +264,16 @@
   }
   let cale9 = 0; const tombe0 = () => { etat('home'); sync(); };
   let av = 0, repos = 0, sec = 0; function image(ms) {
-    requestAnimationFrame(image); const dt = Math.min(.05, (ms - av) / 1000), brut = (ms - av) / 1000; av = ms; if (document.hidden) return; const t = now(); tickBourse(t, dt); dessineFx(t); crier(t);
+    requestAnimationFrame(image); const dt = Math.min(mode === 'home' ? .05 : .12, (ms - av) / 1000), brut = (ms - av) / 1000; av = ms; if (document.hidden) return; const t = now(); tickBourse(t, dt); dessineFx(t); crier(t);
     if (!on || !sheet.hidden || !over.hidden || v3) return; if (!prise) prendre();
     if (t - sec > 1) { sec = t; if (mode === 'home') { bulle(); const m = $('.pt9'); if (m && inPromo(cur) && !promoLeft()) sync(); } }
     // au repos : moitié moins d'images, puis pause après deux minutes
     const oisif = t - doigt.t; if (mode === 'home' && !chute && !tire && V9 === 0 && oisif > 12) { if (oisif > 120 || (repos ^= 1)) return; pose(dt * 2); live.draw(); return; }
-    if (brut < .2) { lent.s += brut; if (++lent.n === 45) { const m = lent.s / 45; lent.n = lent.s = 0; if (m > .0235 && G.q > 1.3) { G.q = Math.max(1.3, G.q - .35); if (G.q < 1.7) live.lighten(); mesure(); } } }
-    pose(dt); live.draw();
+    if (brut < 1) { lent.s += brut; if (++lent.n === 45 || lent.s > 2) { const m = lent.s / lent.n; lent.n = lent.s = 0; if (m > .0235 && G.q > (m > .05 ? .8 : 1.3)) { G.q = m > .05 ? Math.max(.8, G.q - .6) : Math.max(1.3, G.q - .35); if (G.q < 1.7) live.lighten(); mesure(); } } }
+    try { pose(dt); live.draw(); } catch (e) { souci(e); secours(); } if (mode === 'open' && t - debut > 9 || mode === 'relance' && t - debut > 4) secours();
   } requestAnimationFrame(image);
+  // l'animation s'est arrêtée en route : l'objet est déjà gagné, on montre le résultat et on rend la main
+  function secours() { chute = null; tire = null; if (mode === 'open' && o9) { o9.ev = []; o9.a = o9.T0 + 2; noir.style.opacity = 0; try { textes(); fini(); } catch (e) { souci(e); busy = false; etat('home'); sync(); } } else if (mode === 'relance') { busy = false; etat('home'); sync(); } }
 
   // ---------- entrée, sortie ----------
   // une arme de chaque matière dessinée derrière l'écran de démarrage : la première ouverture ne se fige plus
@@ -290,7 +304,7 @@
     cadeaux: () => { const n = passTodo().length, a = aPrendre().length, d = homeTodo() || MISS.some(m => S.st[m[0]] >= goal(m)); return page('Cadeaux', (S.pack ? ligne('pack', '', 'cadeau', 'Colis de niveau', `${S.pack} à ouvrir`, '#6cc25f', 1) : '') + ligne('pass', '', 'star', 'Passe', n ? `${n} cadeau${n > 1 ? 'x' : ''} à prendre` : `Palier ${passAt().t} sur 40`, '#3f86e0', n) + ligne('wheel', '', 'roue', 'Roue du jour', S.wheel === today() ? 'Reviens demain' : 'Un tour gratuit', '#b57c0c', S.wheel !== today()) + ligne('defis', '', 'liste', 'Défis et missions', d ? 'À prendre maintenant' : `${quests().l.filter(x => x.c).length} défis sur 3 aujourd'hui`, '#43a047', d) + ligne('succes', '', 'coupe', 'Succès', a ? `${a} à prendre` : `${Object.keys(S.ach).length} sur ${ACH.length}`, '#c24fd0', a) + ligne('tab', 'ars', 'case', 'Arsenal', 'Terminal, stickers, porte-bonheurs', '#e0433f')); },
     equipe: () => page('Équipe', ligne('tab', 'kit', 'kit', 'Kit et opérations', dKit() ? 'Ton opération est finie' : 'Tes skins équipés te rapportent', '#3f86e0', dKit()) + ligne('vit', '', 'vitrine', 'Vitrine', 'Tes plus belles pièces', '#b57c0c') + ligne('acc', '', 'canard', 'Accessoires', 'Pour décorer tes armes', '#43a047') + ligne('kits', '', 'note', 'Kits de musiques', S.mkOn ? KITS[S.mkOn][0] + ' est équipé' : 'Ton hymne de victoire', '#c24fd0'))
   });
-  const profil9 = profile; profile = () => { profil9(); const a = $('.pan', sheet); a.insertAdjacentHTML('beforebegin', `<div class="tuiles">${[['ranks', 'stats', 'Rangs'], ['pass', 'star', 'Passe'], ['succes', 'coupe', 'Succès'], ['stats', 'liste', 'Stats'], ['journal', 'journal', 'Journal']].map(([k, i, n]) => `<button data-a="${k}">${ic(i)}${n}</button>`).join('')}</div><div class="pan"><h3>Ouverture des caisses</h3>${seg('ouv', String(choix()), [['0', 'Rapide'], ['1', 'Scanner'], ['2', 'Roulette']])}<small>${['La caisse explose, l\'objet surgit. Touche-la pour aller plus vite.', 'Tu vois l\'objet aux rayons X avant de payer.', 'La bande défile et s\'arrête sur ton objet.'][choix()]}</small></div>`); }; ACT.profile = profile;
+  const profil9 = profile; profile = () => { profil9(); const a = $('.pan', sheet); a.insertAdjacentHTML('beforebegin', `<div class="tuiles">${[['ranks', 'stats', 'Rangs'], ['pass', 'star', 'Passe'], ['succes', 'coupe', 'Succès'], ['stats', 'liste', 'Stats'], ['journal', 'journal', 'Journal']].map(([k, i, n]) => `<button data-a="${k}">${ic(i)}${n}</button>`).join('')}</div><div class="pan"><h3>Ouverture des caisses</h3>${seg('ouv', String(choix()), [['0', 'Rapide'], ['1', 'Scanner'], ['2', 'Roulette']])}<small>${['La caisse explose, l\'objet surgit. Touche-la pour aller plus vite.', 'Tu vois l\'objet aux rayons X avant de payer.', 'La bande défile et s\'arrête sur ton objet.'][choix()]}</small></div>`); sheet.insertAdjacentHTML('beforeend', `<p class="mut">Version ${VERSION}${dernier ? '. Dernier souci : ' + esc(dernier) : ''}</p>`); }; ACT.profile = profile;
   if (tab === 'case' && over.hidden && sheet.hidden && !$('.boot')) draw(1); else head();
   window.SCENE = { get mode() { return mode; }, get o() { return o9; }, G, KS, RAYON, get p() { return P9; }, aller, annonce, get prise() { return prise; } }; // pour les tests
 })();
