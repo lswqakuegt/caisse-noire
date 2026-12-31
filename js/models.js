@@ -164,9 +164,9 @@ function loadArms(get) { return armsP = armsP || Promise.all(FORGE.map((u, i) =>
   await Promise.all(Object.entries(J.g).map(([k, g]) => new Promise((ok, no) => { g.buf = new Uint8Array(D); g.i = new Image(); g.i.onload = () => { GUN[k] = g; ok(); }; g.i.onerror = no; g.i.src = URL.createObjectURL(new Blob([new Uint8Array(b, o + J.geo + g.img[0], g.img[1])], { type: 'image/webp' })); }))); return 1; }).catch(() => 0))).then(r => r.every(Boolean) || (armsP = 0, false)); }
 const GL_N = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 function styleMat(m, tA, o) { // tA : creux et arêtes cuits ; o : usure, écaillage, éclat des arêtes, grain
-  m.onBeforeCompile = s => { s.uniforms.tA = { value: tA }; s.uniforms.uO = { value: new V.Vector4(o.wear, o.paint ? 1 : 0, o.edge, o.grain || 0) };
+  m.onBeforeCompile = s => { s.uniforms.tA = { value: tA }; s.uniforms.uO = { value: new V.Vector4(o.wear, o.paint ? 1 : 0, o.edge, o.grain || 0) }; s.uniforms.uW = { value: new V.Vector4(...(o.age || [0, 0, 0, 0])) };
     s.vertexShader = 'attribute vec2 uva;varying vec2 vA;varying vec3 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvA=uva;vO=position;');
-    s.fragmentShader = 'uniform sampler2D tA;uniform vec4 uO;varying vec2 vA;varying vec3 vO;\n' + GL_N + '\n' + s.fragmentShader
+    s.fragmentShader = 'uniform sampler2D tA;uniform vec4 uO,uW;varying vec2 vA;varying vec3 vO;\n' + GL_N + '\n' + s.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
  vec3 aA=texture2D(tA,vA).rgb;float aE=clamp((1.-aA.g)*1.5,0.,1.),aN=vn(vO*9.)*.55+vn(vO*27.)*.3+vn(vO*70.)*.15,aL=aA.r;
  float th=mix(1.1,.02,pow(uO.x,.6)),chip=smoothstep(th,th+.07,aE*.8+(aN-.5)*.95*step(.02,aE));chip*=uO.y*smoothstep(.5,.8,aL);
@@ -174,7 +174,18 @@ function styleMat(m, tA, o) { // tA : creux et arêtes cuits ; o : usure, écail
  diffuseColor.rgb*=mix(vec3(.30,.27,.36),vec3(1.),smoothstep(.12,.92,aL))*mix(.62,1.08,aA.b);
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.35+.16,glint);
  diffuseColor.rgb*=1.-uO.w*(aN-.5);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.62,.66)*(.8+.4*aN),chip);`)
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.62,.66)*(.8+.4*aN),chip);
+ if(uW.w>.07){ // vie de l'arme : peinture passée, éclats jusqu'au métal, rayures ; la place des traces dépend du motif
+  vec3 q=vO+uW.xyz,cP=diffuseColor.rgb;float s=pow(clamp((uW.w-.07)/.83,0.,1.),.5),nu=smoothstep(.35,.7,aL);
+  float n=vn(q*1.1)*.42+vn(q*2.8)*.38+vn(q*8.)*.2+(vn(q*22.)-.5)*.1+aE*.42,th=mix(.84,.545,s),fw=clamp(fwidth(n)*.7,.006,.07);
+  float ec=smoothstep(th-fw,th+fw,n)*nu,bord=smoothstep(th-.03-fw,th-.03+fw,n)*nu;
+  float ra=max(smoothstep(0.,.03,vn(vec3(q.x*.8+q.y*.25,q.y*30.-q.x*7.,q.z*3.))-mix(.93,.79,s)),smoothstep(0.,.03,vn(vec3(q.x*1.1-q.y*.4,q.y*24.+q.x*11.,q.z*3.+9.))-mix(.95,.81,s)))*smoothstep(.42,.56,vn(q*.9+5.))*nu;
+  float br=vn(vec3(q.x*2.,q.y*46.,q.z*9.));
+  cP=mix(cP,vec3(dot(cP,vec3(.3,.59,.11))),s*.3)*(1.-s*.2);cP=mix(cP*vec3(.62,.54,.44),cP,mix(1.,smoothstep(.45,.95,aL),s));
+  if(uO.y>.8){cP=mix(cP,cP*.34,bord);cP=mix(cP,mix(vec3(.40,.42,.47)*(1.-fw*9.),vec3(.085,.092,.112)*(.7+.6*br),smoothstep(th+.018-fw,th+.018+fw,n)),ec);cP=mix(cP,vec3(.46,.48,.53),ra*.8);chip=max(chip,max(ec,ra*.8));}
+  else cP=mix(cP,mix(cP,vec3(.36,.32,.27),.62)*(.75+.5*br),max(ec,bord*.4)); // tissu : usé jusqu'à la trame
+  diffuseColor.rgb=cP;
+ }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.3,chip);roughnessFactor=mix(roughnessFactor,max(.16,roughnessFactor*.6),glint);roughnessFactor=min(1.,roughnessFactor+(1.-aL)*.35);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.55,chip);')
       .replace('#include <aomap_fragment>', 'float aX=aA.r*mix(.45,1.,aA.b);reflectedLight.indirectDiffuse*=aX;reflectedLight.indirectSpecular*=aX*aX;reflectedLight.directSpecular*=mix(.35,1.,aA.r);');
@@ -212,10 +223,11 @@ function stModule(n, s, bin) {
 function forged(G, sk, fl, pat, charm, stk, q, st = -1) {
   const gl = sk.g === 'gloves', kn = sk.r === 4 && !gl, g = new V.Group(), tA = new V.Texture(G.i), bin = [tA]; tA.needsUpdate = true; tA.anisotropy = 8;
   const [cv, orm] = skinCanvas(sk, 0, pat, q), t = tex(cv), u = tex(orm); u.encoding = V.LinearEncoding; t.anisotropy = 8; bin.push(t, u);
+  const A3 = rng(pat * 7919 + 5), age = [A3() * 60, A3() * 60, A3() * 60, fl]; // traces propres à chaque exemplaire
   const P = (c, m, r, o, x) => styleMat(new V.MeshPhysicalMaterial({ color: c, metalness: m, roughness: r, ...x }), tA, o), M = {
-    skin: styleMat(new V.MeshPhysicalMaterial({ map: t, metalnessMap: u, roughnessMap: u, metalness: 1, roughness: .9, clearcoat: gl ? 0 : .8 * Math.max(0, 1 - fl * 2), clearcoatRoughness: .1 + fl * .5 }), tA, { wear: gl ? fl * .5 : fl, paint: gl ? .6 : 1, edge: gl ? .35 : .8, grain: gl ? .25 + fl : fl * .6 }),
+    skin: styleMat(new V.MeshPhysicalMaterial({ map: t, metalnessMap: u, roughnessMap: u, metalness: 1, roughness: .9, clearcoat: gl ? 0 : .8 * Math.max(0, 1 - fl * 2), clearcoatRoughness: .1 + fl * .5 }), tA, { wear: gl ? fl * .5 : fl, paint: gl ? .6 : 1, edge: gl ? .35 : .8, grain: gl ? .25 + fl : fl * .6, age }),
     metal: P('#535a66', .9, .42, { wear: .16 + fl * .5, paint: 1, edge: .9, grain: .3 }), dark: P('#23262d', .1, gl ? .7 : .55, { wear: 0, edge: .55, grain: .3 }),
-    steel: P('#a9b3c1', .6, .3, { wear: 0, edge: .5, grain: .12 + fl * .4 }), acc: P(accent(sk), .35, .38, { wear: fl * .7, paint: 1, edge: .8 }, { clearcoat: .4 }) };
+    steel: P('#a9b3c1', .6, .3, { wear: 0, edge: .5, grain: .12 + fl * .4 }), acc: P(accent(sk), .35, .38, { wear: fl * .7, paint: 1, edge: .8, age }, { clearcoat: .4 }) };
   bin.push(...Object.values(M)); for (const p of G.parts) g.add(new V.Mesh(forgeGeo(G, p), M[p[0]]));
   if (G.bore) { const [x, y, r] = G.bore, h = new V.Mesh(new V.CircleGeometry(r * .62, 28), new V.MeshBasicMaterial({ color: '#050506' })); h.rotation.y = -Math.PI / 2; h.position.set(x - .004, y, 0); h.userData.flat = 1; g.add(h); bin.push(h.material); }
   let k = Math.min(.94, 4.7 / (10 * G.h / G.w)), A = G.hang; const c = new V.Vector3(), sp = G.spot;

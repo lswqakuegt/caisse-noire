@@ -7,9 +7,9 @@ const RAR = [
   { n: 'Spécial rare', c: '#e4ae39', p: .0026, v: 140 }
 ];
 const WEAR = [
-  { n: 'Neuve', s: 'N', max: .07, m: 1.7 }, { n: 'Très peu usée', s: 'TPU', max: .15, m: 1.2 },
-  { n: 'Testée sur le terrain', s: 'TT', max: .38, m: .9 }, { n: 'Usée', s: 'U', max: .45, m: .78 },
-  { n: 'Marquée par les combats', s: 'MC', max: 1.01, m: .65 }
+  { n: 'Factory New', s: 'FN', max: .07, m: 1.7 }, { n: 'Minimal Wear', s: 'MW', max: .15, m: 1.2 },
+  { n: 'Field-Tested', s: 'FT', max: .38, m: .9 }, { n: 'Well-Worn', s: 'WW', max: .45, m: .78 },
+  { n: 'Battle-Scarred', s: 'BS', max: 1.01, m: .65 }
 ];
 const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', galil: 'Galil AR', sg553: 'SG 553', mp7: 'MP7', g3sg1: 'G3SG1', duals: 'Dual Berettas', negev: 'Negev', aug: 'AUG', ump: 'UMP-45', p250: 'P250', p2000: 'P2000', fiveseven: 'Five-SeveN', cz75: 'CZ75-Auto', r8: 'Révolver R8', tec9: 'Tec-9', zeus: 'Zeus x27', mag7: 'MAG-7', scie: 'Sawed-Off', xm1014: 'XM1014', mp5: 'MP5-SD', bizon: 'PP-Bizon', m249: 'M249', scar20: 'SCAR-20', stiletto: 'Stylet', kukri: 'Couteau Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
 // arme | nom | motif | couleurs | usure max ; 5 Militaire, 4 Limitée, 3 Classifiée, 2 Secrète
@@ -299,6 +299,21 @@ famas|Sale trombine|trombines205|#14202c,#1c2c3c,#f0663a,#28b0a8,#f2c23a,#d84a8a
 m4|Photo de classe|trombines175|#1e1430,#2c1c48,#ff4f8b,#22b8e0,#ffc02e,#58cf4a,#9a5cf0
 awp|Coup de poignet|capsules252|#0a1a1e,#18b89a,#ff6a3c,#f0d040,#2a78e0
 ak|Grosse faim|capsules150|#120c24,#ff4f8b,#22b8e0,#ffc02e,#58cf4a,#9a5cf0` },
+  { id: 'catch', n: 'Caisse Catch', price: 7400, c: '#5a1420', k: '#ffc93c', h: ['catch', ['#2a0b18', '#d3202c', '#1f7fd0', '#18a56b', '#f2b632'], 40], kn: ['m9', 'butterfly'], kf: [['Dernier round', 'catch252', '#0d0d16,#c81a2a,#2a2f45,#f2f0e6,#f2b632', .15, 3.8]], gf: 1, s: `
+nova|Dans les cordes|cordes|#1a0e2c,#d8202e,#f0e6d2,#1f6fd0,#f2b632
+duals|Poings bandés|bandes|#ecdfc4,#d3202c,#1f7fd0,#f2a81e
+mp9|Paillettes|paillettes|#3a0f5c,#7a1fb8,#f2b632,#e8307a,#18b0c8,#f05a1e
+p2000|Cape de gala|capes|#1a0814,#c01830,#5a1ea8,#0f8a78,#f2b632
+mag7|Coup de cloche|cloches|#14203a,#d3202c,#1f86c8,#e8641e,#f2b632
+mac|Ça va cogner|coups|#1c2a6a,#2c48a8,#f0303c,#ffc02e,#18b89a,#f0702a,#e8408a
+galil|Combat du siècle|affiches|#2a1c1c,#d3302c,#178a94,#e8a020,#f2b632
+sg553|Public en délire|public|#160c2c,#5a1a5e,#f0503c,#2fa8d8,#f2b02e,#48b46a,#a05ae0
+cz75|Ceinture en jeu|ceintures|#120a14,#b01828,#1a4fa0,#1b7a4c,#f2b632
+deagle|Compte de trois|catch40|#0a1b26,#0f8f9c,#f05a1e,#e0b020,#f6c84a
+mp7|Face à face|geants|#0c1020,#e02838,#1f7fd0,#f0a81e,#f2b632
+m4|Poids lourds|lutteurs|#1c0a2a,#d8242e,#1f86d8,#1aa870,#f2b632
+awp|Troisième corde|catch252|#150a2a,#7a2bd0,#18b0b8,#f0416a,#f2b632
+ak|Prise de tête|catch150|#2a0b18,#d3202c,#1f7fd0,#18a56b,#f2b632` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
