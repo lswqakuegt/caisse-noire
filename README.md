@@ -4,6 +4,8 @@ Jeu d'ouverture de caisses en 3D, à installer sur l'écran d'accueil d'un iPhon
 
 Tout est fictif : skins et caisses inventés, dollars fictifs sans valeur réelle. Jeu indépendant, sans lien avec Valve.
 
+Trois onglets : Caisses (un seul bouton, on glisse pour changer de caisse), Objets et Jeux (mini-jeux, cadeaux, équipe, échanges). L'écran des caisses est dans `js/scene.js`.
+
 À chaque mise à jour, changer le numéro `V` en haut de `sw.js`.
 
 ## Modèles 3D

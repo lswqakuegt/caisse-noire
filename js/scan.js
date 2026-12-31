@@ -39,11 +39,13 @@ async function showLot(p, sweep) {
   const cost = claimCost(p.c, n);
   info.innerHTML = `<small>${n} objets, valeur totale ${usd(p.l.reduce((a, o) => a + price(o), 0))}</small><button class="btn go w tall gap" data-a="claim" data-v="${p === S.scan ? 'paid' : 'free'}" ${S.coins < cost ? 'disabled' : ''}>Tout récupérer<small>${cost ? usd(cost) : 'gratuit'}</small></button><button class="btn w gap" data-a="close" data-v="over">Plus tard</button>`;
 }
+const mission = ACT.claim; // les missions utilisent la même action
 ACT.claim = v => {
+  if (v !== 'paid' && v !== 'free') return mission(v);
   const p = v === 'paid' ? S.scan : scanFree; if (!p || busy) return;
   const l = lotDe(p); if (S.inv.length + l.length > CAP) return toast('Inventaire plein : vends quelques objets.');
   if (!payCase(p.c, l.length)) { SFX.no(); return toast('Pas assez d’argent.'); }
   if (v === 'paid') S.scan = null; else scanFree = null;
   NEW.clear(); for (const o of l) { if (!S.seen[o.s]) NEW.add(o.i); gain(o); } S.st.open += l.length; save(); head(); setBg(p.c); result(l, p.c);
 };
-if (tab === 'case' && over.hidden && sheet.hidden) draw(1);
+if (tab === 'case' && over.hidden && sheet.hidden && !$('.boot')) draw(1);

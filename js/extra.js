@@ -148,4 +148,4 @@ Object.assign(ACT, {
   achget(v) { const a = ACH.find(x => x.n === v); if (!a || S.ach[v] || !achDone(a)) return; S.ach[v] = 1; S.coins += a.r; S.stars += 1; save(); head(); SFX.sell(); confetti('#ffd23e', 70); toast(`+${usd(a.r)} et 1 étoile`); const y = sheet.scrollTop; succes(); sheet.scrollTop = y; }
 });
 releve(); save();
-if (tab === 'case' && !busy && over.hidden && sheet.hidden) draw(1);
+if (tab === 'case' && !busy && over.hidden && sheet.hidden && !$('.boot')) draw(1);
