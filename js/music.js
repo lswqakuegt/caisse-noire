@@ -1,4 +1,4 @@
-// Kits de musique : un hymne original par kit, joué sur les tirages Secret et Exceptionnel.
+// Kits de musiques : un hymne original par kit, joué sur les tirages Secrète et spécial rare.
 // Tout est composé ici et fabriqué par le code. Notes en demi-tons à partir du la 220 Hz.
 const hz = n => 220 * 2 ** (n / 12);
 // voix : la mélodie et la basse sont des sommes d'harmoniques qui s'éteignent
@@ -36,11 +36,11 @@ function jouerKit(id, w = 0) {
 const disque = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#10151b"/><g fill="none" stroke="${KITS[k][2]}"><circle cx="50" cy="50" r="38" opacity=".25"/><circle cx="50" cy="50" r="31" opacity=".45"/><circle cx="50" cy="50" r="24" opacity=".25"/></g><circle cx="50" cy="50" r="15" fill="${KITS[k][2]}"/><circle cx="50" cy="50" r="3" fill="#10151b"/></svg>`;
 function kitsSheet() {
   const y = sheet.scrollTop, n = Object.keys(S.mk).length;
-  show(sheet, `${X('sheet')}<h1 class="ttl">Kits de musique</h1><p class="mut">${n} sur ${Object.keys(KITS).length}. Ton hymne joue quand tu tires un Secret ou un Exceptionnel.</p><div class="kits">${Object.entries(KITS).map(([k, [nom, prix, col]]) => `<div class="kit${S.mkOn === k ? ' on' : ''}" style="--c:${col}">${disque(k)}<b>${nom}</b><div class="row"><button class="btn" data-a="mkplay" data-v="${k}">Écouter</button>${S.mk[k] ? `<button class="btn ${S.mkOn === k ? 'wh' : 'go'}" data-a="mkeq" data-v="${k}">${S.mkOn === k ? 'Équipé' : 'Équiper'}</button>` : `<button class="btn go" data-a="mkbuy" data-v="${k}" ${S.stars < prix ? 'disabled' : ''}>${ic('star')}${prix}</button>`}</div></div>`).join('')}</div>`);
+  show(sheet, `${X('sheet')}<h1 class="ttl">Kits de musiques</h1><p class="mut">${n} sur ${Object.keys(KITS).length}. Ton hymne joue quand tu tires un objet de qualité Secrète ou spécial rare.</p><div class="kits">${Object.entries(KITS).map(([k, [nom, prix, col]]) => `<div class="kit${S.mkOn === k ? ' on' : ''}" style="--c:${col}">${disque(k)}<b>${nom}</b><div class="row"><button class="btn" data-a="mkplay" data-v="${k}">Écouter</button>${S.mk[k] ? `<button class="btn ${S.mkOn === k ? 'wh' : 'go'}" data-a="mkeq" data-v="${k}">${S.mkOn === k ? 'Équipé' : 'Équiper'}</button>` : `<button class="btn go" data-a="mkbuy" data-v="${k}" ${S.stars < prix ? 'disabled' : ''}>${ic('star')}${prix}</button>`}</div></div>`).join('')}</div>`);
   sheet.scrollTop = y;
 }
 const ars0 = VIEW.ars;
-VIEW.ars = () => { ars0(); const d = $('.duo', main); if (d) d.insertAdjacentHTML('afterend', `<button class="kitbar gap" data-a="kits">${disque(S.mkOn || 'toits')}<span><b>Kits de musique</b><small>${S.mkOn ? KITS[S.mkOn][0] + ' est équipé' : 'Choisis ton hymne de victoire'}</small></span></button>`); };
+VIEW.ars = () => { ars0(); const d = $('.duo', main); if (d) d.insertAdjacentHTML('afterend', `<button class="kitbar gap" data-a="kits">${disque(S.mkOn || 'toits')}<span><b>Kits de musiques</b><small>${S.mkOn ? KITS[S.mkOn][0] + ' est équipé' : 'Choisis ton hymne de victoire'}</small></span></button>`); };
 const result1 = result;
 result = (got, cid, free) => { result1(got, cid, free); if (S.mkOn && got.some(o => SK[o.s].r > 2)) jouerKit(S.mkOn, 1600); };
 const close0 = close;

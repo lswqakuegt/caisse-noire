@@ -276,3 +276,12 @@ input:focus,select:focus,textarea:focus{background:#3a4855;outline:0;filter:none
 .scan .ghost,.scan .xray i{animation-delay:var(--d)}.scans~.xinfo{min-height:176px}.cap:has(+.xray),.cap:has(+.scans){position:static!important;margin:auto auto 14px}#over .xray,#over .scans{flex:none;margin-top:0}#over .xinfo{margin-bottom:auto}
 .grid.cinq{grid-template-columns:repeat(6,minmax(0,1fr))!important}.grid.cinq>*{grid-column:span 2}.grid.cinq>:nth-child(4){grid-column:2/span 2}
 @media(max-height:830px){.scans{gap:8px 10px}.scans.n2 .xray{aspect-ratio:5/2}.scans.n5 .xray{aspect-ratio:9/4}.cap:has(+.scans){margin-bottom:8px}}
+/* StatTrak™ : l'orange officiel, sans fond ni cadre */
+.it em{color:#ff9d57}
+.it.on em{color:#9a3c05}
+.drop .stk{margin:6px 0 2px;color:#ff9d57;font:600 18px/1.2 "Saira Condensed",sans-serif}
+.drop .stk b{color:inherit;font-variant-numeric:tabular-nums}
+.drop h2,#insp h2{text-wrap:balance}
+.it:has(>em) img{transform:scale(.82);transform-origin:50% 100%}
+.it em{top:3px}
+.it.r3:not(.on) em{color:#ffb98a}

@@ -22,11 +22,11 @@ const usd = n => { const v = n / 20, d = Math.abs(v) >= 1000 ? 0 : 2; return v.t
 const day = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
 const trend = (id, d = day()) => { const h = hash(id) % 1000 / 159; return 1 + .11 * Math.sin(h + d * .37) + .07 * Math.sin(h * 3 + d * 1.13) + .03 * Math.sin(h * 7 + d * 2.9); };
 function price(o, d) { const k = SK[o.s], w = WEAR[wearOf(o.f)].m; let p = k.base * w * (o.x ? 1.6 : 1) * trend(o.s, d); if (o.f < .01) p *= 1.25; if (k.st === 'heat') p *= .7 + blueShare(o.p) ** 3 * 5; return Math.max(1, Math.round(p)); }
-const name = o => `${SK[o.s].r === 4 ? '★ ' : ''}${GUNS[SK[o.s].g]} | ${SK[o.s].n}`;
+const ST = 'StatTrak™', name = o => { const k = SK[o.s], q = [k.r === 4 && '★', o.x && ST].filter(Boolean).join(' '); return `${GUNS[k.g]}${q && ` (${q})`}\u00a0| ${k.n}`; }; // écriture officielle : Karambit (★ StatTrak™) | Dégradé
 function rollFloat(max) { const r = Math.random(), f = r < .03 ? rnd(0, .07) : r < .27 ? rnd(.07, .15) : r < .6 ? rnd(.15, .38) : r < .84 ? rnd(.38, .45) : rnd(.45, 1); return Math.min(.999999, f * max); }
 function make(sid, f, x) { const k = SK[sid]; return { i: S.uid++, s: sid, f: +(f ?? rollFloat(k.max)).toFixed(6), p: Math.floor(rnd(1000)), x: x ?? (k.g !== 'gloves' && Math.random() < .1 ? 1 : 0) }; }
 function rollRar(w = RAR.map(r => r.p)) { let r = rnd(w.reduce((a, b) => a + b)); for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return i; return 0; }
-const PITY = 40; function rollCase(cid) { const w = CASE[cid].w; if (w) return make(pickOf(CASE[cid].items[rollRar(w)])); S.pity++; let r = rollRar(); if (S.pity >= PITY) r = Math.max(r, 2); if (r > 1) S.pity = 0; return make(pickOf(CASE[cid].items[r])); } // jauge pleine : Classifié ou mieux
+const PITY = 40; function rollCase(cid) { const w = CASE[cid].w; if (w) return make(pickOf(CASE[cid].items[rollRar(w)])); S.pity++; let r = rollRar(); if (S.pity >= PITY) r = Math.max(r, 2); if (r > 1) S.pity = 0; return make(pickOf(CASE[cid].items[r])); } // jauge pleine : Classifiée ou mieux
 const roll = (cid, w) => make(pickOf(CASE[cid].items[rollRar(w)]));
 const CAP = 500, addTo = (m, k, n = 1) => { m[k] = (m[k] || 0) + n; };
 // équipement : chaque objet équipé rapporte de l'argent par seconde

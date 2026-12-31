@@ -1,18 +1,18 @@
 // Données du jeu : raretés, armes, collections. Noms de skins et de caisses inventés.
 const RAR = [
   { n: 'Militaire', c: '#4b69ff', p: .7992, v: .18 },
-  { n: 'Restreint', c: '#8847ff', p: .1598, v: 1.1 },
-  { n: 'Classifié', c: '#d32ce6', p: .032, v: 6.5 },
-  { n: 'Secret', c: '#eb4b4b', p: .0064, v: 36 },
-  { n: 'Exceptionnel', c: '#e4ae39', p: .0026, v: 140 }
+  { n: 'Limitée', c: '#8847ff', p: .1598, v: 1.1 },
+  { n: 'Classifiée', c: '#d32ce6', p: .032, v: 6.5 },
+  { n: 'Secrète', c: '#eb4b4b', p: .0064, v: 36 },
+  { n: 'Spécial rare', c: '#e4ae39', p: .0026, v: 140 }
 ];
 const WEAR = [
   { n: 'Neuve', s: 'N', max: .07, m: 1.7 }, { n: 'Très peu usée', s: 'TPU', max: .15, m: 1.2 },
   { n: 'Testée sur le terrain', s: 'TT', max: .38, m: .9 }, { n: 'Usée', s: 'U', max: .45, m: .78 },
-  { n: 'Marquée au combat', s: 'MC', max: 1.01, m: .65 }
+  { n: 'Marquée par les combats', s: 'MC', max: 1.01, m: .65 }
 ];
-const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', galil: 'Galil AR', sg553: 'SG 553', mp7: 'MP7', g3sg1: 'G3SG1', duals: 'Dual Berettas', negev: 'Negev', aug: 'AUG', ump: 'UMP-45', p250: 'P250', p2000: 'P2000', fiveseven: 'Five-SeveN', cz75: 'CZ75-Auto', r8: 'Revolver R8', tec9: 'Tec-9', zeus: 'Zeus x27', mag7: 'MAG-7', scie: 'Canon scié', xm1014: 'XM1014', mp5: 'MP5-SD', bizon: 'PP-Bizon', m249: 'M249', scar20: 'SCAR-20', stiletto: 'Stylet', kukri: 'Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
-// arme | nom | motif | couleurs | usure max ; 5 militaires, 4 restreints, 3 classifiés, 2 secrets
+const GUNS = { ak: 'AK-47', m4: 'M4A4', m4s: 'M4A1-S', awp: 'AWP', ssg: 'SSG 08', glock: 'Glock-18', usp: 'USP-S', deagle: 'Desert Eagle', mp9: 'MP9', mac: 'MAC-10', p90: 'P90', nova: 'Nova', famas: 'FAMAS', galil: 'Galil AR', sg553: 'SG 553', mp7: 'MP7', g3sg1: 'G3SG1', duals: 'Dual Berettas', negev: 'Negev', aug: 'AUG', ump: 'UMP-45', p250: 'P250', p2000: 'P2000', fiveseven: 'Five-SeveN', cz75: 'CZ75-Auto', r8: 'Révolver R8', tec9: 'Tec-9', zeus: 'Zeus x27', mag7: 'MAG-7', scie: 'Sawed-Off', xm1014: 'XM1014', mp5: 'MP5-SD', bizon: 'PP-Bizon', m249: 'M249', scar20: 'SCAR-20', stiletto: 'Stylet', kukri: 'Couteau Kukri', karambit: 'Karambit', butterfly: 'Couteau papillon', m9: 'Baïonnette M9', bowie: 'Couteau Bowie', gloves: 'Gants' };
+// arme | nom | motif | couleurs | usure max ; 5 Militaire, 4 Limitée, 3 Classifiée, 2 Secrète
 const CASES = [
   { id: 'mistral', n: 'Caisse Mistral', price: 60, c: '#3d6d8a', k: '#e8c36a', kn: ['bowie'], gf: 0, s: `
 glock|Embruns|waves|#27485c,#79b4c9,#e8f1ee
@@ -316,9 +316,9 @@ awp|Coffre-fort|circuit|#1a1a1c,#ffd873,#ffffff
 ak|Couronne|rays|#280a3a,#ffcb45,#ff5470` }
 ];
 const KFIN = [ // finitions des couteaux
-  ['Crépuscule', 'fade', '#ffb12b,#ff3d81,#6a35ff', .08, 1.6], ['Marbre ardent', 'marble', '#d4182b,#ffc21a,#1440d6', .08, 1.5],
-  ['Trempe bleue', 'heat', '#c08a3a,#2b5cff,#7a3fae', 1, 1.1], ['Damas', 'damas', '#8d9299,#4a4f56,#d6dade', .5, .8],
-  ['Nuit polaire', 'smoke', '#0c0f1a,#29386b,#6bd2ff', 1, .7], ['Émeraude', 'marble', '#04683a,#2dff8f,#022013', .08, 2.4]
+  ['Dégradé', 'fade', '#ffb12b,#ff3d81,#6a35ff', .08, 1.6], ['Marbre fondu', 'marble', '#d4182b,#ffc21a,#1440d6', .08, 1.5],
+  ['Cémenté', 'heat', '#c08a3a,#2b5cff,#7a3fae', 1, 1.1], ['Acier de Damas', 'damas', '#8d9299,#4a4f56,#d6dade', .5, .8],
+  ['Nuit', 'smoke', '#0c0f1a,#29386b,#6bd2ff', 1, .7], ['Doppler Gamma', 'marble', '#04683a,#2dff8f,#022013', .08, 2.4]
 ];
 const GFIN = [['Vipère', 'scales', '#1c2b1a,#7ec242,#e7f2b0', 1, 1], ['Rallye', 'stripes', '#f2efe8,#d42a2a,#17181c', 1, .9], ['Corail profond', 'hex', '#123a4a,#ff6a5b,#ffd9b8', 1, 1.2], ['Impériale', 'damask', '#4a1030,#e4b04a,#fff0c8', 1, 1.7]];
 const SK = {};
@@ -350,7 +350,7 @@ const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
 const every = f => Object.values(SK).filter(s => f(s) && !CASE[s.c].kf).map(s => s.id), fair = l => Math.round(l.reduce((a, s) => a + SK[s].base * wm(SK[s].max) * heat(s) / (SK[s].g === 'gloves' ? 1.06 : 1), 0) / l.length / .92);
 const knifeIds = every(s => s.r === 4 && s.g !== 'gloves'), gloveIds = every(s => s.g === 'gloves');
 // petits couteaux : les finitions les plus sobres, premier couteau à portée
-const smallIds = every(s => s.r === 4 && ['bowie', 'm9', 'stiletto', 'kukri'].includes(s.g) && ['Damas', 'Nuit polaire', 'Trempe bleue'].includes(s.n));
+const smallIds = every(s => s.r === 4 && ['bowie', 'm9', 'stiletto', 'kukri'].includes(s.g) && ['Acier de Damas', 'Nuit', 'Cémenté'].includes(s.n));
 const EXTRAS = [
   { id: 'recrue', n: 'Caisse Recrue', price: 0, c: '#56683f', k: '#d8dcc0', kn: [], w: [.85, .15, 0, 0, 0], items: [CASE.mistral.items[0], CASE.mistral.items[1], [], [], []] },
   { id: 'gants', n: 'Caisse Gants', price: fair(gloveIds), c: '#6d3f6a', k: '#ffd9f4', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], gloveIds] },

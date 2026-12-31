@@ -1,5 +1,5 @@
 // Succès, vitrine, journal des tirages, statistiques, caisse d'accessoires, promo du jour, recherche.
-S.log = S.log || []; S.hist = S.hist || []; S.vit = S.vit || []; S.ach = S.ach || {};
+S.log = S.log || []; S.hist = S.hist || []; S.vit = S.vit || []; S.ach = S.ach || {}; if (S.ach.Compteur) { S.ach[ST] = 1; delete S.ach.Compteur; } // succès renommé en V41
 
 // ---------- journal et courbe de fortune ----------
 const fortune = () => S.coins + S.inv.reduce((a, o) => a + price(o), 0);
@@ -11,8 +11,8 @@ gain = o => { gain0(o); S.log.unshift({ s: o.s, f: o.f, p: o.p, x: o.x, t: Date.
 const own = f => S.inv.some(f), nb = r => S.st.rar[r] || 0;
 const ACH = [
   ['Premier scan', 'Ouvre 1 caisse', () => S.st.open, 1, 20], ['Habitué', 'Ouvre 25 caisses', () => S.st.open, 25, 100], ['Déballeur', 'Ouvre 100 caisses', () => S.st.open, 100, 300], ['Machine', 'Ouvre 500 caisses', () => S.st.open, 500, 1500],
-  ['Du violet', 'Obtiens 5 objets Restreints', () => nb(1), 5, 60], ['Rose bonbon', 'Obtiens un objet Classifié', () => nb(2), 1, 100], ['Alerte rouge', 'Obtiens un objet Secret', () => nb(3), 1, 300], ['Le doré', 'Obtiens un objet Exceptionnel', () => nb(4), 1, 1000], ['Collection dorée', 'Obtiens 5 Exceptionnels', () => nb(4), 5, 3000],
-  ['Sorti d\'usine', 'Possède un skin quasi parfait (usure sous 0,01)', () => own(o => o.f < .01) ? 1 : 0, 1, 500], ['Vétéran du terrain', 'Possède un skin usure au-dessus de 0,9', () => own(o => o.f > .9) ? 1 : 0, 1, 150], ['Compteur', 'Possède 5 skins à compteur', () => S.inv.filter(o => o.x).length, 5, 250],
+  ['Du violet', 'Obtiens 5 objets de qualité Limitée', () => nb(1), 5, 60], ['Rose bonbon', 'Obtiens un objet de qualité Classifiée', () => nb(2), 1, 100], ['Alerte rouge', 'Obtiens un objet de qualité Secrète', () => nb(3), 1, 300], ['Le doré', 'Obtiens un objet spécial rare', () => nb(4), 1, 1000], ['Collection dorée', 'Obtiens 5 objets spéciaux rares', () => nb(4), 5, 3000],
+  ['Sorti d\'usine', 'Possède un skin quasi parfait (usure sous 0,01)', () => own(o => o.f < .01) ? 1 : 0, 1, 500], ['Vétéran du terrain', 'Possède un skin usure au-dessus de 0,9', () => own(o => o.f > .9) ? 1 : 0, 1, 150], [ST, 'Possède 5 armes ' + ST, () => S.inv.filter(o => o.x).length, 5, 250],
   ['Arsenal', 'Garde 50 objets', () => S.inv.length, 50, 200], ['Entrepôt', 'Garde 200 objets', () => S.inv.length, 200, 800],
   ['Commerçant', 'Vends 50 objets', () => S.st.sell, 50, 150], ['Grossiste', 'Vends 500 objets', () => S.st.sell, 500, 800],
   ['Notaire', 'Signe 5 contrats', () => S.st.contract, 5, 300], ['Pari tenu', 'Réussis 10 upgrades', () => S.st.upg, 10, 300], ['Démineur', 'Gagne 20 jeux de mise', () => S.st.bomb, 20, 300], ['Duelliste', 'Gagne 10 duels', () => S.st.duel, 10, 300],
@@ -55,11 +55,11 @@ function stats() {
   show(sheet, `${X('sheet')}<h1 class="ttl">Statistiques</h1><p class="mut">Fortune (argent et skins)</p><h2>${usd(fortune())}</h2>${courbe()}<dl><dt>Caisses ouvertes</dt><dd>${nf(S.st.open)}</dd><dt>Dépensé</dt><dd>${usd(S.st.spent)}</dd><dt>Gagné en ventes et jeux</dt><dd>${usd(S.st.won)}</dd><dt>Plus belle prise</dt><dd>${S.st.best ? `${GUNS[SK[S.st.best.s].g]} ${SK[S.st.best.s].n}, ${usd(S.st.best.v)}` : 'aucune'}</dd></dl><h3>Ce que tu as tiré</h3><div class="odds">${RAR.map((r, i) => `<div style="--c:${r.c}"><span>${r.n}</span><i style="width:${nb(i) ? Math.max(1.5, nb(i) / tot * 100) : 0}%"></i><span>${nf(nb(i))}</span></div>`).join('')}</div>`);
 }
 
-// ---------- caisse d'accessoires : stickers et breloques ----------
+// ---------- caisse d'accessoires : stickers et porte-bonheurs ----------
 const ACCPRIX = 40; // 2 $
 function accSheet(res) {
   const st = Object.entries(S.stk).filter(x => x[1] > 0), ch = Object.entries(S.ch).filter(x => x[1] > 0);
-  show(sheet, `${X('sheet')}<h1 class="ttl">Accessoires</h1><p class="mut">Un sticker ou une breloque à coller sur tes armes.</p><div class="accwin${res ? ' pop' : ''}" style="--c:${res ? res.c : '#2d3844'}">${res ? `<img src="${render(res.k)}" alt=""><b>${res.n}</b>` : '<span>?</span>'}</div><button class="btn go w tall gap" data-a="accopen" ${S.coins < ACCPRIX ? 'disabled' : ''}>Ouvrir<small>${usd(ACCPRIX)}</small></button><h3 class="gap">Ta réserve</h3><div class="grid">${st.map(([id, n]) => `<div class="it tile" style="--c:${STKC[+id.slice(-1)]}">${th('stk|' + id)}<b>${stkName(id)}</b><small>×${n}</small></div>`).join('')}${ch.map(([id, n]) => `<div class="it tile" style="--c:${CHARMS[id][1]}">${th('charm|' + id)}<b>${CHARMS[id][0]}</b><small>×${n}</small></div>`).join('') || (st.length ? '' : '<p class="mut">Vide pour l\'instant.</p>')}</div>`);
+  show(sheet, `${X('sheet')}<h1 class="ttl">Accessoires</h1><p class="mut">Un sticker ou un porte-bonheur à coller sur tes armes.</p><div class="accwin${res ? ' pop' : ''}" style="--c:${res ? res.c : '#2d3844'}">${res ? `<img src="${render(res.k)}" alt=""><b>${res.n}</b>` : '<span>?</span>'}</div><button class="btn go w tall gap" data-a="accopen" ${S.coins < ACCPRIX ? 'disabled' : ''}>Ouvrir<small>${usd(ACCPRIX)}</small></button><h3 class="gap">Ta réserve</h3><div class="grid">${st.map(([id, n]) => `<div class="it tile" style="--c:${STKC[+id.slice(-1)]}">${th('stk|' + id)}<b>${stkName(id)}</b><small>×${n}</small></div>`).join('')}${ch.map(([id, n]) => `<div class="it tile" style="--c:${CHARMS[id][1]}">${th('charm|' + id)}<b>${CHARMS[id][0]}</b><small>×${n}</small></div>`).join('') || (st.length ? '' : '<p class="mut">Vide pour l\'instant.</p>')}</div>`);
 }
 function accOpen() {
   if (S.coins < ACCPRIX) { SFX.no(); return toast('Pas assez d’argent.'); } S.coins -= ACCPRIX; S.st.spent += ACCPRIX;
@@ -102,7 +102,7 @@ function pageAlbum() {
 function albumVoir(sid) {
   const k = SK[sid], c = CASE[k.c], l = S.inv.filter(o => o.s === sid).sort((a, b) => price(b) - price(a)); if (l.length) return inspect(l[0]);
   const p = c.hidden ? 0 : RAR[k.r].p / c.items[k.r].length * 100, lk = lockLeft(c.id);
-  show(sheet, `${X('sheet')}<div class="fiche${S.seen[sid] ? '' : ' manque'}">${th(sid + '|0')}</div><div class="drop"><span class="tag" style="--c:${RAR[k.r].c}">${RAR[k.r].n}</span><h2>${GUNS[k.g]} | ${k.n}</h2><small>${S.seen[sid] ? 'Déjà obtenu, plus en stock.' : 'Pas encore découvert.'}</small></div><div class="pan"><dl><dt>Se trouve dans</dt><dd>${c.hidden ? 'Terminal du courtier' : c.n}</dd>${p ? `<dt>Chance par ouverture</dt><dd>${p.toLocaleString('fr-FR', { maximumFractionDigits: p < 1 ? 3 : 2 })} %</dd>` : ''}${lk ? `<dt>Caisse débloquée dans</dt><dd>${lk} ouvertures</dd>` : ''}</dl></div>${c.hidden ? '' : `<button class="btn go gap tall" style="width:100%" data-a="albumcaisse" data-v="${c.id}">Aller à la caisse</button>`}`, RAR[k.r].c);
+  show(sheet, `${X('sheet')}<div class="fiche${S.seen[sid] ? '' : ' manque'}">${th(sid + '|0')}</div><div class="drop"><span class="tag" style="--c:${RAR[k.r].c}">${RAR[k.r].n}</span><h2>${name({ s: sid })}</h2><small>${S.seen[sid] ? 'Déjà obtenu, plus en stock.' : 'Pas encore découvert.'}</small></div><div class="pan"><dl><dt>Se trouve dans</dt><dd>${c.hidden ? 'Terminal du courtier' : c.n}</dd>${p ? `<dt>Chance par ouverture</dt><dd>${p.toLocaleString('fr-FR', { maximumFractionDigits: p < 1 ? 3 : 2 })} %</dd>` : ''}${lk ? `<dt>Caisse débloquée dans</dt><dd>${lk} ouvertures</dd>` : ''}</dl></div>${c.hidden ? '' : `<button class="btn go gap tall" style="width:100%" data-a="albumcaisse" data-v="${c.id}">Aller à la caisse</button>`}`, RAR[k.r].c);
 }
 const inv1 = VIEW.inv;
 VIEW.inv = () => { if (invSeg !== 'dex') return inv1(); main.innerHTML = seg('invseg', invSeg, [['mine', 'Mes objets'], ['dex', 'Collection']]) + (album ? pageAlbum() : albums()); };
@@ -120,7 +120,7 @@ function doublons() {
 }
 function doublonsSheet() {
   const l = doublons(); if (!l.length) return toast('Aucun doublon à vendre.');
-  show(sheet, `${X('sheet')}<h2>Vendre les doublons</h2><p class="mut">Tu gardes le plus cher de chaque skin. Les Secrets, les Exceptionnels et les objets à compteur, renommés, décorés, protégés ou équipés restent aussi.</p><button class="btn go gap tall" style="width:100%" data-a="doubvendre">Vendre ${l.length} objet${l.length > 1 ? 's' : ''}<small>${usd(l.reduce((a, o) => a + price(o), 0))}</small></button><div class="grid">${l.slice(0, 90).map(o => card(o, 'none')).join('')}</div>`);
+  show(sheet, `${X('sheet')}<h2>Vendre les doublons</h2><p class="mut">Tu gardes le plus cher de chaque skin. Les objets de qualité Secrète, spéciaux rares et ${ST}, renommés, décorés, protégés ou équipés restent aussi.</p><button class="btn go gap tall" style="width:100%" data-a="doubvendre">Vendre ${l.length} objet${l.length > 1 ? 's' : ''}<small>${usd(l.reduce((a, o) => a + price(o), 0))}</small></button><div class="grid">${l.slice(0, 90).map(o => card(o, 'none')).join('')}</div>`);
 }
 const inv2 = VIEW.inv;
 VIEW.inv = () => { inv2(); if (invSeg !== 'mine' || sel) return; const n = doublons().length, g = $('#cherche', main); if (n && g) g.insertAdjacentHTML('beforebegin', `<button class="btn gap" style="width:100%" data-a="doub">Vendre les doublons (${n})</button>`); };

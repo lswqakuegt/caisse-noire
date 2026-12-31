@@ -189,7 +189,27 @@ function forgeGeo(g, p) { // [matière, sommets, indices, début] : écarts rang
 }
 function accent(sk) { return sk.col.slice().sort((a, b) => { const s = c => { const h = {}; new V.Color(c).getHSL(h); return h.s * (1 - Math.abs(h.l - .55)); }; return s(b) - s(a); })[0]; }
 const OLD = []; // matières libérées en différé : sinon la carte graphique les recompile à chaque nouvel objet
-function forged(G, sk, fl, pat, charm, stk, q) {
+// ---------- module StatTrak™ : boîtier vissé sur l'arme, écran orange à segments ----------
+const STBOX = { bizon: [-1.32, 0.92, 0.29, 0.8], cz75: [0.28, 1.56, 0.48, 0.8], fiveseven: [0.28, 2.56, 0.49, 0.8], scie: [0.6, 1.44, 0.52, 0.68], m249: [1.4, 0.24, 0.34, 0.8], mag7: [0.28, 1.24, 0.45, 0.8], mp5: [0.92, 1.4, 0.27, 0.8], p2000: [0.28, 2.56, 0.51, 0.8], r8: [-0.12, 2.68, 0.46, 0.8], tec9: [-0.2, 1.84, 0.53, 0.8], xm1014: [-1.4, 0.4, 0.31, 0.8], zeus: [0.28, 1.28, 0.55, 0.8], scar20: [0.6, 0.16, 0.25, 0.8], bowie: [0, 0.16, 0.16, 0.62], aug: [0.84, 0.92, 0.25, 0.68], ak: [-0.6, 0.92, 0.3, 0.8], awp: [-0.04, -0.08, 0.23, 0.8], butterfly: [-1.6, -0.2, 0.12, 0.62], duals: [0.28, 2.4, 0.45, 0.8], famas: [0.2, 0.4, 0.27, 0.8], g3sg1: [1.32, 0.32, 0.24, 0.8], galil: [1.16, 1, 0.21, 0.8], glock: [0.28, 2.64, 0.52, 0.8], karambit: [0.56, 0.52, 0.29, 0.62], mac: [-0.2, 1.6, 0.67, 0.8], kukri: [0, 0.92, 0.14, 0.62], mp7: [0.36, 1.72, 0.47, 0.8], mp9: [0.36, 1.88, 0.58, 0.8], negev: [1.16, 0.24, 0.3, 0.8], nova: [0.36, 0.68, 0.28, 0.8], p250: [0.28, 2.92, 0.52, 0.8], p90: [0.36, -0.04, 0.39, 0.8], sg553: [-0.84, 0.16, 0.25, 0.68], ssg: [-0.44, 0, 0.25, 0.8], stiletto: [-1.12, 0.2, 0.14, 0.62], deagle: [1, 1.96, 0.52, 0.8], ump: [0.2, 1.8, 0.32, 0.8], m4: [0.76, 0.8, 0.22, 0.68], m4s: [-0.04, 0.6, 0.3, 0.68], m9: [0, -0.12, 0.14, 0.62], usp: [1.24, 1.52, 0.44, 0.8] }; // x, y, flanc, taille : endroit plat, sans sticker
+const SEG = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
+function stScreen(n) {
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), s = String(Math.min(999999, n)).padStart(6, '0'); cv.width = 512; cv.height = 200;
+  x.fillStyle = '#0c0705'; x.fillRect(0, 0, 512, 200); const g = x.createRadialGradient(256, 122, 20, 256, 122, 290); g.addColorStop(0, '#4a1d06'); g.addColorStop(1, '#4a1d0600'); x.fillStyle = g; x.fillRect(0, 0, 512, 200);
+  x.fillStyle = '#ffb27a'; x.font = '600 56px "Saira Condensed",sans-serif'; x.textAlign = 'center'; x.fillText(ST, 256, 51);
+  const W = 50, H = 50, e = 7.5, P = [[0, 0, 1], [W, 0, 0], [W, H, 0], [0, 2 * H, 1], [0, H, 0], [0, 0, 0], [0, H, 1]], lead = s.length - String(Math.min(999999, n)).length;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) { const on = SEG[+s[i]] >> j & 1, [a, b, h] = P[j], X = 38 + i * 77 + a, Y = 82 + b; x.beginPath(); for (const [u, v] of h ? [[3, 0], [3 + e, -e], [W - 3 - e, -e], [W - 3, 0], [W - 3 - e, e], [3 + e, e]] : [[0, 3], [e, 3 + e], [e, H - 3 - e], [0, H - 3], [-e, H - 3 - e], [-e, 3 + e]]) x.lineTo(X + u, Y + v); x.closePath();
+    x.shadowColor = '#ff6a14'; x.shadowBlur = on ? 14 : 0; x.fillStyle = on ? i < lead ? '#b04a12' : '#ff8a2e' : '#2a1207'; x.fill(); }
+  return cv;
+}
+function stModule(n, s, bin) {
+  const g = new V.Group(), r = .07, w = .75, h = .31, sh = new V.Shape(), scr = tex(stScreen(n)), glass = new V.MeshBasicMaterial({ map: scr, toneMapped: false }), body = new V.MeshPhysicalMaterial({ color: '#2b2f37', metalness: .55, roughness: .42, clearcoat: .3 }), lip = new V.MeshStandardMaterial({ color: '#0d0f12', metalness: .3, roughness: .6 }), vis = new V.MeshStandardMaterial({ color: '#aeb6c2', metalness: .8, roughness: .3 }); bin.push(scr, glass, body, lip, vis);
+  sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
+  const e = new V.ExtrudeGeometry(sh, { depth: .16, bevelEnabled: true, bevelSize: .035, bevelThickness: .035, bevelOffset: -.035, bevelSegments: 3 }); e.translate(0, 0, -.07); g.add(new V.Mesh(e, body));
+  const f = new V.Mesh(new V.PlaneGeometry(1.24, .53), lip), o = new V.Mesh(new V.PlaneGeometry(1.18, .461), glass); f.position.z = .127; o.position.z = .131; f.userData.flat = o.userData.flat = 1; g.add(f, o);
+  for (const x of [-.685, .685]) for (const y of [-.2, .2]) { const c = new V.CylinderGeometry(.034, .034, .03, 12); c.rotateX(Math.PI / 2); const m = new V.Mesh(c, vis); m.position.set(x, y, .125); g.add(m); }
+  g.scale.setScalar(s); return g;
+}
+function forged(G, sk, fl, pat, charm, stk, q, st = -1) {
   const gl = sk.g === 'gloves', kn = sk.r === 4 && !gl, g = new V.Group(), tA = new V.Texture(G.i), bin = [tA]; tA.needsUpdate = true; tA.anisotropy = 8;
   const [cv, orm] = skinCanvas(sk, 0, pat, q), t = tex(cv), u = tex(orm); u.encoding = V.LinearEncoding; t.anisotropy = 8; bin.push(t, u);
   const P = (c, m, r, o, x) => styleMat(new V.MeshPhysicalMaterial({ color: c, metalness: m, roughness: r, ...x }), tA, o), M = {
@@ -202,13 +222,14 @@ function forged(G, sk, fl, pat, charm, stk, q) {
   if (sk.g === 'duals') { const d = new V.Group(); for (const o of g.children) d.add(o.clone()); d.position.set(1.5, 1.5, -1.35); g.add(d); c.set(.75, .75, -.6); k = .6; } // la paire : le second pistolet derrière le premier
   if (gl) { const L = new V.Group(), R = new V.Group(); for (const o of g.children.slice()) { R.add(o.clone()); L.add(o); } L.scale.x = -1; L.position.set(-2.45, 0, 0); L.rotation.set(-.12, .28, .13); R.position.set(2.45, -.2, -.25); R.rotation.set(-.12, -.22, -.13); g.add(L, R); c.set(0, .5, -.3); k = .58; A = 0; }
   if (stk && sp && !kn && !gl) stk.forEach((id, i) => { if (!id || !sp[i]) return; const T = +id.slice(-1), st = tex(stickerCanvas(id)), mm = new V.MeshStandardMaterial({ map: st, transparent: true, metalness: [0, .35, .75, .9][T], roughness: [.5, .25, .18, .2][T], polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), p = sp[i], w = /awp|ssg|nova|g3sg1|negev|xm1014|m249|scar20|bizon/.test(sk.g) ? .5 : /glock|deagle|p250|mp9|mac|mp7|duals|p2000|fiveseven|cz75|r8|tec9|zeus|mag7/.test(sk.g) ? .8 : .62; bin.push(st, mm); for (const z of [1, -1]) { const o = new V.Mesh(new V.PlaneGeometry(w, w), mm); o.position.set(p[0], p[1], z * (p[2] + .02)); if (z < 0) o.rotation.y = Math.PI; o.rotation.z = (i % 2 ? -.12 : .1) * z; o.renderOrder = 2; g.add(o); } });
+  if (st >= 0 && STBOX[sk.g]) { const [x, y, z, s] = STBOX[sk.g], o = stModule(st, s, bin); o.position.set(x, y, z + .06 * s); g.add(o); }
   const root = new V.Group(); g.position.copy(c).multiplyScalar(-k); g.scale.setScalar(k); root.add(g);
   if (charm && A) { const h = charmMesh(charm), x = (A[0] - c.x) * k, y = (A[1] - c.y) * k - .64; for (let i = 0; i < 5; i++) { const l = new V.Mesh(new V.TorusGeometry(.055, .017, 6, 12), MAT.steel); l.position.set(x, y + .6 - i * .1, 0); l.rotation.y = i % 2 ? Math.PI / 2 : 0; root.add(l); } h.position.set(x, y - .28, 0); h.scale.setScalar(1.1); root.add(h); root.userData.charm = h; }
   shade(root); root.userData.free = () => { for (const d of bin) if (d.onBeforeCompile && d.isMaterial) { d.map = d.metalnessMap = d.roughnessMap = null; OLD.push(d); } else d.dispose(); while (OLD.length > 24) OLD.shift().dispose(); root.traverse(o => o.geometry && o.geometry.dispose()); }; return root;
 }
 const NEAR = { p2000: 'usp', fiveseven: 'p250', cz75: 'p250', r8: 'deagle', tec9: 'mac', zeus: 'glock', mag7: 'nova', scie: 'nova', xm1014: 'nova', mp5: 'ump', bizon: 'ump', m249: 'negev', scar20: 'g3sg1' }; // silhouettes de secours
-function itemModel(sk, fl = .02, pat = 1, charm, stk, q = 1) {
-  const kn = sk.r === 4 && sk.g !== 'gloves', gl = sk.g === 'gloves', G = GUN[gl ? 'gants' : sk.g]; if (G) return forged(G, sk, fl, pat, charm, stk, q);
+function itemModel(sk, fl = .02, pat = 1, charm, stk, q = 1, st = -1) {
+  const kn = sk.r === 4 && sk.g !== 'gloves', gl = sk.g === 'gloves', G = GUN[gl ? 'gants' : sk.g]; if (G) return forged(G, sk, fl, pat, charm, stk, q, st);
   // secours si le fichier des modèles n'a pas pu être chargé
   const m = new V.MeshPhysicalMaterial({ metalness: 1, roughness: 1, clearcoat: gl ? 0 : .6 * Math.max(0, 1 - fl * 2), clearcoatRoughness: .2 + fl * .5 }), b = new Build(m); (MODEL[sk.g] || MODEL[NEAR[sk.g]])(b); const g = b.g, box = new V.Box3().setFromObject(g); planarUV(g, box); const s = box.getSize(new V.Vector3()), k = Math.min(9.4 / s.x, 4.7 / s.y), [cv, orm] = skinCanvas(sk, fl, pat, q), t = tex(cv), u = tex(orm); u.encoding = V.LinearEncoding; m.map = t; m.metalnessMap = m.roughnessMap = u;
   const root = new V.Group(); g.position.copy(box.getCenter(new V.Vector3())).multiplyScalar(-k); g.scale.setScalar(k); root.add(g); shade(root); root.userData.free = () => { [m, t, u].forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); }; return root;
