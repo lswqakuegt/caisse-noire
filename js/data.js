@@ -284,6 +284,21 @@ m4s|Dernier niveau|niveau|#160a24,#ff2f5e,#ff9b21,#ffe14a,#18d3c5
 p90|Téléphone rouge|cadran|#1c2030,#e0202c,#f0ead8,#e8a91e,#e0202c
 awp|Longue distance|poteaux|#1a1346,#7a1f8e,#ff5a4a,#ffc93a,#25d6c8
 ak|Connexion|connexion|#0a0c12,#08b4d0,#f2c400,#ec1230,#d010b8,#06b844,#1838f0` },
+  { id: 'capsules', n: 'Caisse Capsules', price: 6600, c: '#2a1f4d', k: '#ff7ab0', h: ['capsules', ['#120c24', '#ff4f8b', '#22b8e0', '#ffc02e', '#58cf4a', '#9a5cf0'], 40], kn: ['m9', 'karambit'], kf: [['Pièce coincée', 'capsules252', '#0c0e18,#7a3cf0,#e0308a,#20c8d8,#f2f0fa', .15, 3.8]], gf: 1, s: `
+fiveseven|Jeton|jetons|#140e18,#d08a10,#8f97a8,#a8501c,#d08a10,#b01e38
+mp5|Bave|bave|#101a0c,#5fc210,#149a48,#a8d41a,#0c7a6c
+xm1014|Quenottes|crocs|#1a0c16,#e8406a,#3a8fd8,#f29a2e,#8a4fd0,#3fb878
+m249|Boule de poils|pelage|#16101e,#2f7fd8,#8a4fe0,#e8568f,#2fb8b0
+scar20|Bras longs|tentacules|#0c2430,#143a4a,#e0507a,#f0903a,#8a5ce0,#2fb0a0
+bizon|Double à échanger|autocollants150|#2a3a8a,#3a4ea8,#ff5a5a,#ffc83a,#3fd07a,#4ac0f0,#b06af0
+r8|Mauvais œil|regards|#2a0f24,#f0b020,#38c060,#3aa0f0,#e8486a,#a05af0
+aug|Collectionneur|fiches|#241a3c,#f0525a,#2fa8e0,#f2a82a,#48b860,#9a5ae0
+usp|Cour de récré|autocollants36|#f07c12,#d9620a,#d81e3c,#1478d0,#1f9e50,#6434d8,#e83a90
+deagle|Dernière pièce|capsules40|#1c0c10,#f0303c,#ff9a1e,#17b0a4,#5a4ae0
+famas|Sale trombine|trombines205|#14202c,#1c2c3c,#f0663a,#28b0a8,#f2c23a,#d84a8a,#5a78e8
+m4|Photo de classe|trombines175|#1e1430,#2c1c48,#ff4f8b,#22b8e0,#ffc02e,#58cf4a,#9a5cf0
+awp|Coup de poignet|capsules252|#0a1a1e,#18b89a,#ff6a3c,#f0d040,#2a78e0
+ak|Grosse faim|capsules150|#120c24,#ff4f8b,#22b8e0,#ffc02e,#58cf4a,#9a5cf0` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
