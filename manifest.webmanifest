@@ -9,6 +9,12 @@
  "orientation": "portrait",
  "background_color": "#10151a",
  "theme_color": "#141a20",
+ "categories": ["games"],
+ "screenshots": [
+  { "src": "icons/ecran1.jpg", "sizes": "1080x2220", "type": "image/jpeg", "form_factor": "narrow", "label": "Choisis ta caisse" },
+  { "src": "icons/ecran2.jpg", "sizes": "1080x2220", "type": "image/jpeg", "form_factor": "narrow", "label": "Le défilement" },
+  { "src": "icons/ecran3.jpg", "sizes": "1080x2220", "type": "image/jpeg", "form_factor": "narrow", "label": "Ton gain" }
+ ],
  "icons": [
   {
    "src": "icons/192.png",

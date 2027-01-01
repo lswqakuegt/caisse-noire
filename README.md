@@ -11,7 +11,7 @@ Trois onglets : Caisses (un seul bouton, on glisse pour changer de caisse), Obje
 ## Installer
 
 - iPhone, dans Safari : Partager, puis « Sur l'écran d'accueil ».
-- Android, dans Chrome : le jeu propose un bouton « Installer ». Sinon, les trois points, puis « Ajouter à l'écran d'accueil ».
+- Android, dans Chrome : le jeu propose un bouton « Installer ». Sinon, les trois points, puis « Ajouter à l'écran d'accueil ». Les mises à jour se font toutes seules.
 
 ## Modèles 3D
 

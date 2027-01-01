@@ -4,7 +4,7 @@
   let ECO = false; // l'iPhone bride les images (économie d'énergie)
   // Filet de sécurité : un jeu fermé de force en pleine ouverture repart plus léger au lancement suivant.
   const mets9 = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { } }, lit9 = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, garde9 = v => mets9('cn9-ouvre', v && '1');
-  const VERSION = '47'; if (lit9('cn9-ouvre')) mets9('cn9-leger', VERSION); const LEGER = lit9('cn9-leger') === VERSION; garde9(0); if (LEGER) live.lighten();
+  const VERSION = '48'; if (lit9('cn9-ouvre')) mets9('cn9-leger', VERSION); const LEGER = lit9('cn9-leger') === VERSION; garde9(0); if (LEGER) live.lighten();
   addEventListener('pagehide', () => garde9(0)); document.addEventListener('visibilitychange', () => { if (document.hidden) garde9(0); });
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg01 = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k, R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
   const out = k => 1 - (1 - k) ** 3, inn = k => k * k * k, doux = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, back = (k, s = 1.9) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2;
@@ -483,5 +483,5 @@
   });
   const profil9 = profile; profile = () => { profil9(); const a = $('.pan', sheet); a.insertAdjacentHTML('beforebegin', `<div class="tuiles">${[['ranks', 'stats', 'Rangs'], ['pass', 'star', 'Passe'], ['succes', 'coupe', 'Succès'], ['stats', 'liste', 'Stats'], ['journal', 'journal', 'Journal']].map(([k, i, n]) => `<button data-a="${k}">${ic(i)}${n}</button>`).join('')}</div><div class="pan"><h3>Ouverture des caisses</h3>${seg('ouv', String(choix()), [['2', 'Défilement'], ['0', 'Rapide'], ['1', 'Scanner']])}<small>${['La caisse explose, l\'objet surgit. Touche-la pour aller plus vite.', 'Tu vois l\'objet aux rayons X avant de payer.', 'Les armes défilent et s\'arrêtent sur ton objet. Touche l\'écran pour accélérer.'][choix()]}</small></div>`); sheet.insertAdjacentHTML('beforeend', `<p class="mut">Version ${VERSION}${dernier ? '. Dernier souci : ' + esc(dernier) : ''}</p>`); }; ACT.profile = profile;
   conseille(); if (tab === 'case' && over.hidden && sheet.hidden && !$('.boot')) draw(1); else head();
-  window.SCENE = { get mode() { return mode; }, get o() { return o9; }, G, KS, RAYON, get p() { return P9; }, aller, annonce, stop() { if (auto) { auto = null; autoT.textContent = ''; } }, get prise() { return prise; }, get eco() { return ECO; }, get cad() { return cad; }, get serie() { return serie; } }; // pour les tests
+  window.SCENE = { get mode() { return mode; }, get auto() { return !!auto; }, get o() { return o9; }, G, KS, RAYON, get p() { return P9; }, aller, annonce, stop() { if (auto) { auto = null; autoT.textContent = ''; } }, get prise() { return prise; }, get eco() { return ECO; }, get cad() { return cad; }, get serie() { return serie; } }; // pour les tests
 })();
