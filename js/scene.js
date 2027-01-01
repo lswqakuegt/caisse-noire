@@ -16,7 +16,7 @@
   I.cadeau = 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S16 7 12 7'; I.duel = 'M4 5l9 9M13 11l3 3-3 3-3-3M20 5l-9 9M4 20l4-4M20 20l-4-4'; I.note = 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0'; I.roue = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400'; I.liste = 'M4 7l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8'; I.grille = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'; I.canard = IC.acc; I.vitrine = IC.vit; I.coupe = IC.succes; I.journal = IC.journal; I.stats = IC.stats;
 
   // ---------- rien ne doit pouvoir bloquer un bouton ----------
-  const VERSION = '44.0'; let dernier = ''; const souci = e => { dernier = String(e && (e.message || e.reason && e.reason.message || e.reason) || e).slice(0, 140); console.warn(e); };
+  const VERSION = '44.1'; let dernier = ''; const souci = e => { dernier = String(e && (e.message || e.reason && e.reason.message || e.reason) || e).slice(0, 140); console.warn(e); };
   addEventListener('error', souci); addEventListener('unhandledrejection', souci);
   for (const k in SFX) if (typeof SFX[k] === 'function') { const f = SFX[k]; SFX[k] = function () { try { return f.apply(this, arguments); } catch (e) { souci(e); } }; } // un son en panne n'arrête plus le jeu
   // Les gros boutons obéissent au doigt lui-même : ni le clic d'iOS, ni un défilement, ni un calque posé dessus ne peuvent les rendre muets.
@@ -293,7 +293,7 @@
       for (let k = 0; k < ids.length; k += M) b.file.push(() => { const s = ids.slice(k, k + M), q = document.createElement('canvas'), x = q.getContext('2d'); q.width = Math.round((s.length * W) * d); q.height = Math.round(h * d); q.style.cssText = `left:${k * W - w / 2}px;width:${s.length * W}px;height:${h}px`; s.forEach((id, i) => x.drawImage(tuile(id, w, h, d), Math.round(i * W * d), 0)); t.append(q); });
       b.file.push(() => { const q = document.createElement('canvas'), m = tuile(vrai, w, h, d); q.className = 'gg9'; q.width = m.width; q.height = m.height; q.getContext('2d').drawImage(m, 0, 0); q.style.cssText = `left:${-w / 2}px;width:${w}px;height:${h}px`; e.append(q); l.g = q; }); b.L.push(l);
     });
-    b.m = b.L[n - 1]; el.insertAdjacentHTML('beforeend', `<i class="mq9" style="left:${cx}px;top:${b.L[0].y - h / 2 - 9 * f}px;height:${(n - 1) * (h + 12 * f) + h + 18 * f}px;--a:${h * (h < 128 ? .78 : .68) + 9 * f}px;--p:${h + 12 * f}px"></i>`); b.mq = el.lastChild; defB.append(el); const ok = () => b.pret = 1; ready(clesDe(cid)).then(ok, ok); setTimeout(ok, 1500);
+    b.m = b.L[n - 1]; el.insertAdjacentHTML('beforeend', `<i class="mq9" style="left:${cx}px;top:${b.L[0].y - h / 2 - 9 * f}px;height:${(n - 1) * (h + 12 * f) + h + 18 * f}px"></i>`); b.mq = el.lastChild; defB.append(el); const ok = () => b.pret = 1; ready(clesDe(cid)).then(ok, ok); setTimeout(ok, 1500);
   }
   function lance() {
     const o = o9, b = o.bd; while (b.file.length) b.file.shift()(); b.el.className = 'va'; SFX.lid(); buzz(2); if (!auto && S.st.open - o.n < 6 && o.n === 1) autoT.textContent = 'Touche pour accélérer';
@@ -304,7 +304,7 @@
   function suit(o, dt) {
     const b = o.bd, ct = b.m.an && b.m.an.currentTime; let a = o.a + dt * b.vr; if (ct != null) { if (ct !== b.ct) { b.ct = ct; b.fige = 0; a = Math.max(o.a, o.C + ct / 1000); } else if ((b.fige += dt) < .5) a = o.a; } o.a = Math.min(a, o.T1); let bruit = -1;
     for (const l of b.L) { if (l.stop) continue; const k = cl((o.a - o.C) / l.D), i = Math.floor((l.de + (l.fin - l.de) * courbe(k)) / b.W + .5); if (i !== l.last) { l.last = i; bruit = Math.max(bruit, k); } }
-    if (bruit >= 0) { SFX.tick(bruit); if (bruit > .5) buzz(); seul('mq', b.mq, [{ transform: `translateX(-50%) rotate(${o.n > 1 ? .5 : 2.2}deg)` }, { transform: 'translateX(-50%)' }], { duration: 110, easing: 'ease-out' }); }
+    if (bruit >= 0) { SFX.tick(bruit); if (bruit > .5) buzz(); seul('mq', b.mq, [{ transform: 'translateX(-50%) scaleX(1.35)' }, { transform: 'translateX(-50%)' }], { duration: 110, easing: 'ease-out' }); }
   }
   // arrêt : la carte gagnée se recentre et sort du rang
   function arret(j) {
