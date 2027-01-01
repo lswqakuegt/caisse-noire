@@ -2,7 +2,7 @@
 // ---------- effets ----------
 function confetti(c, n) {
   const el = document.createElement('canvas'), w = innerWidth, h = innerHeight; el.className = 'conf'; el.width = w; el.height = h; document.body.append(el); const x = el.getContext('2d'), P = [...Array(n)].map(() => { const a = rnd(TAU), v = rnd(2, 15); return { x: w / 2, y: h * .38, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, s: rnd(3, 9), r: rnd(6), q: rnd(-.3, .3), c: pickOf([c, c, '#fff', '#ffe9a8']) }; });
-  anim(2600, k => { x.clearRect(0, 0, w, h); for (const p of P) { p.vx *= .975; p.vy = p.vy * .975 + .24; p.x += p.vx; p.y += p.vy; p.r += p.q; x.globalAlpha = Math.min(1, (1 - k) * 2.2); x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }).then(() => el.remove());
+  anim(2600, k => { x.clearRect(0, 0, w, h); for (const p of P) { p.vx *= .975; p.vy = p.vy * .975 + .24; p.x += p.vx; p.y += p.vy; p.r += p.q; x.globalAlpha = Math.min(1, (1 - k) * 2.2); x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }).then(() => vide(el));
 }
 // images 3D déjà fabriquées, rangées dans un seul fichier gardé par le téléphone
 const PACKS = [['img/neuf.bin', 8.03e6], ['img/usure1.bin', 7.69e6], ['img/usure2.bin', 6.63e6], ['img/usure3.bin', 6.70e6], ['img/usure4.bin', 6.68e6], ['img/catch.bin', 2.13e6]], PCACHE = 'caisse-noire-img-7', keep = () => { };

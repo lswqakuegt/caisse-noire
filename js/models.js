@@ -240,14 +240,14 @@ function forged(G, sk, fl, pat, charm, stk, q, st = -1) {
   if (st >= 0 && STBOX[sk.g]) { const [x, y, z, s] = STBOX[sk.g], o = stModule(st, s, bin); o.position.set(x, y, z + .06 * s); g.add(o); }
   const root = new V.Group(); g.position.copy(c).multiplyScalar(-k); g.scale.setScalar(k); root.add(g);
   if (charm && A) { const h = charmMesh(charm), x = (A[0] - c.x) * k, y = (A[1] - c.y) * k - .64; for (let i = 0; i < 5; i++) { const l = new V.Mesh(new V.TorusGeometry(.055, .017, 6, 12), MAT.steel); l.position.set(x, y + .6 - i * .1, 0); l.rotation.y = i % 2 ? Math.PI / 2 : 0; root.add(l); } h.position.set(x, y - .28, 0); h.scale.setScalar(1.1); root.add(h); root.userData.charm = h; }
-  shade(root); root.userData.free = () => { for (const d of bin) if (d.onBeforeCompile && d.isMaterial) { d.map = d.metalnessMap = d.roughnessMap = null; OLD.push(d); } else d.dispose(); while (OLD.length > 24) OLD.shift().dispose(); root.traverse(o => o.geometry && o.geometry.dispose()); }; return root;
+  shade(root); root.userData.free = () => { for (const d of bin) if (d.onBeforeCompile && d.isMaterial) { d.map = d.metalnessMap = d.roughnessMap = null; OLD.push(d); } else { d.dispose(); if (d.isCanvasTexture) rends(d.image); } while (OLD.length > 24) OLD.shift().dispose(); root.traverse(o => o.geometry && o.geometry.dispose()); }; return root;
 }
 const NEAR = { p2000: 'usp', fiveseven: 'p250', cz75: 'p250', r8: 'deagle', tec9: 'mac', zeus: 'glock', mag7: 'nova', scie: 'nova', xm1014: 'nova', mp5: 'ump', bizon: 'ump', m249: 'negev', scar20: 'g3sg1' }; // silhouettes de secours
 function itemModel(sk, fl = .02, pat = 1, charm, stk, q = 1, st = -1) {
   const kn = sk.r === 4 && sk.g !== 'gloves', gl = sk.g === 'gloves', G = GUN[gl ? 'gants' : sk.g]; if (G) return forged(G, sk, fl, pat, charm, stk, q, st);
   // secours si le fichier des modèles n'a pas pu être chargé
   const m = new V.MeshPhysicalMaterial({ metalness: 1, roughness: 1, clearcoat: gl ? 0 : .6 * Math.max(0, 1 - fl * 2), clearcoatRoughness: .2 + fl * .5 }), b = new Build(m); (MODEL[sk.g] || MODEL[NEAR[sk.g]])(b); const g = b.g, box = new V.Box3().setFromObject(g); planarUV(g, box); const s = box.getSize(new V.Vector3()), k = Math.min(9.4 / s.x, 4.7 / s.y), [cv, orm] = skinCanvas(sk, fl, pat, q), t = tex(cv), u = tex(orm); u.encoding = V.LinearEncoding; m.map = t; m.metalnessMap = m.roughnessMap = u;
-  const root = new V.Group(); g.position.copy(box.getCenter(new V.Vector3())).multiplyScalar(-k); g.scale.setScalar(k); root.add(g); shade(root); root.userData.free = () => { [m, t, u].forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); }; return root;
+  const root = new V.Group(); g.position.copy(box.getCenter(new V.Vector3())).multiplyScalar(-k); g.scale.setScalar(k); root.add(g); shade(root); root.userData.free = () => { [m, t, u].forEach(d => d.dispose()); rends(cv); rends(orm); root.traverse(o => o.geometry && o.geometry.dispose()); }; return root;
 }
 function keyModel(c) { // clé de caisse
   const g = new V.Group(), k = mat(c, .55, .3), a = (geo, m, x = 0, y = 0, z = 0) => { const o = new V.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; }, cy = (r, l, m, z) => { const q = new V.CylinderGeometry(r, r, l, 20); q.rotateX(Math.PI / 2); return a(q, m, 0, 0, z); };
@@ -255,7 +255,8 @@ function keyModel(c) { // clé de caisse
   const s = new V.Shape([...Array(6)].map((_, i) => new V.Vector2(Math.cos(i * TAU / 6) * .55, Math.sin(i * TAU / 6) * .55))), h = new V.Path(); h.absarc(0, 0, .22, 0, TAU, true); s.holes.push(h); const e = new V.ExtrudeGeometry(s, { depth: .14, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3 }); e.translate(0, 0, -.07); const o = a(e, k, 0, 0, 1.2); o.rotation.y = Math.PI / 2; const r = a(new V.TorusGeometry(.3, .035, 8, 26), MAT.gold, 0, 0, 1.2); r.rotation.y = Math.PI / 2;
   return shade(g);
 }
-const CT = new Map(); function crateTex(c) { let t = CT.get(c.id); if (t) CT.delete(c.id); else { const n = c.n.replace(/^(Caisse|Collection) /, ''); t = [tex(crateCanvas(c.c, c.k, n, c.h)), tex(crateSide(c.c, c.k, n))]; for (const [k, v] of CT) { if (CT.size < 3) break; v.forEach(q => q.dispose()); CT.delete(k); } } CT.set(c.id, t); return t; }
+const CT = new Map(); function crateTex(c) { let t = CT.get(c.id); if (t) CT.delete(c.id); else { const n = c.n.replace(/^(Caisse|Collection) /, ''); t = [tex(crateCanvas(c.c, c.k, n, c.h)), tex(crateSide(c.c, c.k, n))]; for (const [k, v] of CT) { if (CT.size < 3) break; CT.delete(k); finCT(v); } } CT.set(c.id, t); return t; }
+const finCT = t => { if (!t.n && ![...CT.values()].includes(t)) for (const q of t) { q.dispose(); rends(q.image); } }; // l'habillage part avec la dernière caisse qui le porte
 // La caisse est assemblée une seule fois, puis ses pièces sont soudées par matière : six morceaux mobiles, cinq fois moins d'envois à la carte graphique.
 let GAB = null; function gabarit() {
   if (GAB) return GAB; const mk = () => new V.MeshBasicMaterial(), face = mk(), flank = mk(), trim = mk(), acc = mk(), foam = mk(), body = [face, flank], M = [face, flank, trim, acc, foam, MAT.steel, MAT.gold, MAT.rubber], g = new V.Group();
@@ -283,11 +284,11 @@ const halo = f => halo[f] || (halo[f] = (() => { // lumières partagées par tou
 })());
 const plat = (w, h) => plat[w + '|' + h] || (plat[w + '|' + h] = new V.PlaneGeometry(w, h)); // plans de lumière partagés
 function crateModel(c) {
-  const t = crateTex(c), paint = m => new V.MeshPhysicalMaterial({ map: m, metalness: .32, roughness: .42, clearcoat: .55, clearcoatRoughness: .22 }), face = paint(t[0]), flank = paint(t[1]), trim = mat('#2a2e34', .8, .36), acc = mat(c.k, .6, .32), foam = mat('#17191d', 0, .95), mine = [face, flank, trim, acc, foam], M = [...mine, MAT.steel, MAT.gold, MAT.rubber];
+  const t = crateTex(c); t.n = (t.n || 0) + 1; const paint = m => new V.MeshPhysicalMaterial({ map: m, metalness: .32, roughness: .42, clearcoat: .55, clearcoatRoughness: .22 }), face = paint(t[0]), flank = paint(t[1]), trim = mat('#2a2e34', .8, .36), acc = mat(c.k, .6, .32), foam = mat('#17191d', 0, .95), mine = [face, flank, trim, acc, foam], M = [...mine, MAT.steel, MAT.gold, MAT.rubber];
   const nds = []; for (const { p, dans, parts } of gabarit()) { const o = new V.Group(); o.position.copy(p); for (const [i, G] of parts) o.add(new V.Mesh(G, M[i])); if (dans >= 0) nds[dans].add(o); nds.push(o); } const [g, lid, l0, l1, lock, slot] = nds, latch = [l0, l1];
   const bm = new V.MeshBasicMaterial({ map: halo(1), transparent: true, opacity: 0, blending: V.AdditiveBlending, depthWrite: false, side: 2 }); mine.push(bm); for (const [z, w, h] of [[-.7, 5.4, 3.2], [0, 5, 3.8], [.7, 5.4, 3]]) { const o = new V.Mesh(plat(w, h), bm); o.position.set(0, .22 + h / 2, z); o.userData.flat = 1; o.renderOrder = 5; g.add(o); }
   const gm = new V.MeshBasicMaterial({ map: halo(0), transparent: true, opacity: 0, toneMapped: false }); const glow = new V.Mesh(plat(5.6, 2.6), gm); glow.userData.flat = 1; glow.rotation.x = -Math.PI / 2; glow.position.y = .2; g.add(glow);
-  const root = new V.Group(); g.position.y = .5; root.add(g); shade(root); root.userData = { lid, latch, lock, slot, glow: gm, beam: bm, g, free() { mine.forEach(m => m.dispose()); gm.dispose(); } }; return root;
+  const root = new V.Group(); g.position.y = .5; root.add(g); shade(root); root.userData = { lid, latch, lock, slot, glow: gm, beam: bm, g, free() { if (!mine.length) return; mine.splice(0).forEach(m => m.dispose()); gm.dispose(); t.n--; finCT(t); } }; return root;
 }
 class Stage { // une scène, une caméra, un éclairage de studio avec ombres
   constructor(cv, live) {

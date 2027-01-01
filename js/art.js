@@ -2,6 +2,19 @@
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const TW = 1024, TH = 512, TAU = Math.PI * 2;
+// Réserve d'images de travail. Une image jetée reste en mémoire tant que le navigateur n'a pas fait le ménage : à force d'ouvrir vite, l'iPhone ferme le jeu.
+// Ici, une image finie est rendue à la réserve et resservie, ou vidée sur-le-champ.
+const vide = c => { if (c) { c.width = c.height = 0; c.remove(); } }, poids9 = c => c.width * c.height * 4, RESV = []; let resv = 0, BR = null;
+function toile(w, h) { // changer la largeur efface l'image et ses réglages
+  let i = RESV.length; while (i-- && !(RESV[i].width === w && RESV[i].height === h)); let c; if (i < 0) c = document.createElement('canvas'); else { c = RESV.splice(i, 1)[0]; resv -= poids9(c); } c._r = 0; c.width = w; c.height = h; return c;
+}
+function rends(c) {
+  if (!c || !c.getContext || c._r || !c.width) return; c._r = 1; c.getAnimations().forEach(a => a.cancel()); c.remove(); c.className = c.style.cssText = ''; RESV.push(c); resv += poids9(c);
+  while (resv > 8.4e7) { const v = RESV.shift(); resv -= poids9(v); vide(v); }
+}
+const videReserve = () => { RESV.splice(0).forEach(vide); resv = 0; };
+const brouillon = () => { const c = document.createElement('canvas'); if (BR) BR.push(c); return c; }, propre = fn => (...a) => { const av = BR; BR = []; try { return fn(...a); } finally { BR.forEach(vide); BR = av; } }; // les brouillons d'un dessin sont vidés dès qu'il est fini
+document.addEventListener('visibilitychange', () => { if (document.hidden) videReserve(); });
 function blob(x, px, py, r, R, n = 9, j = .5) {
   const p = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, q = r * (1 - j / 2 + R() * j); p.push([px + Math.cos(a) * q * 1.3, py + Math.sin(a) * q]); }
   x.beginPath(); for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; i ? x.quadraticCurveTo(a[0], a[1], mx, my) : x.moveTo(mx, my); }
@@ -79,7 +92,7 @@ const ART = {
     const F = [() => { const p = new Path2D(); p.arc(0, 0, 74, 0, TAU); return p; }, () => new Path2D('M-66-66Q0-84 66-66Q74 34 0 84Q-74 34-66-66Z'), () => new Path2D('M0-86L76-6L0 80L-76-6Z'), () => { const p = new Path2D(); p.roundRect(-88, -44, 176, 88, 16); return p; }, () => new Path2D('M0-82L71-41V41L0 82L-71 41V-41Z')], pick = p => pickC(G, p, R);
     const badge = (u, v, s, an, f, m) => { const p = F[f](), k1 = pick(), k2 = pick(k1), k3 = pickC([...G, '#f4ecd6'], k1, R); x.save(); x.translate(u, v); x.rotate(an); x.scale(s, s); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 16; x.shadowOffsetY = 7; x.fillStyle = N; x.fill(p); x.shadowColor = 'transparent'; const sombre = m !== 'aile' && R() < .5, fond = sombre ? N : k1, mo = sombre ? k1 : m === 'crane' ? '#f4ecd6' : k3; broder(p, sombre ? '#1c1f2a' : k1, .5); ourlet(p, sombre ? k1 : k2, 11);
       const bas = f === 3, q = bas ? .72 : 1; x.save(); x.scale(q, q);
-      if (m === '26') { x.font = '800 88px Saira, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 12; x.strokeStyle = N; x.strokeText('26', 0, 5); const o = document.createElement('canvas'); o.width = o.height = 390; const q = o.getContext('2d'); q.scale(3, 3); q.translate(65, 65); q.font = x.font; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = mo; q.fillText('26', 0, 5); q.globalCompositeOperation = 'source-atop'; q.rotate(-.5); q.lineWidth = 1.7; q.globalAlpha = .75; for (let v = -90, i = 0; v < 90; v += 3.4, i++) { q.strokeStyle = teinte(mo, i & 1 ? .3 : -.34); line(q, [[-95, v], [95, v]]); } x.drawImage(o, -65, -65, 130, 130); }
+      if (m === '26') { x.font = '800 88px Saira, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 12; x.strokeStyle = N; x.strokeText('26', 0, 5); const o = brouillon(); o.width = o.height = 390; const q = o.getContext('2d'); q.scale(3, 3); q.translate(65, 65); q.font = x.font; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = mo; q.fillText('26', 0, 5); q.globalCompositeOperation = 'source-atop'; q.rotate(-.5); q.lineWidth = 1.7; q.globalAlpha = .75; for (let v = -90, i = 0; v < 90; v += 3.4, i++) { q.strokeStyle = teinte(mo, i & 1 ? .3 : -.34); line(q, [[-95, v], [95, v]]); } x.drawImage(o, -65, -65, 130, 130); }
       else if (m === 'aile') { for (const g of [-1, 1]) { x.save(); x.scale(g * .92, 1.05); mot('aile', k3, -.5); x.restore(); } x.save(); x.scale(.62, .62); mot('etoile', k2 === k3 ? k1 : k2, 1.2); x.restore(); }
       else { mot(m, mo, m === 'eclair' ? 1.1 : -.4); if (m === 'crane') { x.fillStyle = N; x.fill(GP.trous); } if (m === 'loup') { x.fillStyle = N; x.fill(GP.yeux); } if (m === 'flamme') broder(GP.flamme2, '#ffe28a', 1.5, 3); if (m === 'oeil') { x.fillStyle = N; x.beginPath(); x.arc(0, 0, 19, 0, TAU); x.fill(); x.fillStyle = k2; x.beginPath(); x.arc(0, 0, 11, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(-6, -7, 5, 0, TAU); x.fill(); } } x.restore(); x.restore(); };
     const M = [[0, 'crane'], [3, 'aile'], [1, 'loup'], [2, 'eclair'], [4, '26'], [0, 'flamme'], [1, 'pique'], [3, 'oeil'], [4, 'dague'], [0, 'etoile'], [2, 'couronne']], o = Math.floor(R() * 11); for (let n = 0; n < 16; n++) { const [f, m] = M[(n * 4 + o) % 11]; badge(24 + (n % 8) * 140 + (R() - .5) * 26 + (n > 7 ? 62 : 0), (n > 7 ? 336 : 172) + (R() - .5) * 34, .84 + R() * .14, (R() - .5) * .62, f, m); }
@@ -94,7 +107,7 @@ const ART = {
   // tricot jacquard : a = laine de fond, puis les motifs tissés
   tricot(x, [a, b, c, d], R) {
     const M = [[b, 'X...X...X...X...', '.X.X.X.X.X.X.X.X', '..X...X...X...X.'], [c, 'XXXXXXXXXXXXXXXX'], [b, '.....XXXXXX.....', '...XXXXXXXXXX...', '..XXXXXXXXXXXX..', '..X...XXXX...X..', '..X...XXXX...X..', '..XXXXX..XXXXX..', '...XXXX..XXXX...', '....XXXXXXXX....', '....X.X..X.X....', '....X.X..X.X....'], [c, 'XXXXXXXXXXXXXXXX'], [d, 'X..X..X..X..X..X', '.XX.XX.XX.XX.XX.'], [0, '................'], [d, '.......XX.......', '.......XX.......', '......XXXX......', 'XXXXXXXXXXXXXXXX', '.XXXXXXXXXXXXXX.', '...XXXXXXXXXX...', '....XXXXXXXX....', '...XXXXXXXXXX...', '..XXXX....XXXX..', '..XX........XX..'], [0, '................'], [c, 'XX..XX..XX..XX..', '..XX..XX..XX..XX']], L = []; for (const [k, ...l] of M) { for (const s of l) L.push([k, s]); L.push([0, '.']); }
-    const W = 12.8, H = 10.4, C = {}; for (const k of [a, b, c, d]) { const o = document.createElement('canvas'); o.width = 48; o.height = 66; const y = o.getContext('2d'); y.scale(3, 3); for (const g of [-1, 1]) { y.save(); y.translate(8 + g * 3.7, 11); y.rotate(-g * .42); const q = y.createLinearGradient(-4, 0, 4, 0); q.addColorStop(0, teinte(k, -.42)); q.addColorStop(.45, teinte(k, .16)); q.addColorStop(1, teinte(k, -.3)); y.fillStyle = q; y.beginPath(); y.ellipse(0, 0, 4.1, 9.6, 0, 0, TAU); y.fill(); y.strokeStyle = teinte(k, .4); y.globalAlpha = .4; y.lineWidth = .7; y.beginPath(); y.moveTo(-.6, -7); y.quadraticCurveTo(1.4, 0, -.4, 7); y.stroke(); y.restore(); } C[k] = o; }
+    const W = 12.8, H = 10.4, C = {}; for (const k of [a, b, c, d]) { const o = brouillon(); o.width = 48; o.height = 66; const y = o.getContext('2d'); y.scale(3, 3); for (const g of [-1, 1]) { y.save(); y.translate(8 + g * 3.7, 11); y.rotate(-g * .42); const q = y.createLinearGradient(-4, 0, 4, 0); q.addColorStop(0, teinte(k, -.42)); q.addColorStop(.45, teinte(k, .16)); q.addColorStop(1, teinte(k, -.3)); y.fillStyle = q; y.beginPath(); y.ellipse(0, 0, 4.1, 9.6, 0, 0, TAU); y.fill(); y.strokeStyle = teinte(k, .4); y.globalAlpha = .4; y.lineWidth = .7; y.beginPath(); y.moveTo(-.6, -7); y.quadraticCurveTo(1.4, 0, -.4, 7); y.stroke(); y.restore(); } C[k] = o; }
     x.fillStyle = teinte(a, -.7); x.fillRect(0, 0, TW, TH); const o = Math.floor(R() * 4); for (let j = -1; j < 51; j++) { const [k, s] = L[(j + 1 + o) % L.length]; for (let i = 0; i < 80; i++) x.drawImage(C[k && s[i % s.length] === 'X' ? k : a], i * W, j * H - 4, W, 17.6); }
     x.lineWidth = 1; x.strokeStyle = '#fff'; for (let i = 0; i < 380; i++) { const u = R() * TW, v = R() * TH; x.globalAlpha = .06 + R() * .12; line(x, [[u, v], [u + (R() - .5) * 22, v + (R() - .5) * 16]]); } x.globalAlpha = 1;
   },
@@ -254,7 +267,7 @@ Object.assign(ART, {
   },
   // billets : a = papier, b = encre, c = seconde encre, d = sceau
   billets(x, [a, b, c, d], R) {
-    const { ombre, net } = TRESOR(x, R), W = 330, H = 152, faire = (m, k) => { const o = document.createElement('canvas'); o.width = W * 2; o.height = H * 2; const y = o.getContext('2d'); y.scale(2, 2); y.lineJoin = y.lineCap = 'round'; const g = y.createLinearGradient(0, 0, W, H); g.addColorStop(0, teinte(a, .25)); g.addColorStop(.5, a); g.addColorStop(1, teinte(a, -.14)); y.fillStyle = g; y.fillRect(0, 0, W, H);
+    const { ombre, net } = TRESOR(x, R), W = 330, H = 152, faire = (m, k) => { const o = brouillon(); o.width = W * 2; o.height = H * 2; const y = o.getContext('2d'); y.scale(2, 2); y.lineJoin = y.lineCap = 'round'; const g = y.createLinearGradient(0, 0, W, H); g.addColorStop(0, teinte(a, .25)); g.addColorStop(.5, a); g.addColorStop(1, teinte(a, -.14)); y.fillStyle = g; y.fillRect(0, 0, W, H);
       y.lineWidth = .8; for (let i = 0; i < 26; i++) { y.strokeStyle = i & 1 ? k : c; y.globalAlpha = .34; y.beginPath(); for (let u = 0; u <= W; u += 4) y.lineTo(u, H / 2 + Math.sin(u / 21 + i * .24) * (i * 2.7 - 34) + (i - 13) * 1.6); y.stroke(); } y.globalAlpha = 1;
       const rosace = (u, v, r, p, q) => { y.save(); y.translate(u, v); y.lineWidth = .9; for (const [z, t] of [[r, k], [r * .74, c]]) { y.strokeStyle = t; y.beginPath(); for (let i = 0; i <= 720; i++) { const e = i / 720 * TAU * q, l = z * (.72 + .28 * Math.cos(e * p / q)); y.lineTo(Math.cos(e) * l, Math.sin(e) * l); } y.closePath(); y.stroke(); } y.restore(); };
       rosace(W * .26, H / 2, 60, 31, 5); rosace(W * .8, H / 2, 52, 23, 4); y.strokeStyle = k; y.lineWidth = 5; y.strokeRect(6, 6, W - 12, H - 12); y.lineWidth = 1.4; y.strokeRect(12.5, 12.5, W - 25, H - 25); y.fillStyle = teinte(a, .3); y.strokeStyle = k; y.lineWidth = 3; y.beginPath(); y.ellipse(W * .52, H / 2 + 2, 43, 55, 0, 0, TAU); y.fill(); y.stroke();
@@ -600,7 +613,7 @@ Object.assign(ART, {
     for (let j = 0; j < 11; j++) for (let i = 0; i < 20; i++) fleur(i * 55 + (j & 1) * 27 + (R() - .5) * 14, j * 50 + (R() - .5) * 14, .86 + R() * .26);
     const M = ['licorne', 'lievre', 'lion', 'licorne', 'dragon', 'lievre', 'escargot'], o = Math.floor(R() * 7); for (let n = 0; n < 10; n++) { const h = n > 4, m = M[(n * 2 + o) % 7]; x.save(); x.translate(60 + (n % 5) * 226 + (h ? 113 : 0) + (R() - .5) * 16, h ? 352 : 166); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 16; x.fillStyle = teinte(V[2], -.45); x.beginPath(); x.ellipse(0, 54, 84, 25, 0, 0, TAU); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = V[2]; x.beginPath(); x.ellipse(0, 51, 79, 21, 0, 0, TAU); x.fill(); for (let i = -4; i < 5; i++) { x.fillStyle = i & 1 ? V[1] : V[0]; poly(x, [[i * 17 - 7, 58], [i * 17 - 3, 40], [i * 17, 54], [i * 17 + 4, 38], [i * 17 + 7, 58]]); }
       const g = x.createRadialGradient(0, 0, 20, 0, 0, 88); g.addColorStop(0, teinte(a, -.25)); g.addColorStop(.7, teinte(a, -.25)); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = .85; x.fillStyle = g; x.beginPath(); x.arc(0, -4, 88, 0, TAU); x.fill(); x.globalAlpha = 1; if (n % 2) x.scale(-1, 1); x.scale(1.24, 1.24); x.translate(0, -8); B[m](m === 'lion' ? b : m === 'dragon' ? c === a ? d : c : m === 'escargot' ? d === a ? c : d : e, m === 'lion' ? pickC([c, d], a, R) : m === 'licorne' ? b : pickC([c, d], a, R)); x.restore(); }
-    const t = document.createElement('canvas'); t.width = 6; t.height = 8; const y = t.getContext('2d'); y.fillStyle = 'rgba(0,0,0,.3)'; y.fillRect(0, 3, 3, 1.2); y.fillRect(3, 7, 3, 1.2); y.fillRect(0, 0, .8, 4); y.fillRect(3, 4, .8, 4); y.fillStyle = 'rgba(255,255,255,.17)'; y.fillRect(.8, .4, 2.2, 1.2); y.fillRect(3.8, 4.4, 2.2, 1.2); x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, TW, TH);
+    const t = brouillon(); t.width = 6; t.height = 8; const y = t.getContext('2d'); y.fillStyle = 'rgba(0,0,0,.3)'; y.fillRect(0, 3, 3, 1.2); y.fillRect(3, 7, 3, 1.2); y.fillRect(0, 0, .8, 4); y.fillRect(3, 4, .8, 4); y.fillStyle = 'rgba(255,255,255,.17)'; y.fillRect(.8, .4, 2.2, 1.2); y.fillRect(3.8, 4.4, 2.2, 1.2); x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, TW, TH);
   },
   // entrelacs : ruban sans fin, dessus-dessous alternés, chaque boucle garde sa couleur
   entrelacs(x, [a, b, c, d, e], R) {
@@ -671,7 +684,7 @@ const lumi = h => .3 * parseInt(h.substr(1, 2), 16) + .59 * parseInt(h.substr(3,
 const teinteH = (h, q) => '#' + teinte(h, q).match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 // écran : dessine en petit, ramène chaque point à la palette (tr = tramage des dégradés), puis agrandit en carrés bombés de tube cathodique
 const TELE = (x, K, R, PW, f, tr = 0) => {
-  const PH = PW / 2, s = TW / PW, a = K[0], cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; const y = cv.getContext('2d', { willReadFrequently: true });
+  const PH = PW / 2, s = TW / PW, a = K[0], cv = brouillon(); cv.width = PW; cv.height = PH; const y = cv.getContext('2d', { willReadFrequently: true });
   y.scale(1 / s, 1 / s); y.lineJoin = y.lineCap = 'round'; y.fillStyle = a; y.fillRect(0, 0, TW, TH);
   const p = (u, v, w, h, k) => { y.fillStyle = k; y.fillRect(Math.round(u) * s, Math.round(v) * s, w * s, h * s); };
   f(y, {
@@ -689,7 +702,7 @@ const TELE = (x, K, R, PW, f, tr = 0) => {
 Object.assign(ART, {
   // écran de service : pages, codes et images en carrés
   mosaique(x, K, R, bleu, lame) {
-    const PW = 160, PH = 80, [a, ...G] = K, bl = '#f4f7f2', cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; const y = cv.getContext('2d'); y.fillStyle = a; y.fillRect(0, 0, PW, PH); const p = (u, v, w, h, k) => { y.fillStyle = k; y.fillRect(u, v, w, h); };
+    const PW = 160, PH = 80, [a, ...G] = K, bl = '#f4f7f2', cv = brouillon(); cv.width = PW; cv.height = PH; const y = cv.getContext('2d'); y.fillStyle = a; y.fillRect(0, 0, PW, PH); const p = (u, v, w, h, k) => { y.fillStyle = k; y.fillRect(u, v, w, h); };
     const mot = (t, u, v, k, sx = 1, sy = sx) => { for (const ch of t) { const f = F57[ch] || F57[' ']; for (let j = 0; j < 7; j++) { const n = parseInt(f.substr(j * 2, 2), 16); for (let i = 0; i < 5; i++) if (n >> (4 - i) & 1) p(u + i * sx, v + j * sy, sx, sy, k); } u += 6 * sx; } };
     const image = (n, u, v, k1, k2, s = 1) => PIX[n].forEach((l, j) => { const L = l.length === 8 ? l + [...l].reverse().join('') : l; for (let i = 0; i < 16; i++) { const z = L[i]; if (z !== '.') p(u + i * s, v + j * s, s, s, z === 'x' ? a : z === 'w' ? bl : z === 'o' ? k2 : k1); } });
     const carreaux = (u, v, w, h, k) => { for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) if (R() < .5) p(u + i, v + j, 2, 2, k); }, trame = (u, v, w, h, k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) & 1) p(u + i, v + j, 1, 1, k); };
@@ -953,7 +966,7 @@ Object.assign(ART, {
   autocollants(x, [a, b, ...G], R, _, y0 = 150) {
     x.fillStyle = a; x.fillRect(0, 0, TW, TH); x.fillStyle = b; for (let j = 0; j < 14; j++) for (let i = 0; i < 27; i++) { x.beginPath(); x.arc(i * 40 + (j & 1) * 20, j * 40, 11, 0, TAU); x.fill(); }
     const N = '#130e18', M = Object.keys(MONSTRES), S = 156, sm = y0 < 80, e = sm ? .78 : 1.02, pu = sm ? 84 : 112, pv = sm ? 78 : 116; let o = Math.floor(R() * 10), kp = '';
-    const colle = (u, v, s, an, f) => { const c = document.createElement('canvas'), t = document.createElement('canvas'), q = Math.ceil(S * s); c.width = c.height = t.width = t.height = q; let y = c.getContext('2d'); y.translate(q / 2, q / 2 + 4 * s); y.scale(s, s); y.lineJoin = y.lineCap = 'round'; f(y); y = t.getContext('2d'); for (let i = 0; i < 20; i++) y.drawImage(c, Math.cos(i / 20 * TAU) * 7 * s, Math.sin(i / 20 * TAU) * 7 * s); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, q, q);
+    const colle = (u, v, s, an, f) => { const c = brouillon(), t = brouillon(), q = Math.ceil(S * s); c.width = c.height = t.width = t.height = q; let y = c.getContext('2d'); y.translate(q / 2, q / 2 + 4 * s); y.scale(s, s); y.lineJoin = y.lineCap = 'round'; f(y); y = t.getContext('2d'); for (let i = 0; i < 20; i++) y.drawImage(c, Math.cos(i / 20 * TAU) * 7 * s, Math.sin(i / 20 * TAU) * 7 * s); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, q, q);
       x.save(); x.translate(u, v); x.rotate(an); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 7; x.shadowOffsetY = 5; x.shadowOffsetX = 2; x.drawImage(t, -q / 2, -q / 2); x.shadowColor = 'transparent'; x.drawImage(c, -q / 2, -q / 2); x.restore(); };
     for (const [v, g] of rangs(y0, pv)) for (let i = -1; i < TW / pu + 1; i++) {
       const u = (g & 1 ? pu / 2 : 0) + i * pu + (R() - .5) * 16, w = v + (R() - .5) * 14, k = pickC(G, kp, R), q = pickC(G, k, R); kp = k;
@@ -1125,7 +1138,7 @@ Object.assign(ART, {
   // capes : pans de satin superposés, galon et franges d'or
   capes(x, [a, b, c, d, e = '#f2b632'], R) {
     x.fillStyle = a; x.fillRect(0, 0, TW, TH); const { f, rond, N } = CEL(x), G = [b, c, d]; let kp = '';
-    for (let j = 5; j >= 0; j--) { let u = -80 - R() * 90; while (u < TW) { const w = 200 + R() * 110, h = 158, v = j * 104 - 62, k = kp = pickC(G, kp, R), q = pickC(G, k, R), t = document.createElement('canvas'); t.width = w; t.height = h; const y = t.getContext('2d'); etoffe(y, k, w, h, R);
+    for (let j = 5; j >= 0; j--) { let u = -80 - R() * 90; while (u < TW) { const w = 200 + R() * 110, h = 158, v = j * 104 - 62, k = kp = pickC(G, kp, R), q = pickC(G, k, R), t = brouillon(); t.width = w; t.height = h; const y = t.getContext('2d'); etoffe(y, k, w, h, R);
       if (R() < .5) for (let i = 0; i < 5; i++) { y.save(); y.translate(w * (i + .5) / 5, h * (.42 + (i & 1) * .26)); y.scale(.22, .22); y.rotate(R()); y.fillStyle = 'rgba(0,0,0,.4)'; y.translate(6, 10); y.fill(GP.etoile); y.translate(-6, -10); y.fillStyle = e; y.fill(GP.etoile); y.restore(); }
       const bas = new Path2D(), n = 4, l = w / n; bas.moveTo(u, v); bas.lineTo(u, v + h - 34); const L = []; for (let i = 0; i < n; i++) bas.quadraticCurveTo(u + (i + .5) * l, v + h + 14, u + (i + 1) * l, v + h - 34); bas.lineTo(u + w, v); bas.closePath(); x.save(); x.translate(6, 12); x.fillStyle = 'rgba(0,0,0,.55)'; x.fill(bas); x.restore();
       // franges
@@ -1196,13 +1209,13 @@ Object.assign(ART, {
 });
 for (const y of [40, 150, 252]) ART['catch' + y] = (x, K, R) => ART.catch(x, K, R, 0, y);
 const blueShare = p => { const q = rng(p * 31 + 7)(); return p === 387 || p === 661 || p === 42 || p === 955 ? .97 : .1 + q * .55; };
-function skinCanvas(sk, fl, pat, q = 1) { // q = finesse ; renvoie [couleur, métal et brillance]
-  const cv = document.createElement('canvas'); cv.width = TW * q; cv.height = TH * q; const x = cv.getContext('2d'); x.scale(q, q);
-  const orm = document.createElement('canvas'); orm.width = TW / 2; orm.height = TH / 2; const o = orm.getContext('2d'); o.scale(.5, .5);
+const skinCanvas = propre((sk, fl, pat, q = 1) => { // q = finesse ; renvoie [couleur, métal et brillance]
+  const cv = toile(TW * q, TH * q), x = cv.getContext('2d'); x.scale(q, q);
+  const orm = toile(TW / 2, TH / 2), o = orm.getContext('2d'); o.scale(.5, .5);
   const R = rng(hash(sk.id) + pat * 7919), kn = sk.r === 4 && sk.g !== 'gloves', gl = sk.g === 'gloves', shiny = /fade|marble|heat|damas/.test(sk.st), riche = /^(magot|lingots|coffre|pierres|chaines)$/.test(sk.st);
   const rm = (r, m) => `rgb(0,${Math.round(r * 255)},${Math.round(m * 255)})`; o.fillStyle = rm((kn ? .2 : gl ? .8 : shiny ? .26 : riche ? .3 : .4) + fl * .25, kn ? .85 : gl ? .02 : shiny || riche ? .55 : .18); o.fillRect(0, 0, TW, TH);
   x.lineJoin = x.lineCap = o.lineCap = 'round';
-  if (sk.st === 'marble') { const t = document.createElement('canvas'); t.width = TW; t.height = TH; const y = t.getContext('2d', { willReadFrequently: true }); y.fillStyle = sk.col[0]; y.fillRect(0, 0, TW, TH); ART.marble(y, sk.col, R); x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0); }
+  if (sk.st === 'marble') { const t = brouillon(); t.width = TW; t.height = TH; const y = t.getContext('2d', { willReadFrequently: true }); y.fillStyle = sk.col[0]; y.fillRect(0, 0, TW, TH); ART.marble(y, sk.col, R); x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0); }
   else { x.fillStyle = sk.col[0]; x.fillRect(0, 0, TW, TH); ART[sk.st](x, sk.col, R, blueShare(pat)); }
   // profondeur : lumière en haut, ombre en bas, grain très fin
   const g = x.createLinearGradient(0, 120, 0, 420); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); x.fillStyle = g; x.fillRect(0, 0, TW, TH);
@@ -1211,29 +1224,29 @@ function skinCanvas(sk, fl, pat, q = 1) { // q = finesse ; renvoie [couleur, mé
   x.strokeStyle = '#b4b9be'; o.strokeStyle = rm(.3, .95); for (let i = 0; i < fl * 190; i++) { x.globalAlpha = .12 + W() * (.2 + fl * .5); x.lineWidth = .6 + W() * 1.4; o.lineWidth = x.lineWidth; const u = W() * TW, v = W() * TH, p = [[u, v], [u + (W() - .5) * 130, v + (W() - .5) * 34]]; line(x, p); line(o, p); }
   x.globalAlpha = fl * .28; x.fillStyle = '#241f1a'; x.fillRect(0, 0, TW, TH); x.globalAlpha = 1;
   return [cv, orm];
-}
+});
 const memo = {}; function grain(kind) { // reliefs partagés : polymère grenelé ou métal brossé
   if (memo[kind]) return memo[kind]; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), R = rng(5); x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
   if (kind === 'poly') for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { x.fillStyle = `rgba(${R() < .5 ? '255,255,255' : '0,0,0'},.45)`; x.beginPath(); x.arc(i * 8 + 4 + R() * 3, j * 8 + 4 + R() * 3, 2.2, 0, TAU); x.fill(); }
   else for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(${R() < .5 ? '255,255,255' : '0,0,0'},.16)`; x.fillRect(R() * 256 - 60, R() * 256, 30 + R() * 160, 1); }
   return memo[kind] = c;
 }
-function crateCanvas(c, k, name, h) { // habillage de la caisse
-  const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; const x = cv.getContext('2d'), R = rng(hash(name)); x.scale(2, 2);
+const crateCanvas = propre((c, k, name, h) => { // habillage de la caisse
+  const cv = toile(2048, 1024), x = cv.getContext('2d'), R = rng(hash(name)); x.scale(2, 2);
   x.fillStyle = c; x.fillRect(0, 0, 1024, 512); for (let i = 0; i < 260; i++) { x.globalAlpha = .06; x.fillStyle = R() < .5 ? '#000' : '#fff'; blob(x, R() * 1024, R() * 512, 10 + R() * 60, R); }
   x.globalAlpha = 1; if (!h) { x.save(); x.beginPath(); x.rect(664, 0, 360, 512); x.clip(); x.fillStyle = k; for (let i = 0; i < 9; i++) poly(x, [[640 + i * 66, 0], [674 + i * 66, 0], [514 + i * 66, 512], [480 + i * 66, 512]]); x.restore(); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(660, 0, 4, 512); }
   // grand filigrane derrière le nom
   x.globalAlpha = .1; x.strokeStyle = k; x.lineWidth = 16; for (let r = 40; r < 330; r += 44) { x.beginPath(); x.arc(560, 330, r, 0, TAU); x.save(); x.beginPath(); x.rect(0, 0, 658, 512); x.clip(); x.beginPath(); x.arc(560, 330, r, 0, TAU); x.stroke(); x.restore(); }
   if (h) { // caisse illustrée : son motif à droite d'une bande inclinée
-    const t = document.createElement('canvas'); t.width = TW; t.height = TH; const y = t.getContext('2d'); y.fillStyle = h[1][0]; y.fillRect(0, 0, TW, TH); y.lineJoin = y.lineCap = 'round'; ART[h[0]](y, h[1], rng(hash(name)));
+    const t = brouillon(); t.width = TW; t.height = TH; const y = t.getContext('2d'); y.fillStyle = h[1][0]; y.fillRect(0, 0, TW, TH); y.lineJoin = y.lineCap = 'round'; ART[h[0]](y, h[1], rng(hash(name)));
     x.globalAlpha = 1; x.save(); x.beginPath(); x.moveTo(512, 0); x.lineTo(1024, 0); x.lineTo(1024, 512); x.lineTo(742, 512); x.closePath(); x.clip(); x.drawImage(t, h[2], -60, 1240, 620); x.restore(); x.fillStyle = k; poly(x, [[488, 0], [518, 0], [748, 512], [718, 512]]); }
   x.globalAlpha = .96; x.fillStyle = k; x.textBaseline = 'middle'; const w = name.toUpperCase(); let s = 112; do x.font = `800 ${s--}px Saira, "Arial Narrow", sans-serif`; while (x.measureText(w).width > 520); x.fillText(w, 104, 374, 540); x.fillRect(106, 424, 520, 4);
   x.font = '600 20px Saira, "Arial Narrow", sans-serif'; x.fillText('LOT ' + (hash(name) % 900 + 100) + '  /  SÉRIE LIMITÉE  /  CAISSE NOIRE', 106, 441, 520); for (let i = 0; i < 34; i++) x.fillRect(106 + i * 5, 456, R() < .5 ? 2 : 4, 22); x.strokeStyle = k; x.lineWidth = 4; x.strokeRect(582, 452, 44, 30); x.font = '800 24px Saira, sans-serif'; x.fillText('N', 596, 468);
   for (let i = 0; i < 60; i++) { x.globalAlpha = .5; x.fillStyle = '#2b2e32'; const e = R() < .5 ? R() * 1024 : R() < .5 ? 70 + R() * 30 : 930 + R() * 30, v = e > 70 && e < 960 && R() < .7 ? (R() < .5 ? 145 + R() * 14 : 480 + R() * 30) : R() * 512; blob(x, e, v, 2 + R() * 7, R, 8, 1.2); }
   x.strokeStyle = '#dfe3e6'; for (let i = 0; i < 90; i++) { x.globalAlpha = .1 + R() * .4; x.lineWidth = .5 + R() * 1.3; const u = R() * 1024, v = R() * 512; line(x, [[u, v], [u + (R() - .5) * 120, v + (R() - .5) * 40]]); } x.globalAlpha = 1; return cv;
-}
+});
 function crateSide(c, k, name) { // flancs et dessus : peinture, bande et emblème
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const x = cv.getContext('2d'), R = rng(hash(name) + 5); x.fillStyle = c; x.fillRect(0, 0, 1024, 512); for (let i = 0; i < 260; i++) { x.globalAlpha = .06; x.fillStyle = R() < .5 ? '#000' : '#fff'; blob(x, R() * 1024, R() * 512, 10 + R() * 70, R); }
+  const cv = toile(1024, 512), x = cv.getContext('2d'), R = rng(hash(name) + 5); x.fillStyle = c; x.fillRect(0, 0, 1024, 512); for (let i = 0; i < 260; i++) { x.globalAlpha = .06; x.fillStyle = R() < .5 ? '#000' : '#fff'; blob(x, R() * 1024, R() * 512, 10 + R() * 70, R); }
   x.globalAlpha = .9; x.strokeStyle = k; x.fillStyle = k; x.lineWidth = 9; x.fillRect(0, 438, 1024, 10); x.fillRect(0, 458, 1024, 4); x.save(); x.translate(512, 226); x.beginPath(); for (let i = 0; i < 6; i++) x.lineTo(Math.cos(i * TAU / 6 + TAU / 12) * 122, Math.sin(i * TAU / 6 + TAU / 12) * 122); x.closePath(); x.stroke(); x.font = '800 150px Saira, "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name[0].toUpperCase(), 0, 10); x.restore();
   x.strokeStyle = '#dfe3e6'; for (let i = 0; i < 90; i++) { x.globalAlpha = .1 + R() * .35; x.lineWidth = .5 + R() * 1.5; const u = R() * 1024, v = R() * 512; line(x, [[u, v], [u + (R() - .5) * 140, v + (R() - .5) * 50]]); } for (let i = 0; i < 50; i++) { x.globalAlpha = .5; x.fillStyle = '#2b2e32'; blob(x, R() < .5 ? R() * 60 : 964 + R() * 60, R() * 512, 2 + R() * 9, R, 8, 1.2); } x.globalAlpha = 1; return cv;
 }
