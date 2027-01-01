@@ -287,7 +287,8 @@ input:focus,select:focus,textarea:focus{background:#3a4855;outline:0;filter:none
 .it.r3:not(.on) em{color:#ffb98a}
 
 /* ---------- version 43 : une caisse, un bouton ---------- */
-#sc{position:fixed;top:0;left:0;right:0;height:var(--H,100%);z-index:0;overflow:hidden;font-family:"Saira Condensed","Arial Narrow",sans-serif;--f:1;background:#0c1014}
+.img9{position:absolute;inset:0;pointer-events:none}.img9 div{position:absolute;translate:-50% -50%}.img9 img{display:block;width:100%;height:auto;animation:pop9 .4s cubic-bezier(.2,1.7,.4,1) both}
+#sc button{touch-action:none}#sc{position:fixed;top:0;left:0;right:0;height:var(--H,100%);z-index:0;overflow:hidden;font-family:"Saira Condensed","Arial Narrow",sans-serif;--f:1;background:#0c1014}
 #sc canvas.toile9{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pf{position:absolute;inset:0;pointer-events:none}.pf.b,.pf.c,.pf.noir{opacity:0}.pf.c{transition:opacity .22s}.pf.noir{background:#000;transition:opacity .16s}.grain9{opacity:.16;mix-blend-mode:overlay}
 .ry9{position:absolute;left:50%;top:46%;width:1160px;height:1160px;margin:-580px 0 0 -580px;pointer-events:none;will-change:transform;-webkit-mask:radial-gradient(circle,#000 8%,transparent 62%);mask:radial-gradient(circle,#000 8%,transparent 62%)}

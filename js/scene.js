@@ -13,16 +13,36 @@
   I.cadeau = 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S16 7 12 7'; I.duel = 'M4 5l9 9M13 11l3 3-3 3-3-3M20 5l-9 9M4 20l4-4M20 20l-4-4'; I.note = 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0'; I.roue = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400'; I.liste = 'M4 7l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8'; I.canard = IC.acc; I.vitrine = IC.vit; I.coupe = IC.succes; I.journal = IC.journal; I.stats = IC.stats;
 
   // ---------- rien ne doit pouvoir bloquer un bouton ----------
-  const VERSION = '43.2'; let dernier = ''; const souci = e => { dernier = String(e && (e.message || e.reason && e.reason.message || e.reason) || e).slice(0, 140); console.warn(e); };
+  const VERSION = '43.3'; let dernier = ''; const souci = e => { dernier = String(e && (e.message || e.reason && e.reason.message || e.reason) || e).slice(0, 140); console.warn(e); };
   addEventListener('error', souci); addEventListener('unhandledrejection', souci);
   for (const k in SFX) if (typeof SFX[k] === 'function') { const f = SFX[k]; SFX[k] = function () { try { return f.apply(this, arguments); } catch (e) { souci(e); } }; } // un son en panne n'arrête plus le jeu
-  // iOS avale parfois le toucher sans envoyer de clic : au bout d'un instant, le bouton visé est actionné quand même
-  { const D9 = new Map(), but = e => { const b = e && e.closest && e.closest('[data-a]'); return b && !b.disabled && !e.closest('input,select,textarea,label') ? b : null; }, cle = b => b.dataset.a + '|' + (b.dataset.v || ''); let clic = { t: 0, k: '' }, force = null, defile = -1e4;
+  // Les gros boutons obéissent au doigt lui-même : ni le clic d'iOS, ni un défilement, ni un calque posé dessus ne peuvent les rendre muets.
+  // Les autres boutons gardent le clic normal, avec un rattrapage si iOS l'avale.
+  let agi = { t: -1e4, x: 0, y: 0 }; {
+    const D9 = new Map(), T9 = new Map(), but = e => { const b = e && e.closest && e.closest('[data-a]'); return b && !b.disabled && !e.closest('input,select,textarea,label') ? b : null; }, cle = b => b.dataset.a + '|' + (b.dataset.v || ''); let clic = { t: 0, k: '' }, force = null, defile = -1e4;
+    const vise = (x, y) => { if (!on || !over.hidden || !sheet.hidden || v3) return null; for (const b of $$(mode === 'home' ? '.bas9 button,.bul9' : mode === 'win' ? '.fin9 button' : '.rien9', sc)) { const r = b.getBoundingClientRect(); if (!b.hidden && !b.disabled && r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return b; } return null; };
+    const pose9 = (M, id, x, y) => { const b = vise(x, y); if (b) { M.set(id, { x, y, t: performance.now(), k: cle(b) }); return b; } M.delete(id); return null; };
+    const leve9 = (M, id, x, y) => { const d = M.get(id); M.delete(id); if (!d) return false; const t = performance.now(); if (agi.t >= d.t || t - d.t > 1200 || Math.hypot(x - d.x, y - d.y) > 26) return true; const b = vise(d.x, d.y); if (!b || cle(b) !== d.k) return true; agi = { t, x: d.x, y: d.y }; b.click(); return true; };
+    const insiste = b => b && /^open/.test(b.dataset.a) && compteAppui();
     addEventListener('scroll', () => defile = performance.now(), { passive: true, capture: true });
-    addEventListener('pointerdown', e => { force = null; if (e.pointerType === 'mouse') return; const b = but(e.target), t = performance.now(); if (b && t - defile > 250) D9.set(e.pointerId, { x: e.clientX, y: e.clientY, t, k: cle(b) }); }, { passive: true, capture: true });
+    addEventListener('pointerdown', e => { force = null; if (e.pointerType === 'mouse') return; const g = pose9(D9, e.pointerId, e.clientX, e.clientY); if (g) return insiste(g); agi.t = -1e4; const b = but(e.target), t = performance.now(); if (b && t - defile > 250) D9.set(e.pointerId, { x: e.clientX, y: e.clientY, t, k: cle(b), simple: 1 }); }, { passive: true, capture: true });
     addEventListener('pointercancel', e => D9.delete(e.pointerId), { passive: true, capture: true });
-    addEventListener('pointerup', e => { const d = D9.get(e.pointerId); D9.delete(e.pointerId); const t = performance.now(); if (!d || t - d.t > 700 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return; setTimeout(() => { if (clic.t >= t - 5 && clic.k === d.k || defile > d.t) return; const b = but(document.elementFromPoint(d.x, d.y)); if (!b || cle(b) !== d.k) return; b.click(); force = d.k; }, 130); }, { passive: true, capture: true });
-    addEventListener('click', e => { if (!e.isTrusted) return; const b = but(e.target); if (!b) return; const k = cle(b); if (force === k) { force = null; e.stopImmediatePropagation(); e.preventDefault(); return; } clic = { t: performance.now(), k }; }, true); }
+    addEventListener('pointerup', e => { const d = D9.get(e.pointerId); if (d && !d.simple) return void leve9(D9, e.pointerId, e.clientX, e.clientY); D9.delete(e.pointerId); const t = performance.now(); if (!d || t - d.t > 700 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return; setTimeout(() => { if (clic.t >= t - 5 && clic.k === d.k || defile > d.t) return; const b = but(document.elementFromPoint(d.x, d.y)); if (!b || cle(b) !== d.k) return; b.click(); force = d.k; }, 130); }, { passive: true, capture: true });
+    addEventListener('touchstart', e => { for (const c of e.changedTouches) pose9(T9, c.identifier, c.clientX, c.clientY); }, { passive: true, capture: true });
+    addEventListener('touchend', e => { for (const c of e.changedTouches) leve9(T9, c.identifier, c.clientX, c.clientY); }, { passive: true, capture: true });
+    addEventListener('touchcancel', e => { for (const c of e.changedTouches) T9.delete(c.identifier); }, { passive: true, capture: true });
+    addEventListener('click', e => { if (!e.isTrusted) return; const t = performance.now(), b = but(e.target), k = b && cle(b); if (t - agi.t < 600 && Math.hypot(e.clientX - agi.x, e.clientY - agi.y) < 30 || b && force === k) { force = null; e.stopImmediatePropagation(); e.preventDefault(); return; } if (b) clic = { t, k }; }, true);
+  }
+  // trois appuis sur « Ouvrir » sans rien ouvrir : on remet tout à zéro, on ouvre par le chemin le plus court, et si ça rate on écrit pourquoi
+  let appuis = [], ouvertes = -1, images = 0; function compteAppui() {
+    const t = performance.now(), v = S.st.open + '|' + S.inv.length + '|' + mode; if (v !== ouvertes) { ouvertes = v; appuis = []; } appuis = appuis.filter(x => t - x < 4000); appuis.push(t); if (appuis.length < 3) return;
+    setTimeout(() => { if (S.st.open + '|' + S.inv.length + '|' + mode !== v || !on || !over.hidden || !sheet.hidden) return; appuis = []; debloque(); }, 250);
+  }
+  function debloque() {
+    const code = [VERSION, { home: 'accueil', open: 'ouverture', win: 'gain' }[mode] || mode, busy ? 'occupé' : 'libre', document.hidden ? 'cachée' : 'visible', v3 ? 'vue' : '', chute ? 'chute' : '', file9 ? 'attente' : '', images + ' images', dernier].filter(Boolean).join(' · '), a = S.st.open; let sous = S.coins; console.warn('Déblocage', code);
+    try { if (v3) { v3.el.remove(); v3 = null; } busy = false; chute = tire = file9 = null; auto = null; range(); libere(); etat('home'); if (plein()) vider(); sous = S.coins; const t = cible(cur, count); if (!plein()) ouvre(t.id, t.n); } catch (e) { souci(e); secours(); }
+    if (S.st.open === a) { S.coins = sous; save(); head(); busy = false; etat('home'); sync(); toast('Blocage. Envoie une capture : ' + code); clearTimeout(tT); } // reste affiché jusqu'au prochain message
+  }
 
   // ---------- décor de la scène ----------
   const sc = document.createElement('div'); sc.id = 'sc'; sc.hidden = true; sc.dataset.m = 'home';
@@ -31,10 +51,10 @@
 <button class="fl fg" data-a="glisse" data-v="-1" aria-label="Caisse précédente">${ic('back')}</button><button class="fl fd" data-a="glisse" data-v="1" aria-label="Caisse suivante">${ic('back')}</button>
 <button class="bul9" data-a="cadeau" hidden></button>
 <div class="bas9"><p class="pt9"></p><div class="pips9" aria-hidden="true">${'<i></i>'.repeat(10)}</div><div class="rang9"><button class="go9" data-a="open"></button><button class="nb9" data-a="nbplus"></button></div></div>
-<div class="gn9" aria-live="polite"></div><div class="lots9"></div>
+<div class="img9" aria-hidden="true"></div><div class="gn9" aria-live="polite"></div><div class="lots9"></div>
 <div class="fin9"><button class="go9 blanc" data-a="openre"></button><div class="duo9"><button data-a="garder">Garder</button><button data-a="sellgain"></button></div></div>
 <p class="auto9"></p><div class="eclair9"></div>`;
-  $('#veil').after(sc); const q = s => $(s, sc), pa = q('.pf.a'), pb = q('.pf.b'), pc = q('.pf.c'), noir = q('.noir'), ry = q('.ry9'), mots = q('.mots9'), hit = q('.hit9'), go = q('.bas9 .go9'), nbB = q('.nb9'), pips = [...q('.pips9').children], pt = q('.pt9'), bul = q('.bul9'), gn = q('.gn9'), lots = q('.lots9'), re = q('.fin9 .go9'), vend = q('[data-a=sellgain]'), eclair = q('.eclair9'), autoT = q('.auto9'); q('.grain9').style.backgroundImage = `url(${grain()})`;
+  $('#veil').after(sc); const q = s => $(s, sc), pa = q('.pf.a'), pb = q('.pf.b'), pc = q('.pf.c'), noir = q('.noir'), ry = q('.ry9'), mots = q('.mots9'), hit = q('.hit9'), go = q('.bas9 .go9'), nbB = q('.nb9'), pips = [...q('.pips9').children], pt = q('.pt9'), bul = q('.bul9'), gn = q('.gn9'), lots = q('.lots9'), re = q('.fin9 .go9'), vend = q('[data-a=sellgain]'), eclair = q('.eclair9'), img9 = q('.img9'), autoT = q('.auto9'); q('.grain9').style.backgroundImage = `url(${grain()})`;
   const cri = document.createElement('div'); cri.id = 'cri'; cri.setAttribute('role', 'status'); document.body.append(cri);
 
   // ---------- particules : un seul canevas au-dessus de tout, éteint quand rien ne vole ----------
@@ -71,7 +91,7 @@
   // ---------- grandes annonces : niveau, rang, caisse débloquée ----------
   const file = []; let criFin = 0; const annonce = (t, s, c, f) => file.push({ t, s, c, f });
   function crier(t) {
-    if (t < criFin) return; if (cri.className) { cri.className = ''; criFin = t + .25; return; } if (!file.length || busy || !over.hidden || !sheet.hidden || v3 || document.hidden) return; if (tab !== 'case') { const a = file.shift(); toast(`${a.t} ${a.s}`); a.f && a.f(); criFin = t + 2.3; return; }
+    if (t < criFin) return; if (cri.className) { cri.className = ''; criFin = t + .25; return; } if (!file.length || busy || !over.hidden || !sheet.hidden || v3) return; if (tab !== 'case') { const a = file.shift(); toast(`${a.t} ${a.s}`); a.f && a.f(); criFin = t + 2.3; return; }
     if (mode !== 'home' && !(mode === 'win' && o9 && o9.n === 1 && o9.a > o9.T0 + 1.5)) return; const a = file.shift(); cri.style.setProperty('--c', a.c); cri.innerHTML = `<b>${a.t}</b><span>${a.s}</span>`; toise.font = '700 100px "Saira Condensed"'; cri.firstChild.style.fontSize = Math.min(58 * G.f, 100 * (innerWidth - 36) / toise.measureText(a.t.toUpperCase()).width) + 'px'; cri.className = 'on'; criFin = t + 2.4; const r = cri.getBoundingClientRect(), y = r.top + 40; anneau(G.W / 2, y, a.c, 380, .7, 34); eclats(G.W / 2, y, [a.c, '#fff', hex(a.c, .5)], 60, { v: 1100, l: 1.6, s: 7, papier: 1, g: 700, d: 2.4 }); SFX.up(); buzz(2); a.f && a.f();
   }
   onLevel = () => annonce(`Niveau ${S.lv}`, `+${usd(S.lv * 100)}, 2 étoiles, 1 colis`, '#ffd84a');
@@ -162,10 +182,11 @@
   }
   const ancien = openCase;
   openCase = function (cid, n = 1, free) { if (choix() || !on || mode === 'open' || busy) return ancien(cid, n, free); if (!over.hidden) { over._back = null; close(over); }
-    try { return ouvre(cid, n, free); } catch (e) { souci(e); if (mode === 'open') secours(); else { busy = false; B9.seul = 0; etat('home'); save(); head(); sync(); } } // jamais un jeu bloqué
+    const sous = S.coins, deja = S.st.open; try { return ouvre(cid, n, free); } catch (e) { souci(e); if (S.st.open === deja) S.coins = sous; // rien d'ouvert, rien de payé
+      if (mode === 'open') secours(); else { busy = false; B9.seul = 0; etat('home'); save(); head(); sync(); } } // jamais un jeu bloqué
   };
   function ouvrir() {
-    if (busy || mode !== 'home') return; if (attente(CASE[cur])) return openCase(cur, count); if (plein()) return vider(); const t = cible(cur, count);
+    if (mode === 'win') return ACT.openre(); if (mode !== 'home') return; if (busy) { if (chute && chute.f) return; busy = false; } if (attente(CASE[cur])) return openCase(cur, count); if (plein()) return vider(); const t = cible(cur, count);
     if (t.id === cur) return openCase(cur, t.n); aller(t.id); file9 = () => openCase(t.id, t.n);
   }
   // inventaire plein : un toucher vend les moins chers, le nombre et la somme sont écrits sur le bouton
@@ -197,8 +218,10 @@
   const decoupe = o => { const l = name(o).split(/\s\| /); return l[1] ? l : [l[0], l[0]]; };
   const lettres = t => { let i = 0; return t.split(' ').map(w => `<span>${[...w].map(l => `<b style="--i:${i++}">${esc(l)}</b>`).join('')}</span>`).join(' '); };
   const compte = (e, v, d = 850) => anim(d, k => { if (!e.isConnected) return false; e.textContent = usd(v * out(k)); }).then(() => { if (e.isConnected) { e.textContent = usd(v); e.classList.add('pop9'); } });
+  // 3D en panne : la vignette de l'objet prend la place du modèle
+  const mort = () => { try { return rates > 2 || live.r.getContext().isContextLost(); } catch (e) { return true; } };
   function textes() {
-    const { got, n } = o9; if (n === 1) { const o = got[0], k = SK[o.s], [arm, peau] = decoupe(o), c = RAR[k.r].c, nv = NEW.has(o.i); gn.style.setProperty('--c', hex(c, .62)); gn.innerHTML = `<p>${esc(arm)} · ${WEAR[wearOf(o.f)].n}</p><h2>${lettres(peau || arm)}</h2><strong></strong>${nv ? `<em>Nouveau ! Collection : ${seenN(k.c)} sur ${CASE[k.c].items.flat().length}</em>` : ''}`; const l = (peau || arm).length; $('h2', gn).style.fontSize = (l > 26 ? 42 : l > 17 ? 50 : 58) * G.f + 'px'; compte($('strong', gn), price(o)); }
+    const { got, n } = o9; if (mort()) { cv9.style.visibility = 'hidden'; const P = POSE(n); img9.innerHTML = got.map((o, i) => { const [x, y, z] = P[i], [u, w] = px9(x, y); return `<div style="left:${u}px;top:${w}px;width:${n > 1 ? 480 * z * G.f : 380 * G.f}px">${th(o.s + '|' + wearOf(o.f))}</div>`; }).join(''); hyd(img9); } if (n === 1) { const o = got[0], k = SK[o.s], [arm, peau] = decoupe(o), c = RAR[k.r].c, nv = NEW.has(o.i); gn.style.setProperty('--c', hex(c, .62)); gn.innerHTML = `<p>${esc(arm)} · ${WEAR[wearOf(o.f)].n}</p><h2>${lettres(peau || arm)}</h2><strong></strong>${nv ? `<em>Nouveau ! Collection : ${seenN(k.c)} sur ${CASE[k.c].items.flat().length}</em>` : ''}`; const l = (peau || arm).length; $('h2', gn).style.fontSize = (l > 26 ? 42 : l > 17 ? 50 : 58) * G.f + 'px'; compte($('strong', gn), price(o)); }
     else { const P = POSE(n); lots.innerHTML = got.map((o, i) => { const [x, y, , bas] = P[i], [u, w] = px9(x, y - bas), k = SK[o.s]; return `<div style="left:${u}px;top:${w}px;width:${(n > 3 ? 205 : 380) * G.f}px;--c:${hex(RAR[k.r].c, .7)};--i:${i}"><small>${esc(decoupe(o)[1])}</small><b>${usd(price(o))}</b></div>`; }).join(''); gn.innerHTML = '<strong class="tot9"></strong>'; compte($('strong', gn), got.reduce((a, o) => a + price(o), 0)); }
   }
   function fini() {
@@ -208,7 +231,7 @@
     auto.n--; const why = r >= auto.stop ? `Arrêt : objet ${RAR[r].n} !` : auto.n <= 0 ? 'Série terminée' : S.coins < lack(cid, 1) ? 'Plus assez d’argent' : S.inv.length >= CAP ? 'Inventaire plein' : ''; if (why) { auto = null; autoT.textContent = ''; return toast(why); }
     const me = auto; autoT.textContent = `Auto, encore ${auto.n}. Touche pour arrêter.`; setTimeout(() => { if (auto !== me || mode !== 'win' || !on) return; const o = got[0]; if (S.sellb && r === 0 && !NEW.has(o.i) && !prot(o)) sell([o.i]); encore(1); }, 700);
   }
-  function range() { gn.innerHTML = lots.innerHTML = ''; pc.style.opacity = 0; noir.style.opacity = 0; ry.dataset.c = ''; live.mood(null); stopKit(); }
+  function range() { gn.innerHTML = lots.innerHTML = img9.innerHTML = ''; cv9.style.visibility = ''; pc.style.opacity = 0; noir.style.opacity = 0; ry.dataset.c = ''; live.mood(null); stopKit(); }
   function partir(sens) { for (const w of armes) { SG.remove(w.h); sortie.push({ ...w, t: 0, sens, x0: w.p.position.x, y0: w.p.position.y, s0: w.p.scale.x, r0: w.p.rotation.y }); } armes = []; gagne = null; }
   function encore(a) { if (mode !== 'win' || busy) return; if (plein()) return vider(); const t = cible(o9.cid, a ? 1 : o9.free ? count : o9.n); partir(1); range(); if (t.id !== cur) { cur = t.id; setBg(cur); P9 = but9 = rang(cur); V9 = 0; } tombe(() => openCase(t.id, t.n)); }
   function tombe(f, d = .16) { etat(f ? 'relance' : 'home'); chute = { t: -d, f, bruit: 0 }; busy = !!f; sync(); }
@@ -278,17 +301,27 @@
     let tr = 0; if (ouv && u > 0) tr = o.tremble * Math.exp(-u * 7); else if (chute && chute.t > .35) tr = 9 * Math.exp(-(chute.t - .35) * 12); else if (ouv) tr = o.coup * 3; cv9.style.transform = tr > .3 ? `translate(${Math.sin(t * 83) * tr}px,${Math.cos(t * 97) * tr}px)` : '';
   }
   let cale9 = 0; const tombe0 = () => { etat('home'); sync(); };
-  let av = 0, repos = 0, sec = 0; function image(ms) {
-    requestAnimationFrame(image); const dt = Math.min(mode === 'home' ? .05 : .12, (ms - av) / 1000), brut = (ms - av) / 1000; av = ms; if (document.hidden) return; const t = now(); tickBourse(t, dt); dessineFx(t); crier(t);
-    if (!on || !sheet.hidden || !over.hidden || v3) return; if (!prise) prendre();
-    if (t - sec > 1) { sec = t; if (mode === 'home') { bulle(); const m = $('.pt9'); if (m && inPromo(cur) && !promoLeft()) sync(); } }
+  let av = 0, repos = 0, sec = 0, lourd = 0, rates = 0; const essai = (f, a, b) => { try { f(a, b); } catch (e) { souci(e); } };
+  const dessine = () => { try { live.draw(); rates = 0; } catch (e) { rates++; souci(e); } };
+  function image(ms) {
+    requestAnimationFrame(image); const brut = Math.max(0, (ms - av) / 1000); av = ms; if (cachee()) return; images++; lourd = brut > .12 ? lourd + 1 : 0; const dt = Math.min(brut, mode === 'home' ? .05 : lourd > 2 ? .6 : .12), t = now(); essai(tickBourse, t, dt); essai(dessineFx, t); essai(crier, t);
+    if (!on || !sheet.hidden || !over.hidden || v3) return; if (!prise) essai(prendre);
+    if (t - sec > 1) { sec = t; if (mode === 'home') essai(() => { bulle(); if ($('.pt9') && inPromo(cur) && !promoLeft()) sync(); }); }
     // au repos : moitié moins d'images, puis pause après deux minutes
-    const oisif = t - doigt.t; if (mode === 'home' && !chute && !tire && V9 === 0 && oisif > 12) { if (oisif > 120 || (repos ^= 1)) return; pose(dt * 2); live.draw(); return; }
+    const oisif = t - doigt.t; if (mode === 'home' && !chute && !tire && !file9 && V9 === 0 && oisif > 12) { if (oisif > 120 || (repos ^= 1)) return; essai(pose, dt * 2); return dessine(); }
     if (brut < 1) { lent.s += brut; if (++lent.n === 45 || lent.s > 2) { const m = lent.s / lent.n; lent.n = lent.s = 0; if (m > .0235 && G.q > (m > .05 ? .8 : 1.3)) { G.q = m > .05 ? Math.max(.8, G.q - .6) : Math.max(1.3, G.q - .35); if (G.q < 1.7) live.lighten(); mesure(); } } }
-    try { pose(dt); live.draw(); } catch (e) { souci(e); secours(); } if (busy && mode === 'home' && !chute && over.hidden && sheet.hidden) { if ((coince += dt) > 3) { coince = 0; busy = false; sync(); } } else coince = 0; if (mode === 'open' && t - debut > 9 || mode === 'relance' && t - debut > 4) secours();
+    try { pose(dt); } catch (e) { souci(e); secours(); } dessine();
   } requestAnimationFrame(image);
   // l'animation s'est arrêtée en route : l'objet est déjà gagné, on montre le résultat et on rend la main
-  let coince = 0; function secours() { chute = null; tire = null; if (mode === 'open' && o9) { o9.ev = []; o9.a = o9.T0 + 2; noir.style.opacity = 0; try { textes(); fini(); } catch (e) { souci(e); busy = false; etat('home'); sync(); } } else if (mode === 'relance') { busy = false; etat('home'); sync(); } }
+  function secours() { chute = null; tire = null; if (mode === 'open' && o9) { o9.ev = []; o9.a = o9.T0 + 2; noir.style.opacity = 0; try { if (!armes.length) o9.got.forEach((o, i) => arme(o, i, o9.n)); } catch (e) { souci(e); rates = 9; } try { textes(); } catch (e) { souci(e); } try { fini(); } catch (e) { souci(e); busy = false; etat('home'); sync(); } } else if (mode === 'relance') { busy = false; etat('home'); sync(); } }
+  // un gardien hors de la boucle d'images : rien ne reste occupé, ouvert ou caché plus longtemps que prévu
+  let coince = 0, perdu = 0; setInterval(() => {
+    if (cachee() || !on) return; const t = now(); if (v3 && !v3.el.isConnected) v3 = null; for (const e of [over, sheet]) if (!e.hidden && !e.firstElementChild) e.hidden = true;
+    if (busy && mode === 'home' && !chute && !v3 && over.hidden && sheet.hidden) { if (++coince > 4) { coince = 0; busy = false; sync(); } } else coince = 0;
+    if (mode === 'open' && t - debut > 6 || mode === 'relance' && t - debut > 2) secours();
+    // la carte graphique a lâché (retour d'arrière-plan) : on recharge, la partie est déjà enregistrée
+    let p = false; try { p = live.r.getContext().isContextLost(); } catch (e) { } perdu = p ? perdu + 1 : 0; if (perdu > 12 && !busy && mode === 'home' && over.hidden && sheet.hidden) { perdu = 0; try { const d = +sessionStorage.getItem('gpu') || 0; if (Date.now() - d < 6e4) return; sessionStorage.setItem('gpu', Date.now()); } catch (e) { return; } save(); location.reload(); }
+  }, 250);
 
   // ---------- entrée, sortie ----------
   // une arme de chaque matière dessinée derrière l'écran de démarrage : la première ouverture ne se fige plus
