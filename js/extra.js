@@ -103,7 +103,7 @@ function albumVoir(sid) {
 }
 const inv1 = VIEW.inv;
 VIEW.inv = () => { if (invSeg !== 'dex') return inv1(); main.innerHTML = seg('invseg', invSeg, [['mine', 'Mes objets'], ['dex', 'Collection']]) + (album ? pageAlbum() : albums()); };
-DOT.inv = () => CASES.some(primeDue);
+DOT.inv = () => CASES.some(primeDue) || aEquiper().length > 0;
 const invseg0 = ACT.invseg;
 Object.assign(ACT, {
   invseg(v) { album = null; invseg0(v); }, album(v) { album = v || null; draw(); }, albumvoir: albumVoir,

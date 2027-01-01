@@ -369,8 +369,8 @@ const smallIds = every(s => s.r === 4 && ['bowie', 'm9', 'stiletto', 'kukri'].in
 const EXTRAS = [
   { id: 'recrue', n: 'Caisse Recrue', price: 0, c: '#56683f', k: '#d8dcc0', kn: [], w: [.85, .15, 0, 0, 0], items: [CASE.mistral.items[0], CASE.mistral.items[1], [], [], []] },
   { id: 'gants', n: 'Caisse Gants', price: fair(gloveIds), c: '#6d3f6a', k: '#ffd9f4', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], gloveIds] },
-  { id: 'lames', n: 'Caisse Lames', price: fair(knifeIds), c: '#24272e', k: '#e4ae39', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], knifeIds] },
-  { id: 'canif', n: 'Caisse Canif', price: fair(smallIds), c: '#4a5a63', k: '#cfe9f5', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], smallIds] }
+  { id: 'lames', n: 'Caisse Couteaux', price: fair(knifeIds), c: '#24272e', k: '#e4ae39', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], knifeIds] },
+  { id: 'canif', n: 'Caisse Petits couteaux', price: fair(smallIds), c: '#4a5a63', k: '#cfe9f5', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], smallIds] }
 ];
 for (const c of EXTRAS) CASE[c.id] = c;
 const CHARMS = { duck: ['Canard', '#ffcf2e'], dice: ['Dé pipé', '#e23b3b'], star: ['Étoile filante', '#ffe08a'], ghost: ['Petit fantôme', '#eef4ff'], gem: ['Gros caillou', '#3fe0ff'], shroom: ['Champignon', '#e8452f'], bomb: ['Mèche courte', '#24262b'], heart: ['Cœur vaillant', '#ff4d7d'] };

@@ -220,8 +220,11 @@ function stModule(n, s, bin) {
   for (const x of [-.685, .685]) for (const y of [-.2, .2]) { const c = new V.CylinderGeometry(.034, .034, .03, 12); c.rotateX(Math.PI / 2); const m = new V.Mesh(c, vis); m.position.set(x, y, .125); g.add(m); }
   g.scale.setScalar(s); return g;
 }
+const RELIEF = []; function relief(G) { // le relief d'une arme reste sur la carte graphique : la retrouver ne coûte plus rien
+  const i = RELIEF.indexOf(G); if (i >= 0) RELIEF.splice(i, 1); else { const t = G.tA = new V.Texture(G.i); t.needsUpdate = true; t.anisotropy = 8; while (RELIEF.length > 7) { const v = RELIEF.shift(); v.tA.dispose(); v.tA = null; } } RELIEF.push(G); return G.tA;
+}
 function forged(G, sk, fl, pat, charm, stk, q, st = -1) {
-  const gl = sk.g === 'gloves', kn = sk.r === 4 && !gl, g = new V.Group(), tA = new V.Texture(G.i), bin = [tA]; tA.needsUpdate = true; tA.anisotropy = 8;
+  const gl = sk.g === 'gloves', kn = sk.r === 4 && !gl, g = new V.Group(), tA = relief(G), bin = [];
   const [cv, orm] = skinCanvas(sk, 0, pat, q), t = tex(cv), u = tex(orm); u.encoding = V.LinearEncoding; t.anisotropy = 8; bin.push(t, u);
   const A3 = rng(pat * 7919 + 5), age = [A3() * 60, A3() * 60, A3() * 60, fl]; // traces propres à chaque exemplaire
   const P = (c, m, r, o, x) => styleMat(new V.MeshPhysicalMaterial({ color: c, metalness: m, roughness: r, ...x }), tA, o), M = {
@@ -253,8 +256,9 @@ function keyModel(c) { // clé de caisse
   return shade(g);
 }
 const CT = new Map(); function crateTex(c) { let t = CT.get(c.id); if (t) CT.delete(c.id); else { const n = c.n.replace(/^(Caisse|Collection) /, ''); t = [tex(crateCanvas(c.c, c.k, n, c.h)), tex(crateSide(c.c, c.k, n))]; for (const [k, v] of CT) { if (CT.size < 3) break; v.forEach(q => q.dispose()); CT.delete(k); } } CT.set(c.id, t); return t; }
-function crateModel(c) {
-  const g = new V.Group(), t = crateTex(c), paint = m => new V.MeshPhysicalMaterial({ map: m, metalness: .32, roughness: .42, clearcoat: .55, clearcoatRoughness: .22 }), face = paint(t[0]), flank = paint(t[1]), body = [face, flank], trim = mat('#2a2e34', .8, .36), acc = mat(c.k, .6, .32), foam = mat('#17191d', 0, .95), mine = [face, flank, trim, acc, foam];
+// La caisse est assemblée une seule fois, puis ses pièces sont soudées par matière : six morceaux mobiles, cinq fois moins d'envois à la carte graphique.
+let GAB = null; function gabarit() {
+  if (GAB) return GAB; const mk = () => new V.MeshBasicMaterial(), face = mk(), flank = mk(), trim = mk(), acc = mk(), foam = mk(), body = [face, flank], M = [face, flank, trim, acc, foam, MAT.steel, MAT.gold, MAT.rubber], g = new V.Group();
   const sl = (w, h, d, m, x, y, z, p = g, bv = .12) => { const s = new V.Shape([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(q => new V.Vector2(...q))), b = Math.min(w, h, d) * bv, e = new V.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 3 }); e.translate(0, 0, -d / 2 + b); const o = new V.Mesh(e, m); o.position.set(x, y, z); p.add(o); return o; };
   const cyl = (r, l, m, x, y, z, p = g, ax = 'x') => { const q = new V.CylinderGeometry(r, r, l, 18); ax === 'x' ? q.rotateZ(Math.PI / 2) : ax === 'z' && q.rotateX(Math.PI / 2); const o = new V.Mesh(q, m); o.position.set(x, y, z); p.add(o); return o; };
   const uv = (o, w, h, v0, v1) => { const G = o.geometry, p = G.attributes.position, u = G.attributes.uv, n = G.attributes.normal, caps = G.groups[0].count; for (let i = 0; i < p.count; i++) { if (i < caps) u.setXY(i, p.getX(i) / w + .5, v0 + (p.getY(i) / h + .5) * (v1 - v0)); else if (Math.abs(n.getY(i)) > .6) u.setXY(i, p.getX(i) / 6 + .5, p.getZ(i) / 3 + .5); else u.setXY(i, p.getZ(i) / 3 + .5, h > 1 ? p.getY(i) / 1.9 + .5 : .9 + p.getY(i) * .08); } }; // faces avant et flancs ont chacun leur dessin
@@ -266,14 +270,28 @@ function crateModel(c) {
   sl(5.5, .1, 2.6, foam, 0, .0, 1.5, lid, .3);
   const latch = []; for (const x of [-1.6, 1.6]) { sl(.62, .5, .16, trim, x, -.04, 1.56); const q = new V.Group(); q.position.set(x, .42, 3.09); lid.add(q); sl(.4, .72, .13, acc, 0, -.22, .05, q); sl(.28, .1, .1, MAT.steel, 0, -.5, .13, q, .25); cyl(.06, .5, MAT.steel, 0, .12, .04, q); latch.push(q); }
   const lock = new V.Group(); lock.position.set(0, -.12, 1.6); g.add(lock); cyl(.36, .16, trim, 0, 0, 0, lock, 'z'); cyl(.29, .2, MAT.gold, 0, 0, .01, lock, 'z'); const slot = new V.Group(); lock.add(slot); cyl(.075, .24, MAT.rubber, 0, .05, .02, slot, 'z'); const sb = new V.Mesh(new V.BoxGeometry(.07, .2, .24), MAT.rubber); sb.position.set(0, -.06, .02); slot.add(sb); for (const x of [-2.2, 2.2]) sl(.8, .22, 2.6, trim, x, -1.78, 0);
-  const gc = document.createElement('canvas'); gc.width = gc.height = 128; { const x = gc.getContext('2d'), q = x.createRadialGradient(64, 64, 4, 64, 64, 74); q.addColorStop(0, '#fffbe8'); q.addColorStop(.35, '#ffd878'); q.addColorStop(.75, '#b8701c'); q.addColorStop(1, '#3a1f08'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); } const gt = tex(gc); mine.push(gt);
-  const bc = document.createElement('canvas'); bc.width = 8; bc.height = 64; { const x = bc.getContext('2d'), q = x.createLinearGradient(0, 64, 0, 0); q.addColorStop(0, 'rgba(255,214,120,.8)'); q.addColorStop(1, 'rgba(255,214,120,0)'); x.fillStyle = q; x.fillRect(0, 0, 8, 64); } const bt = tex(bc), bm = new V.MeshBasicMaterial({ map: bt, transparent: true, opacity: 0, blending: V.AdditiveBlending, depthWrite: false, side: 2 }); mine.push(bt, bm); for (const [z, w, h] of [[-.7, 5.4, 3.2], [0, 5, 3.8], [.7, 5.4, 3]]) { const o = new V.Mesh(new V.PlaneGeometry(w, h), bm); o.position.set(0, .22 + h / 2, z); o.userData.flat = 1; o.renderOrder = 5; g.add(o); }
-  const gm = new V.MeshBasicMaterial({ map: gt, transparent: true, opacity: 0, toneMapped: false }); const glow = new V.Mesh(new V.PlaneGeometry(5.6, 2.6), gm); glow.userData.flat = 1; glow.rotation.x = -Math.PI / 2; glow.position.y = .2; g.add(glow);
-  const root = new V.Group(); g.position.y = .5; root.add(g); shade(root); root.userData = { lid, latch, lock, slot, glow: gm, beam: bm, g, free() { mine.forEach(m => m.dispose()); gm.dispose(); root.traverse(o => o.geometry && o.geometry.dispose()); } }; return root;
+  g.updateMatrixWorld(true); const nds = [g, lid, ...latch, lock, slot], inv = new V.Matrix4(), mx = new V.Matrix4();
+  GAB = nds.map(nd => {
+    const sac = new Map(); inv.copy(nd.matrixWorld).invert(); const va = o => { for (const e of o.children) { if (e.isMesh) { const G = e.geometry.index ? e.geometry.toNonIndexed() : e.geometry; G.applyMatrix4(mx.multiplyMatrices(inv, e.matrixWorld)); for (const r of Array.isArray(e.material) ? e.geometry.groups : [{ start: 0, count: G.attributes.position.count, materialIndex: 0 }]) { const i = M.indexOf(Array.isArray(e.material) ? e.material[r.materialIndex] : e.material); sac.has(i) || sac.set(i, []); sac.get(i).push([G, r.start, r.count]); } } else if (!nds.includes(e)) va(e); } }; va(nd);
+    const parts = [...sac].map(([i, l]) => { const n = l.reduce((a, x) => a + x[2], 0), R = new V.BufferGeometry(); for (const [k, d] of [['position', 3], ['normal', 3], ['uv', 2]]) { const A = new Float32Array(n * d); let at = 0; for (const [G, s, c] of l) { A.set(G.attributes[k].array.subarray(s * d, (s + c) * d), at); at += c * d; } R.setAttribute(k, new V.BufferAttribute(A, d)); } R.computeBoundingSphere(); return [i, R]; });
+    return { p: nd.position.clone(), dans: nd === g ? -1 : nds.indexOf(nd.parent), parts };
+  }); return GAB;
+}
+const halo = f => halo[f] || (halo[f] = (() => { // lumières partagées par toutes les caisses, sans bord visible
+  const c = document.createElement('canvas'), n = c.width = c.height = f ? 64 : 128, x = c.getContext('2d'); if (!f) { const q = x.createRadialGradient(64, 64, 4, 64, 64, 74); q.addColorStop(0, '#fffbe8'); q.addColorStop(.35, '#ffd878'); q.addColorStop(.75, '#b8701c'); q.addColorStop(1, '#3a1f08'); x.fillStyle = q; x.fillRect(0, 0, n, n); return tex(c); }
+  const d = x.createImageData(n, n), s = k => k * k * (3 - 2 * k); for (let i = 0; i < n * n; i++) { const u = (i % n + .5) / n, v = 1 - ((i / n | 0) + .5) / n; d.data.set([255, 214, 120, 205 * s(Math.min(1, Math.min(u, 1 - u) * 3.4)) * s(Math.min(1, v * 5)) * (1 - v) ** 1.5], i * 4); } x.putImageData(d, 0, 0); return tex(c);
+})());
+const plat = (w, h) => plat[w + '|' + h] || (plat[w + '|' + h] = new V.PlaneGeometry(w, h)); // plans de lumière partagés
+function crateModel(c) {
+  const t = crateTex(c), paint = m => new V.MeshPhysicalMaterial({ map: m, metalness: .32, roughness: .42, clearcoat: .55, clearcoatRoughness: .22 }), face = paint(t[0]), flank = paint(t[1]), trim = mat('#2a2e34', .8, .36), acc = mat(c.k, .6, .32), foam = mat('#17191d', 0, .95), mine = [face, flank, trim, acc, foam], M = [...mine, MAT.steel, MAT.gold, MAT.rubber];
+  const nds = []; for (const { p, dans, parts } of gabarit()) { const o = new V.Group(); o.position.copy(p); for (const [i, G] of parts) o.add(new V.Mesh(G, M[i])); if (dans >= 0) nds[dans].add(o); nds.push(o); } const [g, lid, l0, l1, lock, slot] = nds, latch = [l0, l1];
+  const bm = new V.MeshBasicMaterial({ map: halo(1), transparent: true, opacity: 0, blending: V.AdditiveBlending, depthWrite: false, side: 2 }); mine.push(bm); for (const [z, w, h] of [[-.7, 5.4, 3.2], [0, 5, 3.8], [.7, 5.4, 3]]) { const o = new V.Mesh(plat(w, h), bm); o.position.set(0, .22 + h / 2, z); o.userData.flat = 1; o.renderOrder = 5; g.add(o); }
+  const gm = new V.MeshBasicMaterial({ map: halo(0), transparent: true, opacity: 0, toneMapped: false }); const glow = new V.Mesh(plat(5.6, 2.6), gm); glow.userData.flat = 1; glow.rotation.x = -Math.PI / 2; glow.position.y = .2; g.add(glow);
+  const root = new V.Group(); g.position.y = .5; root.add(g); shade(root); root.userData = { lid, latch, lock, slot, glow: gm, beam: bm, g, free() { mine.forEach(m => m.dispose()); gm.dispose(); } }; return root;
 }
 class Stage { // une scène, une caméra, un éclairage de studio avec ombres
   constructor(cv, live) {
-    const r = this.r = new V.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); r.outputEncoding = V.sRGBEncoding; r.toneMapping = V.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true; r.shadowMap.type = V.PCFSoftShadowMap; r.setClearColor(0, 0); this.cv = cv;
+    const r = this.r = new V.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: !live, powerPreference: 'high-performance' }); r.outputEncoding = V.sRGBEncoding; r.toneMapping = V.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true; r.shadowMap.type = V.PCFSoftShadowMap; r.setClearColor(0, 0); this.cv = cv;
     this.s = new V.Scene(); this.cam = new V.PerspectiveCamera(24, 1.6, .1, 100); this.cam.position.set(0, 0, 25);
     const e = new V.Scene(), L = (c, i, x, y, z, w, h) => { const m = new V.Mesh(new V.PlaneGeometry(w, h), new V.MeshBasicMaterial({ color: new V.Color(c).multiplyScalar(i), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
     e.background = new V.Color('#10141a'); L('#ffe9c8', 7, -5, 7, 5, 6, 2); L('#fff6e6', 5, 4, 8, 2, 7, .7); L('#9fc4ff', 4, 9, 2, 4, 1.2, 9); L('#ffffff', 3.2, 0, 3, 10, 10, .5); L('#ffffff', 1.6, -3, -1, 10, .4, 6); L('#5f7fb5', 2, -10, 0, -2, 1.6, 8); L('#c98d4a', 1, 0, -8, 3, 12, 4);

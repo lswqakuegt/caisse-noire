@@ -19,7 +19,7 @@ async function linkCopy(onLoad) { // si la première sauvegarde a disparu, la co
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pickOf = a => a[Math.floor(Math.random() * a.length)];
 const wearOf = f => WEAR.findIndex(w => f < w.max), nf = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g, ' ');
 // argent : dollars fictifs, 20 unités internes valent 1 $
-const usd = n => { const v = n / 20, d = Math.abs(v) >= 1000 ? 0 : 2; return v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u202f/g, '\u00a0') + '\u00a0$'; }, usdV = n => (n / 20).toFixed(2), unUsd = t => Math.round((parseFloat(String(t).replace(',', '.')) || 0) * 20), perMin = g => usd(g * 60) + '/min';
+const NF9 = [0, 2].map(d => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d })), usd = n => { const v = n / 20; return NF9[Math.abs(v) >= 1000 ? 0 : 1].format(v).replace(/\u202f/g, '\u00a0') + '\u00a0$'; }, usdV = n => (n / 20).toFixed(2), unUsd = t => Math.round((parseFloat(String(t).replace(',', '.')) || 0) * 20), perMin = g => usd(g * 60) + '/min';
 const day = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
 const trend = (id, d = day()) => { const h = hash(id) % 1000 / 159; return 1 + .11 * Math.sin(h + d * .37) + .07 * Math.sin(h * 3 + d * 1.13) + .03 * Math.sin(h * 7 + d * 2.9); };
 function price(o, d) { const k = SK[o.s], w = WEAR[wearOf(o.f)].m; let p = k.base * w * (o.x ? 1.6 : 1) * trend(o.s, d); if (o.f < .01) p *= 1.25; if (k.st === 'heat') p *= .7 + blueShare(o.p) ** 3 * 5; return Math.max(1, Math.round(p)); }
@@ -39,7 +39,10 @@ const kit = () => SLOTS.map(s => S.inv.find(o => o.i === S.eq[s])).filter(Boolea
 function setBonus(l = kit()) { const m = {}; l.forEach(o => addTo(m, SK[o.s].c)); const [c, n] = Object.entries(m).sort((a, b) => b[1] - a[1])[0] || ['', 0]; return { c, n, b: n >= 9 ? .6 : n >= 6 ? .3 : n >= 3 ? .1 : 0 }; }
 // un emplacement vide est tenu à moitié prix par le meilleur objet libre : l'inventaire rapporte même sans rien équiper
 const kitGain = () => { const l = kit(), pris = new Set(l.map(slotOf)), libre = {}; for (const o of S.inv) { const s = slotOf(o); if (!pris.has(s)) libre[s] = Math.max(libre[s] || 0, itemGain(o)); } return (l.reduce((a, o) => a + itemGain(o), 0) * (1 + setBonus(l).b) + Object.values(libre).reduce((a, g) => a + g, 0) / 2) * (1 + S.medal * .1); };
-function bestKit() { const b = {}; for (const o of S.inv) { const s = slotOf(o); if (!b[s] || itemGain(o) > itemGain(b[s])) b[s] = o; } for (const s in b) S.eq[s] = b[s].i; }
+// la meilleure arme d'un emplacement est la plus chère ; à prix égal, celle qui rapporte le plus
+const meilleurs = () => { const b = {}; for (const o of S.inv) { const s = slotOf(o), c = b[s]; if (!c || price(o) > price(c) || price(o) === price(c) && itemGain(o) > itemGain(c)) b[s] = o; } return b; };
+const aEquiper = (b = meilleurs()) => SLOTS.filter(s => { if (!b[s] || isEq(b[s])) return false; const e = S.inv.find(o => o.i === S.eq[s]); return !e || price(b[s]) > price(e); });
+function bestKit() { const b = meilleurs(), l = aEquiper(b); for (const s of l) S.eq[s] = b[s].i; return l; }
 const OPS = [['Reconnaissance', 5, 150, 1, 1], ['Escorte', 30, 800, 3, 2], ['Opération de nuit', 240, 5000, 8, 5]];
 const PROMOS = ['mistral', 'bitume', 'garnison', 'kitsune', 'givre', 'orage', 'faubourg', 'carnaval', 'nocturne', 'volcan', 'abysse', 'cathedrale', 'archives', 'ecusson', 'magot', 'origami', 'bestiaire', 'teletel', 'capsules', 'catch', 'gants', 'lames'], promoId = () => PROMOS[day() % PROMOS.length];
 const PROMO_MAX = 5, promoLeft = () => PROMO_MAX - (S.promoD === day() ? S.promoN : 0), inPromo = c => c === promoId() && promoLeft() > 0;
