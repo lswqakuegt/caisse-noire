@@ -9,11 +9,12 @@ try { const o = JSON.parse(localStorage.getItem(KEY)); if (valid(o)) { S = merge
 let dbP; const idb = () => dbP = dbP || new Promise((ok, no) => { const q = indexedDB.open('caisse-noire-2', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => { dbP = 0; no(q.error); }; });
 const dbDo = (mode, f) => idb().then(d => new Promise((ok, no) => { const t = d.transaction('k', mode), q = f(t.objectStore('k')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
 const dbGet = k => dbDo('readonly', s => s.get(k)), dbSet = (k, v) => dbDo('readwrite', s => s.put(v, k)), dbDel = k => dbDo('readwrite', s => s.delete(k));
-const copy2 = () => { cT = 0; try { dbSet('save', JSON.stringify(S)).catch(() => { }); } catch (e) { } };
-function save() { S.rev++; S.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (!cT) cT = setTimeout(copy2, 4000); }
+// tant que la copie de secours n'a pas été relue, rien ne l'écrase
+let relue = false; const copy2 = () => { cT = 0; if (!relue) { cT = setTimeout(copy2, 2000); return; } try { dbSet('save', JSON.stringify(S)).catch(() => { }); } catch (e) { } };
+function save() { S.rev++; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (!cT) cT = setTimeout(copy2, 4000); }
 async function linkCopy(onLoad) { // si la première sauvegarde a disparu, la copie de secours prend le relais
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }
-  try { const o = JSON.parse(await dbGet('save') || 'null'); if (valid(o) && !hadLocal && S.rev < 200 && o.rev > 0) { S = merge(o); hadLocal = true; save(); onLoad(); } } catch (e) { }
+  try { const o = JSON.parse(await dbGet('save') || 'null'); if (valid(o) && !hadLocal && S.rev < 200 && o.rev > 0) { S = merge(o); hadLocal = true; save(); onLoad(); } } catch (e) { } relue = true;
 }
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pickOf = a => a[Math.floor(Math.random() * a.length)];
 const wearOf = f => WEAR.findIndex(w => f < w.max), nf = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g, ' ');
@@ -28,7 +29,7 @@ function make(sid, f, x) { const k = SK[sid]; return { i: S.uid++, s: sid, f: +(
 function rollRar(w = RAR.map(r => r.p)) { let r = rnd(w.reduce((a, b) => a + b)); for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return i; return 0; }
 const PITY = 40; function rollCase(cid) { const w = CASE[cid].w; if (w) return make(pickOf(CASE[cid].items[rollRar(w)])); S.pity++; let r = rollRar(); if (S.pity >= PITY) r = Math.max(r, 2); if (r > 1) S.pity = 0; return make(pickOf(CASE[cid].items[r])); } // jauge pleine : Classifiée ou mieux
 const roll = (cid, w) => make(pickOf(CASE[cid].items[rollRar(w)]));
-const CAP = 500, addTo = (m, k, n = 1) => { m[k] = (m[k] || 0) + n; };
+const CAP = 500, sature = (n = 1) => S.inv.length + n > CAP && (SFX.no(), toast('Inventaire plein : vends quelques objets.'), true), addTo = (m, k, n = 1) => { m[k] = (m[k] || 0) + n; };
 // équipement : chaque objet équipé rapporte de l'argent par seconde
 const KNIVES = ['karambit', 'butterfly', 'm9', 'bowie', 'stiletto', 'kukri'], slotOf = o => KNIVES.includes(SK[o.s].g) ? 'knife' : SK[o.s].g, SLOTS = ['knife', 'gloves', 'ak', 'm4', 'm4s', 'awp', 'ssg', 'glock', 'usp', 'deagle', 'mp9', 'mac', 'p90', 'nova', 'famas', 'aug', 'ump', 'p250', 'galil', 'sg553', 'mp7', 'g3sg1', 'duals', 'negev', 'p2000', 'fiveseven', 'cz75', 'r8', 'tec9', 'zeus', 'mag7', 'scie', 'xm1014', 'mp5', 'bizon', 'm249', 'scar20'], slotName = s => s === 'knife' ? 'Couteau' : GUNS[s];
 const isEq = o => S.eq[slotOf(o)] === o.i, prot = o => !!(o.l || isEq(o));
@@ -36,10 +37,11 @@ const stkBonus = o => (o.k || []).reduce((a, id) => a + (id ? [.02, .04, .08, .1
 const itemGain = o => price(o) ** .55 * .02 * (1 + (o.h ? .1 : 0) + stkBonus(o)) * (o.x ? 1.15 : 1);
 const kit = () => SLOTS.map(s => S.inv.find(o => o.i === S.eq[s])).filter(Boolean);
 function setBonus(l = kit()) { const m = {}; l.forEach(o => addTo(m, SK[o.s].c)); const [c, n] = Object.entries(m).sort((a, b) => b[1] - a[1])[0] || ['', 0]; return { c, n, b: n >= 9 ? .6 : n >= 6 ? .3 : n >= 3 ? .1 : 0 }; }
-const kitGain = () => { const l = kit(); return l.reduce((a, o) => a + itemGain(o), 0) * (1 + setBonus(l).b) * (1 + S.medal * .1); };
+// un emplacement vide est tenu à moitié prix par le meilleur objet libre : l'inventaire rapporte même sans rien équiper
+const kitGain = () => { const l = kit(), pris = new Set(l.map(slotOf)), libre = {}; for (const o of S.inv) { const s = slotOf(o); if (!pris.has(s)) libre[s] = Math.max(libre[s] || 0, itemGain(o)); } return (l.reduce((a, o) => a + itemGain(o), 0) * (1 + setBonus(l).b) + Object.values(libre).reduce((a, g) => a + g, 0) / 2) * (1 + S.medal * .1); };
 function bestKit() { const b = {}; for (const o of S.inv) { const s = slotOf(o); if (!b[s] || itemGain(o) > itemGain(b[s])) b[s] = o; } for (const s in b) S.eq[s] = b[s].i; }
 const OPS = [['Reconnaissance', 5, 150, 1, 1], ['Escorte', 30, 800, 3, 2], ['Opération de nuit', 240, 5000, 8, 5]];
-const PROMOS = ['mistral', 'bitume', 'garnison', 'kitsune', 'givre', 'orage', 'faubourg', 'carnaval', 'nocturne', 'volcan', 'abysse', 'cathedrale', 'archives', 'ecusson', 'magot', 'origami', 'bestiaire', 'teletel', 'capsules', 'catch', 'gants', 'lames'], promoId = () => { const l = PROMOS.filter(c => !lockLeft(c)); return l[day() % l.length]; };
+const PROMOS = ['mistral', 'bitume', 'garnison', 'kitsune', 'givre', 'orage', 'faubourg', 'carnaval', 'nocturne', 'volcan', 'abysse', 'cathedrale', 'archives', 'ecusson', 'magot', 'origami', 'bestiaire', 'teletel', 'capsules', 'catch', 'gants', 'lames'], promoId = () => PROMOS[day() % PROMOS.length];
 const PROMO_MAX = 5, promoLeft = () => PROMO_MAX - (S.promoD === day() ? S.promoN : 0), inPromo = c => c === promoId() && promoLeft() > 0;
 const usePromo = c => { if (S.promoD !== day()) { S.promoD = day(); S.promoN = 0; } S.promoN++; };
 const keyPrice = () => 0, boxPrice = c => Math.round(CASE[c].price * (inPromo(c) ? .7 : 1));
@@ -67,7 +69,7 @@ function contract(list) { const pool = contractPool(list); let r = Math.random()
 const MISS = [['open', 'Ouvre des caisses', 10, 3], ['click', 'Frappe la caisse', 300, 2], ['sell', 'Vends des objets', 15, 2], ['contract', 'Signe des contrats', 1, 3], ['upg', 'Réussis des upgrades', 2, 2], ['bomb', 'Gagne aux jeux de mise', 5, 2], ['duel', 'Gagne des duels de caisses', 1, 3], ['trade', 'Conclus des échanges', 2, 3], ['ops', 'Termine des opérations', 1, 2], ['stick', 'Colle des stickers', 2, 2]];
 const goal = m => { const n = (S.claim[m[0]] || 0) + 1; return m[2] * n * (n + 1) / 2; };
 const market = () => { const t = Math.floor(Date.now() / 6e5), R = rng(t), l = []; for (let i = 0; i < 12; i++) { const c = CASES[Math.floor(R() * CASES.length)], q = R(), r = q < .3 ? 0 : q < .6 ? 1 : q < .83 ? 2 : q < .96 ? 3 : 4, a = c.items[r], s = a[Math.floor(R() * a.length)]; l.push({ key: t + '-' + i, s, f: +(R() ** 1.6 * SK[s].max * .999).toFixed(6), p: Math.floor(R() * 1000), x: R() < .12 && SK[s].g !== 'gloves' ? 1 : 0, k_: .92 + R() * .24 }); } return l; };
-const tapCost = () => Math.round(60 * 1.32 ** S.tap), autoCost = () => Math.round(120 * 1.36 ** S.auto), critCost = () => Math.round(250 * 1.7 ** S.crit), tapGain = () => Math.round(1 + S.tap * (1 + S.tap / 8)), workGain = () => S.auto * (1 + S.auto / 8), autoGain = () => Math.round((workGain() + kitGain()) * 10) / 10, capCost = () => Math.round(400 * 2 ** S.cap), capH = () => 2 + S.cap;
+const tapCost = () => Math.round(60 * 1.32 ** S.tap), autoCost = () => Math.round(120 * 1.36 ** S.auto), critCost = () => Math.round(250 * 1.7 ** S.crit), tapGain = () => Math.round(1 + S.tap * (1 + S.tap / 8)), workGain = () => S.auto * (1 + S.auto / 8), autoGain = () => Math.round((.2 + S.lv * .05 + workGain() + kitGain()) * 100) / 100, capCost = () => Math.round(400 * 2 ** S.cap), capH = () => 8 + S.cap;
 // sons fabriqués en direct
 // sur iPhone, le mode « lecture » laisse passer le son même si le bouton silencieux est activé
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }

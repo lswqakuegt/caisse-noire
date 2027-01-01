@@ -12,7 +12,6 @@ openCase = function (cid, n, free) {
   if (busy) return;
   const gratis = !CASE[cid].price;
   if (!gratis && S.scans[cid]) return showScan(S.scans[cid], false);
-  if (lockLeft(cid)) return toast(`Encore ${lockLeft(cid)} caisses à ouvrir pour la débloquer.`);
   if (S.inv.length + n > CAP) return toast('Inventaire plein : vends quelques objets.');
   if (n > 1 && S.coins < lack(cid, n)) { SFX.no(); return toast('Pas assez d’argent.'); } // tout se récupère ensemble : on vérifie avant
   const l = [...Array(n)].map(() => rollCase(cid)), p = { c: cid, o: l.reduce((a, b) => SK[b.s].r > SK[a.s].r ? b : a) }; if (n > 1) p.l = l;
