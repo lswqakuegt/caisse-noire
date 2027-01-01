@@ -21,7 +21,7 @@ function vitrine9() { const b = meilleurs(), l = new Set(main9()); for (const s 
 function codeDe(plus = {}) {
   const b = [], u8 = v => b.push(v & 255), u32 = v => { u8(v >>> 24); u8(v >>> 16); u8(v >>> 8); u8(v); }, vi = v => { v = Math.max(0, Math.min(9e15, Math.floor(v) || 0)); while (v > 127) { u8(v % 128 | 128); v = Math.floor(v / 128); } u8(v); };
   const nom = new TextEncoder().encode(pseudo9(S.nom) || 'Joueur'), l = vitrine9(); u8(1); u32(moi9()); u8((plus.defi ? 1 : 0) | (LIEN.possible ? 4 : 0)); vi(S.lv); vi(S.st.open); vi(S.inv.length); vi(Object.keys(S.seen).length); vi(S.inv.reduce((a, o) => a + price(o), 0)); u8(nom.length); nom.forEach(u8); u8(l.length);
-  for (const o of l) { const h = hash(o.s) & 0xffffff, f = Math.round(Math.min(1, Math.max(0, o.f)) * FQ); u8(h >> 16); u8(h >> 8); u8(h); u8(f >> 12); u8(f >> 4); u8((f & 15) << 4 | (o.p >> 6 & 15)); u8((o.p & 63) << 2 | (o.x ? 1 : 0)); }
+  for (const o of l) { const h = hash(o.s) & 0xffffff, f = Math.round(Math.min(1, Math.max(0, o.f)) * FQ); u8(h >> 16); u8(h >> 8); u8(h); u8(f >> 12); u8(f >> 4); u8((f & 15) << 4 | (o.p >> 6 & 15)); u8((o.p & 63) << 2 | (o.e ? 2 : 0) | (o.x ? 1 : 0)); }
   if (plus.defi) { u32(plus.defi.g); for (const o of plus.defi.m) { const i = l.indexOf(o); u8(i < 0 ? 255 : i); } } if (LIEN.possible) for (const c of atob(LIEN.maCle().replace(/-/g, '+').replace(/_/g, '/'))) u8(c.charCodeAt(0));
   const c = crc9(b, b.length); u8(c >> 8); u8(c); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -30,7 +30,7 @@ function lisCode(t) { // renvoie le profil, ou null si le lien est coupé ou tra
     const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), n = s.length - 2; if (n < 20 || n > 900) return null; const b = Uint8Array.from(s, c => c.charCodeAt(0)); if (crc9(b, n) !== (b[n] << 8 | b[n + 1])) return null;
     let i = 0; const u8 = () => { if (i >= n) throw 0; return b[i++]; }, u32 = () => (u8() * 16777216 + (u8() << 16 | u8() << 8 | u8())), vi = () => { let v = 0, m = 1, c; do { c = u8(); v += (c & 127) * m; m *= 128; if (m > 1e17) throw 0; } while (c & 128); return v; };
     if (u8() !== 1) return null; const P = { id: u32() }, d = u8(); P.lv = vi(); P.op = vi(); P.nb = vi(); P.vu = vi(); P.val = vi(); const k = u8(); if (k > 60) return null; const nom = []; for (let j = 0; j < k; j++) nom.push(u8()); P.n = pseudo9(new TextDecoder().decode(new Uint8Array(nom))) || 'Joueur'; P.it = []; const tous = [];
-    for (let q = u8(); q > 0; q--) { const h = u8() << 16 | u8() << 8 | u8(), f1 = u8() << 12 | u8() << 4, c = u8(), e = u8(), sid = sidDe(h), o = sid ? { i: 'a' + tous.length, s: sid, f: Math.min(.999999, (f1 | c >> 4) / FQ), p: Math.min(999, (c & 15) << 6 | e >> 2), x: e & 1 && SK[sid].g !== 'gloves' ? 1 : 0 } : null; tous.push(o); if (o) P.it.push(o); }
+    for (let q = u8(); q > 0; q--) { const h = u8() << 16 | u8() << 8 | u8(), f1 = u8() << 12 | u8() << 4, c = u8(), e = u8(), sid = sidDe(h), o = sid ? { i: 'a' + tous.length, s: sid, f: Math.min(.999999, (f1 | c >> 4) / FQ), p: Math.min(999, (c & 15) << 6 | e >> 2), x: e & 1 && SK[sid].g !== 'gloves' ? 1 : 0, e: e >> 1 & 1 } : null; tous.push(o); if (o) P.it.push(o); }
     if (d & 1) { const g = u32(), m = [0, 1, 2, 3, 4].map(() => tous[u8()]); if (m.every(Boolean) && new Set(m).size === 5) P.defi = { g, m }; } if (d & 2) { u32(); u8(); } if (d & 4) P.k = btoa(String.fromCharCode(...Array.from({ length: 16 }, u8))).replace(/\+/g, '-').replace(/\//g, '_').slice(0, 22);
     return P;
   } catch (e) { return null; }
@@ -98,7 +98,7 @@ function defie9(id) {
   const a = amis().find(x => ami9(x).id === id), P = a && ami9(a); if (!P) return pageAmis(); if (!LIEN.possible || !P.k) { SFX.no(); return toast(P.k ? 'Ce navigateur ne permet pas le direct' : `${P.n} doit t'envoyer un nouveau lien`); } if (DP9 && DP9.id === id) return ACT.releve9();
   annule9(); branche9(); const t = AT9 = { id, P, g: Math.floor(Math.random() * 4294967295) + 1, j: day() };
   const ecran = () => { const la = LIEN.enLigne(id); t.la = la; show(sheet, grand9(P, la ? 'On attend sa réponse' : LIEN.pret ? 'Pas encore dans le jeu' : 'Connexion', la || !LIEN.pret ? '' : '<p>Préviens-le : le duel part dès qu\'il arrive.</p><button class="go9" data-a="previens9"><b>Le prévenir</b></button>'), teinteA(P.id)); };
-  const va = () => { if (AT9 !== t) return clearInterval(t.tm); if (!$('.att9', sheet)) return annule9(); if (t.la !== LIEN.enLigne(id) || t.pr !== LIEN.pret) { t.pr = LIEN.pret; ecran(); } LIEN.envoie(P, { t: 'v', g: t.g, j: t.j }); }; t.pr = LIEN.pret; ecran(); va(); t.tm = setInterval(va, 2500); t.va = va;
+  const va = () => { if (AT9 !== t) return clearInterval(t.tm); if (!$('.att9', sheet)) return annule9(); if (t.la !== LIEN.enLigne(id) || t.pr !== LIEN.pret) { t.pr = LIEN.pret; ecran(); } LIEN.envoie(P, { t: 'v', g: t.g, j: t.j, e: TARIF }); }; t.pr = LIEN.pret; ecran(); va(); t.tm = setInterval(va, 2500); t.va = va;
 }
 function annule9() { const t = AT9; if (!t) return; AT9 = null; clearInterval(t.tm); LIEN.envoie(t.P, { t: 'x', g: t.g }); }
 const REF9 = new Map(), ANC9 = new Map(), jour9 = j => Number.isInteger(j) && Math.abs(j - day()) < 3, graine9 = g => Number.isInteger(g) && g > 0 && g < 4294967297;
@@ -115,7 +115,7 @@ function entre9(id, g, j) {
   const d = D9 = { dir: 1, a, P, k: teinteA(id), g, j, R: regles9(g), m: main9(), o: null, i: -1, s: [0, 0], joue: [], t: 0, pret: 0, mc: '', C: [], K: [], N: [], L: { n: 0, C: [], R: [], V: [] }, n: 0, vu: t, der: t, env: 0, fin0: t + MAIN * 1000, ouv: 1 };
   const va = () => { if (D9 !== d) return; if (busy || SCENE.mode === 'open') { SCENE.stop(); return setTimeout(va, 200); } SCENE.stop(); if (!over.hidden) close(over); d.ouv = 0; SFX.up(); tableDuel(); }; va(); LIEN.occupe(1); dis9(d); d.tm = setInterval(() => bat9(d), 400);
 }
-function dis9(d) { const o = { t: 'd', g: d.g, j: d.j, n: ++d.n, p: d.pret, m: d.mc, C: d.C, R: d.C.map((_, i) => d.L.C[i] ? [d.K[i], d.N[i]] : 0) }; d.env = Date.now(); garde9(d.g, d.P, o); return LIEN.envoie(d.P, o); }
+function dis9(d) { const o = { t: 'd', e: TARIF, g: d.g, j: d.j, n: ++d.n, p: d.pret, m: d.mc, C: d.C, R: d.C.map((_, i) => d.L.C[i] ? [d.K[i], d.N[i]] : 0) }; d.env = Date.now(); garde9(d.g, d.P, o); return LIEN.envoie(d.P, o); }
 function garde9(g, P, o) { ANC9.delete(g); ANC9.set(g, { P, o, t: 0 }); if (ANC9.size > 4) ANC9.delete(ANC9.keys().next().value); }
 const nomL = d => esc(d.P.n), secs9 = d => Math.max(0, Math.ceil((d.fin0 - Date.now()) / 1000));
 function bat9(d) {
@@ -149,8 +149,11 @@ async function etatLui(d, o) {
 }
 const sceau9 = (g, i, v, n, id) => LIEN.scelle([g, i, v, String(n).slice(0, 40), id].join(' '));
 function quitte9(d) { LIEN.envoie(d.P, { t: 'x', g: d.g }); finDuel('moi'); garde9(d.g, d.P, { t: 'x', g: d.g }); }
+// les prix changent parfois d'une version à l'autre : deux téléphones ne jouent ensemble que s'ils ont les mêmes
+const TARIF = 2;
 function message9(id, o) {
   const a = amis().find(x => ami9(x).id === id); if (!a) return; const P = ami9(a), d = D9; if (!a.ok) { a.ok = 1; save(); } const g = o.g; if (o.t === 'o' || !graine9(g)) return; const dans = vrai9() && d.P.id === id && d.g === g, att = AT9 && AT9.id === id;
+  if ('vyd'.includes(o.t) && o.e !== TARIF && !dans) { if (att) { const t = AT9; clearInterval(t.tm); AT9 = null; LIEN.envoie(P, { t: 'x', g: t.g }); SFX.no(); pageAmi(id); toast(o.e > TARIF ? 'Ferme le jeu et rouvre-le : ta version est trop ancienne' : `${P.n} doit fermer le jeu et le rouvrir pour le mettre à jour`); } return void (o.t === 'v' ? LIEN.envoie(P, { t: 'n', g, r: 3 }) : LIEN.envoie(P, { t: 'x', g })); }
   if (o.t === 'd') {
     if (dans) return void etatLui(d, o); const v = ANC9.get(g); if (v) { if (Date.now() - v.t > 700) { v.t = Date.now(); LIEN.envoie(P, v.o); } return; } if (att && jour9(o.j)) { entre9(id, g, o.j); return void etatLui(D9, o); } return void LIEN.envoie(P, { t: 'x', g });
   }
@@ -159,7 +162,7 @@ function message9(id, o) {
     return void (REF9.has(g) ? non(0) : vrai9() ? non(2) : S.inv.length < 5 ? non(1) : banniere9(P, g, o.j));
   }
   if (o.t === 'y') { if (att && AT9.g === g) entre9(id, g, AT9.j); }
-  else if (o.t === 'n') { if (att && AT9.g === g) { clearInterval(AT9.tm); AT9 = null; SFX.no(); pageAmi(id); toast([`${P.n} préfère jouer plus tard`, `${P.n} n'a pas encore 5 armes`, `${P.n} est déjà en duel`][o.r] || `${P.n} ne peut pas jouer`); } }
+  else if (o.t === 'n') { if (att && AT9.g === g) { clearInterval(AT9.tm); AT9 = null; SFX.no(); pageAmi(id); toast([`${P.n} préfère jouer plus tard`, `${P.n} n'a pas encore 5 armes`, `${P.n} est déjà en duel`, 'Vous n\'avez pas la même version : fermez le jeu et rouvrez-le'][o.r] || `${P.n} ne peut pas jouer`); } }
   else if (o.t === 'x') { if (DP9 && DP9.g === g) { range9(); toast(`${P.n} a annulé`); } if (dans) finDuel(o.f ? 'long' : 'parti'); }
 }
 function bloque9(id) { S.bloc9 = [id, ...(S.bloc9 || [])].slice(0, 60); }
@@ -230,7 +233,7 @@ Object.assign(ACT, {
   table9() { D9 ? tableDuel() : pageAmis(); }, change9(v) { const o = S.inv.find(x => x.i === +v); if (!o || !D9 || D9.pret) return; D9.m[sur9] = o; S.main9 = D9.m.map(x => x.i); save(); SFX.flick(); tableDuel(); },
   debut9() { const d = D9, b = $('.bd9', sheet); if (!d || d.i >= 0) return; if (b) b.remove(); manche9(); }, pret9,
   quitte9() { const d = D9; if (!vrai9()) return close(sheet); if (Date.now() - sortie9 > 2500) { sortie9 = Date.now(); SFX.no(); return toast(d.i < 0 ? 'Touche encore pour quitter' : 'Touche encore pour abandonner'); } sortie9 = 0; quitte9(d); },
-  annule9() { const id = AT9 && AT9.id; annule9(); id ? pageAmi(id) : close(sheet); }, releve9() { const d = DP9; if (!d || vrai9()) return; LIEN.envoie(d.P, { t: 'y', g: d.g }); annule9(); entre9(d.id, d.g, d.j); },
+  annule9() { const id = AT9 && AT9.id; annule9(); id ? pageAmi(id) : close(sheet); }, releve9() { const d = DP9; if (!d || vrai9()) return; LIEN.envoie(d.P, { t: 'y', g: d.g, e: TARIF }); annule9(); entre9(d.id, d.g, d.j); },
   refuse9() { const d = DP9; if (!d) return; REF9.set(d.g, 1); LIEN.envoie(d.P, { t: 'n', g: d.g, r: 0 }); range9(); },
   previens9() { partage({}, `${pseudo9(S.nom) || 'Ton ami'} t'attend sur Caisse noire pour un duel en direct !`); },
   inviter() { if (sansNom()) return; S.inv9 = 1; save(); branche9(); partage({}, `${pseudo9(S.nom)} t'invite sur Caisse noire. Compare tes armes et affronte-moi en direct !`); },

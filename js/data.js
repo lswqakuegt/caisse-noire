@@ -1,11 +1,18 @@
 // Données du jeu : raretés, armes, collections. Noms de skins et de caisses inventés.
+// p : chance à chaque ouverture ; v : valeur par rapport au prix de la caisse, avant réglage final
 const RAR = [
-  { n: 'Militaire', c: '#4b69ff', p: .7992, v: .18 },
-  { n: 'Limitée', c: '#8847ff', p: .1598, v: 1.1 },
-  { n: 'Classifiée', c: '#d32ce6', p: .032, v: 6.5 },
-  { n: 'Secrète', c: '#eb4b4b', p: .0064, v: 36 },
-  { n: 'Spécial rare', c: '#e4ae39', p: .0026, v: 140 }
+  { n: 'Militaire', c: '#4b69ff', p: .58, v: .58 },
+  { n: 'Limitée', c: '#8847ff', p: .28, v: 1.05 },
+  { n: 'Classifiée', c: '#d32ce6', p: .106, v: 1.8 },
+  { n: 'Secrète', c: '#eb4b4b', p: .027, v: 3.7 },
+  { n: 'Spécial rare', c: '#e4ae39', p: .007, v: 17 }
 ];
+// deux garanties contre la malchance : Classifiée ou mieux, et couteau ou gants
+const PITY = 15, OR9 = 150;
+// usures tirées : part des tirages, début, fin
+const FLOAT = [[.07, 0, .07], [.27, .07, .15], [.36, .15, .38], [.16, .38, .45], [.14, .45, 1]];
+// réglage d'avant la V47, gardé pour rembourser la différence sur les objets déjà gagnés
+const AVANT = { p: [.7992, .1598, .032, .0064, .0026], v: [.18, 1.1, 6.5, 36, 140], f: [[.03, 0, .07], [.24, .07, .15], [.33, .15, .38], [.24, .38, .45], [.16, .45, 1]] };
 const WEAR = [
   { n: 'Factory New', s: 'FN', max: .07, m: 1.7 }, { n: 'Minimal Wear', s: 'MW', max: .15, m: 1.2 },
   { n: 'Field-Tested', s: 'FT', max: .38, m: .9 }, { n: 'Well-Worn', s: 'WW', max: .45, m: .78 },
@@ -342,30 +349,33 @@ for (const c of CASES) {
   c.s.trim().split('\n').forEach((l, i) => {
     const [g, n, st, col] = l.split('|'), r = i < 5 ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3, id = c.id + i;
     const big = { ak: 1.25, awp: 1.25, m4: 1.1, m4s: 1.1, nova: .75, mp9: .85, mac: .85, ump: .85, famas: .95, p250: .9, galil: .95, mp7: .9, g3sg1: .95, duals: .9, negev: .8, p2000: .9, bizon: .8, mag7: .75, xm1014: .75, scar20: .95, cz75: .9, mp5: .9, tec9: .85, m249: .8, scie: .75, zeus: .9, r8: 1, fiveseven: 1.05 }[g] || 1;
-    SK[id] = { id, g, n, st, col: col.split(','), r, c: c.id, max: st === 'fade' ? .4 : st === 'neon' || st === 'circuit' ? .7 : 1, base: c.price * RAR[r].v * big };
+    SK[id] = { id, g, n, st, col: col.split(','), r, c: c.id, max: st === 'fade' ? .4 : st === 'neon' || st === 'circuit' ? .7 : 1, base: c.price * RAR[r].v * big, b0: c.price * AVANT.v[r] * big };
     c.items[r].push(id);
   });
   const add = (g, f, j) => {
-    const id = c.id + '_' + g + j;
-    SK[id] = { id, g, n: f[0], st: f[1], col: f[2].split(','), r: 4, c: c.id, max: f[3], base: c.price * RAR[4].v * f[4] * .75 * ({ bowie: .8, m9: 1, gloves: .8, kukri: .95 }[g] || 1.1) };
+    const id = c.id + '_' + g + j, k = f[4] * .75 * ({ bowie: .8, m9: 1, gloves: .8, kukri: .95 }[g] || 1.1);
+    SK[id] = { id, g, n: f[0], st: f[1], col: f[2].split(','), r: 4, c: c.id, max: f[3], base: c.price * RAR[4].v * k ** .75, b0: c.price * AVANT.v[4] * k };
     c.items[4].push(id);
   };
   for (const g of c.kn) KFIN.concat(c.kf || []).forEach((f, j) => add(g, f, j)); // kf : finitions réservées à cette caisse
   if (c.gf) GFIN.forEach((f, j) => add('gloves', f, j));
 }
-// équilibre : une caisse rend en moyenne environ 92 % de son prix
+// équilibre : une caisse rend en moyenne à peu près son prix, garanties comprises
 const HEAT = 1.105, heat = s => SK[s].st === 'heat' ? HEAT : 1; // bonus moyen des motifs bleus
-const wm = m => { let t = 0; for (let i = 0; i < 400; i++) { const q = (i + .5) / 400, f = m * (q < .03 ? q / .03 * .07 : q < .27 ? .07 + (q - .03) / .24 * .08 : q < .6 ? .15 + (q - .27) / .33 * .23 : q < .84 ? .38 + (q - .6) / .24 * .07 : .45 + (q - .84) / .16 * .55); t += WEAR.find(w => f < w.max).m; } return t / 400 * 1.06; };
+const usure = (q, F = FLOAT) => { for (const [p, a, b] of F) { if (q < p) return a + q / p * (b - a); q -= p; } return 1; };
+const wm = (m, F) => { let t = 0; for (let i = 0; i < 400; i++) { const f = m * usure((i + .5) / 400, F); t += (WEAR.find(w => f < w.max) || WEAR[4]).m; } return t / 400 * 1.06; };
 for (const c of CASES) {
-  const ev = c.items.reduce((a, l, r) => a + RAR[r].p * l.reduce((t, s) => t + SK[s].base * wm(SK[s].max) * heat(s), 0) / l.length, 0);
-  c.items.flat().forEach(s => { SK[s].base *= c.price * .92 / ev; });
+  const ev = (b, p, F) => c.items.reduce((a, l, r) => a + p[r] * l.reduce((t, s) => t + SK[s][b] * wm(SK[s].max, F) * heat(s), 0) / l.length, 0), e = ev('base', RAR.map(r => r.p)), e0 = ev('b0', AVANT.p, AVANT.f);
+  c.items.flat().forEach(s => { SK[s].base *= c.price * .94 / e; SK[s].b0 *= c.price * .92 / e0; });
 }
 const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
 // caisses à part : gratuite, gants seuls, couteaux seuls. Elles réutilisent les skins des autres caisses.
-const every = f => Object.values(SK).filter(s => f(s) && !CASE[s.c].kf).map(s => s.id), fair = l => Math.round(l.reduce((a, s) => a + SK[s].base * wm(SK[s].max) * heat(s) / (SK[s].g === 'gloves' ? 1.06 : 1), 0) / l.length / .92);
-const knifeIds = every(s => s.r === 4 && s.g !== 'gloves'), gloveIds = every(s => s.g === 'gloves');
+const every = f => Object.values(SK).filter(s => f(s) && !CASE[s.c].kf).map(s => s.id), fair = l => Math.round(l.reduce((a, s) => a + SK[s].base * wm(SK[s].max) * heat(s) / (SK[s].g === 'gloves' ? 1.06 : 1), 0) / l.length / .97);
+// dans une caisse à part, aucun objet ne vaut trop peu face au prix : on écarte les plus faibles, et les trop chers si haut est donné
+const serre = (l, bas, haut = 1e9) => { for (let n = 0; n < 40; n++) { const m = fair(l), g = l.filter(s => SK[s].base > m * bas && SK[s].base < m * haut); if (g.length === l.length || g.length < 8) break; l = g; } return l; };
+const knifeIds = serre(every(s => s.r === 4 && s.g !== 'gloves'), .42), gloveIds = serre(every(s => s.g === 'gloves'), .42);
 // petits couteaux : les finitions les plus sobres, premier couteau à portée
-const smallIds = every(s => s.r === 4 && ['bowie', 'm9', 'stiletto', 'kukri'].includes(s.g) && ['Acier de Damas', 'Nuit', 'Cémenté'].includes(s.n));
+const smallIds = serre(every(s => s.r === 4 && ['bowie', 'm9', 'stiletto', 'kukri'].includes(s.g) && ['Acier de Damas', 'Nuit', 'Cémenté'].includes(s.n)), .42, 2.2);
 const EXTRAS = [
   { id: 'recrue', n: 'Caisse Recrue', price: 0, c: '#56683f', k: '#d8dcc0', kn: [], w: [.85, .15, 0, 0, 0], items: [CASE.mistral.items[0], CASE.mistral.items[1], [], [], []] },
   { id: 'gants', n: 'Caisse Gants', price: fair(gloveIds), c: '#6d3f6a', k: '#ffd9f4', kn: [], w: [0, 0, 0, 0, 1], items: [[], [], [], [], gloveIds] },

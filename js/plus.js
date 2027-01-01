@@ -18,7 +18,7 @@ function impact(r) { // choc visuel et sonore à l'arrêt de la bande
 Object.assign(SFX, { big() { tone(58, .9, .5, 'sine', 0, 30); noise(.5, .5, 380); clack(700, .5, 0, .16, 3); }, hint(r) { [0, 1, 2, 3, 4].slice(0, r + 1).forEach(i => { tone(880 * 1.26 ** i, .5, .05, 'sine', i * .07); tone(1760 * 1.26 ** i, .35, .02, 'sine', i * .07 + .03); }); }, heart() { tone(62, .13, .32, 'sine', 0, 44); tone(56, .13, .24, 'sine', .16, 40); }, up() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, .08, 'triangle', i * .07)); } });
 
 // ---------- jauge de chance ----------
-const gauge = () => `<div class="gauge"><div class="row sp"><b>Jauge de chance</b><small>${S.pity} sur ${PITY}</small></div><div class="bar"><i style="width:${S.pity / PITY * 100}%"></i></div><small>Pleine, elle garantit un objet de qualité Classifiée ou mieux. Elle repart à zéro dès que tu en trouves un.</small></div>`;
+const gauge = () => `<div class="gauge"><div class="row sp"><b>Jauge de chance</b><small>${S.pity} sur ${PITY}</small></div><div class="bar"><i style="width:${S.pity / PITY * 100}%"></i></div><small>Pleine, elle garantit un objet de qualité Classifiée ou mieux. Elle repart à zéro dès que tu en trouves un.</small><p>Couteau ou gants garantis dans ${OR9 - (S.or9 || 0)} ouvertures au plus.</p></div>`;
 
 // ---------- passe ----------
 const passNeed = t => 40 + t * 8, passAt = () => { let x = S.px || 0, t = 0; while (t < 40 && x >= passNeed(t)) { x -= passNeed(t); t++; } return { t, x, n: passNeed(Math.min(39, t)) }; };

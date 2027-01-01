@@ -1,12 +1,17 @@
 # Caisse noire
 
-Jeu d'ouverture de caisses en 3D, à installer sur l'écran d'accueil d'un iPhone. Il fonctionne sans internet après la première ouverture.
+Jeu d'ouverture de caisses en 3D, à installer sur l'écran d'accueil d'un iPhone ou d'un téléphone Android. Il fonctionne sans internet après la première ouverture.
 
 Tout est fictif : skins et caisses inventés, dollars fictifs sans valeur réelle. Jeu indépendant, sans lien avec Valve.
 
 Trois onglets : Caisses (un seul bouton, on glisse pour changer de caisse), Objets et Jeux (mini-jeux, cadeaux, équipe, échanges). L'écran des caisses est dans `js/scene.js`.
 
 À chaque mise à jour, changer le numéro `V` en haut de `sw.js`.
+
+## Installer
+
+- iPhone, dans Safari : Partager, puis « Sur l'écran d'accueil ».
+- Android, dans Chrome : le jeu propose un bouton « Installer ». Sinon, les trois points, puis « Ajouter à l'écran d'accueil ».
 
 ## Modèles 3D
 
