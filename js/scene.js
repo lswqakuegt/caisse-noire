@@ -13,7 +13,7 @@
   I.cadeau = 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S16 7 12 7'; I.duel = 'M4 5l9 9M13 11l3 3-3 3-3-3M20 5l-9 9M4 20l4-4M20 20l-4-4'; I.note = 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0'; I.roue = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400'; I.liste = 'M4 7l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8'; I.canard = IC.acc; I.vitrine = IC.vit; I.coupe = IC.succes; I.journal = IC.journal; I.stats = IC.stats;
 
   // ---------- rien ne doit pouvoir bloquer un bouton ----------
-  const VERSION = '43.1'; let dernier = ''; const souci = e => { dernier = String(e && (e.message || e.reason && e.reason.message || e.reason) || e).slice(0, 140); console.warn(e); };
+  const VERSION = '43.2'; let dernier = ''; const souci = e => { dernier = String(e && (e.message || e.reason && e.reason.message || e.reason) || e).slice(0, 140); console.warn(e); };
   addEventListener('error', souci); addEventListener('unhandledrejection', souci);
   for (const k in SFX) if (typeof SFX[k] === 'function') { const f = SFX[k]; SFX[k] = function () { try { return f.apply(this, arguments); } catch (e) { souci(e); } }; } // un son en panne n'arrête plus le jeu
   // iOS avale parfois le toucher sans envoyer de clic : au bout d'un instant, le bouton visé est actionné quand même
@@ -81,7 +81,7 @@
   // ---------- mesures et caméra ----------
   const G = { W: 440, H: 956, f: 1, U: 52.3, dx: 0, cote: 0, q: Math.min(2, devicePixelRatio || 1) }, YC = -.5, px9 = (x, y) => [G.W / 2 + G.dx + x * G.U, G.H / 2 - y * G.U];
   function mesure() {
-    G.W = sc.clientWidth || innerWidth; G.H = sc.clientHeight || innerHeight; G.cote = +(G.W > G.H && G.H < 560); G.dx = G.cote ? -G.W * .23 : 0; sc.classList.toggle('cote', !!G.cote); G.f = G.cote ? cl(G.H / 560, .5, 1) : cl(Math.min(G.W / 440, G.H / 900), .5, 1.5); G.U = 52.3 * G.f; sc.style.setProperty('--f', G.f); cri.style.setProperty('--f', G.f); sc.style.setProperty('--nb', ($('#nav').offsetHeight || 80) + 'px'); sc.style.setProperty('--tete', ($('header').offsetHeight || 60) + 'px');
+    G.W = sc.clientWidth || innerWidth; G.H = sc.clientHeight || innerHeight; G.cote = +(G.W > G.H && G.H < 560); G.dx = G.cote ? -G.W * .23 : 0; sc.classList.toggle('cote', !!G.cote); G.f = G.cote ? cl(G.H / 560, .5, 1) : cl(Math.min(G.W / 440, G.H / 900), .5, 1.5); G.U = 52.3 * G.f; sc.style.setProperty('--f', G.f); cri.style.setProperty('--f', G.f); sc.style.setProperty('--nb', ($('#nav').offsetHeight || 80) + 'px'); sc.style.setProperty('--tete', ($('header').offsetHeight || 60) + 'px'); const hp = pt.getBoundingClientRect().top; if (hp) serre = G.cote ? 1 : cl((YC - (G.H / 2 - hp + sc.getBoundingClientRect().top) / G.U) / 4.15, .6, 1);
     if (!prise) return; const r = live.r; r.setPixelRatio(G.q); r.setSize(G.W, G.H, false); SG.position.x = G.dx / G.U; live.cam.aspect = G.W / G.H; live.cam.position.set(0, 0, G.H / (2 * Math.tan(12 * Math.PI / 180) * G.U)); live.cam.updateProjectionMatrix(); for (const e of mots.children) taille(e);
   }
   addEventListener('resize', () => { if (on) mesure(); }); document.fonts && document.fonts.ready.then(() => { for (const e of mots.children) taille(e); });
@@ -97,6 +97,7 @@
 
   // ---------- caisses : construites à la demande, copiées quand on en ouvre plusieurs ----------
   const KS = new Map(), RANGE = { 1: [[0, 0, 1.12]], 2: [[0, 1.75, .8], [0, -2.1, .8]], 3: [[0, 1.75, .66], [-1.95, -1.6, .58], [1.95, -1.6, .58]], 4: [[-1.95, 1.5, .58], [1.95, 1.5, .58], [-1.95, -1.6, .58], [1.95, -1.6, .58]], 5: [[-1.95, 2.3, .56], [1.95, 2.3, .56], [0, -.1, .56], [-1.95, -2.5, .56], [1.95, -2.5, .56]] };
+  let nbV = 1, serre = 1; const ranger = n => n < 2 || serre === 1 ? RANGE[n] : RANGE[n].map(([x, y, s]) => [x, y * serre, s * serre]); // petit écran : on resserre pour ne pas toucher le texte
   function caisse(id) {
     let k = KS.get(id); const ferme = lockLeft(id) > 0; if (k && k.ferme === ferme) return k; if (k) jette(id);
     const m = crateModel(CASE[id]), u = m.userData; u.lid.name = 'lid'; u.latch.forEach((l, i) => l.name = 'l' + i); k = { id, m, u, ferme, subs: [], bin: [] };
@@ -113,17 +114,23 @@
   const mot = i => { let e = mots.querySelector(`[data-i="${i}"]`); if (!e) { e = document.createElement('b'); e.dataset.i = i; e.textContent = nomDe(RAYON[i]); e.style.color = RAYON[i].k; mots.append(e); taille(e); } return e; };
 
   // ---------- textes et boutons ----------
-  const attente = c => S.scan && c.price && S.scan, choix = () => S.ouv | 0;
+  const attente = c => { const p = choix() === 1 && c.price && S.scans[c.id]; return p && S.coins >= claimCost(c.id, lotDe(p).length) && p; }, choix = () => S.ouv | 0;
+  // le gros bouton mène toujours à une caisse : moins de caisses si l'argent manque, sinon la meilleure qu'on peut payer (la Recrue est gratuite)
+  const possible = (id, n) => { if (lockLeft(id)) return 0; n = Math.min(n, CAP - S.inv.length); while (n > 0 && lack(id, n) > S.coins) n--; return Math.max(0, n); };
+  const cible = (id, n) => { const m = possible(id, n); if (m) return { id, n: m }; const c = RAYON.filter(c => possible(c.id, 1)).sort((a, b) => b.price - a.price)[0]; return { id: c ? c.id : 'recrue', n: 1 }; };
+  const plein = () => S.inv.length >= CAP, place = () => S.inv.filter(o => !prot(o) && SK[o.s].r < 3 && !(mode === 'win' && o9 && o9.got.includes(o))).sort((a, b) => price(a) - price(b)).slice(0, 50), somme = l => l.reduce((a, o) => a + price(o), 0);
+  const prixDe = (id, n) => { const p = lack(id, n); return !CASE[id].price ? 'gratuite' : p ? usd(p) : n > 1 ? 'offertes' : 'offerte'; };
+  const texteGo = (id, n, mot) => { if (plein()) { const l = place(); return l.length ? `<b>Vendre ${l.length} objets</b><span>${usd(somme(l))}</span>` : '<b>Trier mes objets</b>'; } const t = cible(id, n); return `<b>${t.id === id ? mot : 'Ouvrir ' + nomDe(CASE[t.id])}</b><span>${prixDe(t.id, t.n)}</span>`; };
   function sync() {
-    const c = CASE[cur], l = lockLeft(cur), w = attente(c), p = lack(cur, count); sc.style.setProperty('--k', c.k); document.documentElement.style.setProperty('--fd', hex(piece(c), -.89));
-    go.classList.toggle('clos', !!l && !w); go.innerHTML = w ? '<b>Voir le scan</b>' : l ? `<b>Débloquée dans ${l}</b>` : `<b>Ouvrir</b><span class="${p > S.coins ? 'cher' : ''}">${!c.price ? 'gratuite' : p ? usd(p) : count > 1 ? 'offertes' : 'offerte'}</span>`; nbB.textContent = '×' + count; nbB.hidden = !!l || !!w; nbB.setAttribute('aria-label', `${count} caisse${count > 1 ? 's' : ''} à la fois, toucher pour changer`);
-    const n = S.dix.length; pt.textContent = inPromo(cur) && promoLeft() && !l ? `Promo du jour : −30 % sur ${promoLeft()} caisse${promoLeft() > 1 ? 's' : ''}` : n === 9 ? 'Encore une, et la suivante est offerte' : `Caisse offerte dans ${10 - n} ouvertures`; pips.forEach((e, i) => { e.style.background = i < n ? CASE[S.dix[i]].k : ''; if (i < n && i >= vuPips && mode === 'home') { e.classList.remove('pop9'); void e.offsetWidth; e.style.animationDelay = (i - vuPips) * 70 + 'ms'; e.classList.add('pop9'); } }); if (mode === 'home') vuPips = n;
+    const c = CASE[cur], l = lockLeft(cur), w = attente(c), t = cible(cur, count), ici = t.id === cur, tot = plein(); sc.style.setProperty('--k', c.k); document.documentElement.style.setProperty('--fd', hex(piece(c), -.89));
+    nbV = ici && !tot ? t.n : 1; go.innerHTML = w ? '<b>Voir le scan</b>' : texteGo(cur, count, 'Ouvrir'); go.classList.toggle('long', !w && (tot || !ici)); nbB.textContent = '×' + (ici ? t.n : count); nbB.hidden = !!w || tot || !ici; nbB.setAttribute('aria-label', `${ici ? t.n : count} caisse${(ici ? t.n : count) > 1 ? 's' : ''} à la fois, toucher pour changer`);
+    const n = S.dix.length; pt.textContent = w ? 'Un objet t\'attend dans cette caisse' : tot ? `Inventaire plein : ${S.inv.length} objets` : l ? `Débloquée dans ${l} ouverture${l > 1 ? 's' : ''}` : !ici ? `Il te manque ${usd(lack(cur, 1) - S.coins)} pour celle-ci` : inPromo(cur) && promoLeft() && !l ? `Promo du jour : −30 % sur ${promoLeft()} caisse${promoLeft() > 1 ? 's' : ''}` : n === 9 ? 'Encore une, et la suivante est offerte' : `Caisse offerte dans ${10 - n} ouvertures`; pips.forEach((e, i) => { e.style.background = i < n ? CASE[S.dix[i]].k : ''; if (i < n && i >= vuPips && mode === 'home') { e.classList.remove('pop9'); void e.offsetWidth; e.style.animationDelay = (i - vuPips) * 70 + 'ms'; e.classList.add('pop9'); } }); if (mode === 'home') vuPips = n;
     const i = rang(cur); q('.fg').hidden = i === 0; q('.fd').hidden = i === RAYON.length - 1; bulle();
   }
   let vuPips = 0; S.dix = Array.isArray(S.dix) ? S.dix.filter(c => CASE[c]).slice(0, 9) : []; vuPips = S.dix.length;
   // un seul cadeau montré à la fois, pris d'un doigt
   function cadeau() {
-    if (S.scan) return null; const Q = quests(), i = Q.l.findIndex(x => !x.c && qv(x) >= x.n), g = S.guide || 0, m = MISS.find(x => S.st[x[0]] >= goal(x)), c = CASES.find(x => !x.hidden && msTodo(x.id)), pris = () => { if (!sheet.hidden) close(sheet); };
+    if (plein()) return null; const Q = quests(), i = Q.l.findIndex(x => !x.c && qv(x) >= x.n), g = S.guide || 0, m = MISS.find(x => S.st[x[0]] >= goal(x)), c = CASES.find(x => !x.hidden && msTodo(x.id)), pris = () => { if (!sheet.hidden) close(sheet); };
     if (S.st.open && S.free <= Date.now()) return ['Caisse offerte', () => { aller('mistral'); file9 = () => openCase('mistral', 1, 1); }];
     if (S.pack) return [S.pack > 1 ? `${S.pack} colis à ouvrir` : 'Colis à ouvrir', () => ACT.pack()];
     if (g < STEPS.length && STEPS[g][1]()) return ['Cadeau : une caisse', () => ACT.gclaim()];
@@ -154,15 +161,23 @@
     r.forEach((k, j) => { for (let i = 0; i < k; i++) l.push([k > 1 ? i * 4.1 - 2.05 : 0, y0 - h * j - (h - 1) / 2, s, Math.min((h - 1) / 2 + .02, 2.6 * s)]); }); return l;
   }
   const ancien = openCase;
-  openCase = function (cid, n = 1, free) { if (choix() || !on || mode === 'open' || !over.hidden || S.scan && CASE[cid].price && !free) return ancien(cid, n, free); return ouvre(cid, n, free); };
+  openCase = function (cid, n = 1, free) { if (choix() || !on || mode === 'open' || busy) return ancien(cid, n, free); if (!over.hidden) { over._back = null; close(over); }
+    try { return ouvre(cid, n, free); } catch (e) { souci(e); if (mode === 'open') secours(); else { busy = false; B9.seul = 0; etat('home'); save(); head(); sync(); } } // jamais un jeu bloqué
+  };
+  function ouvrir() {
+    if (busy || mode !== 'home') return; if (attente(CASE[cur])) return openCase(cur, count); if (plein()) return vider(); const t = cible(cur, count);
+    if (t.id === cur) return openCase(cur, t.n); aller(t.id); file9 = () => openCase(t.id, t.n);
+  }
+  // inventaire plein : un toucher vend les moins chers, le nombre et la somme sont écrits sur le bouton
+  function vider() { const l = place(); if (!l.length) { ACT.tab('inv'); return toast('Tout est protégé : retire une protection pour vendre'); } const [x, y] = [G.W / 2, G.H - 190 * G.f]; B9.seul = 1; sell(l.map(o => o.i)); save(); SFX.sell(); setTimeout(SFX.coin, 420); buzz(2); B9.attend = now() + .72; head(); B9.seul = 0; pieces9(x, y, 30, .75, .1); eclats(x, y, ['#ffce45', '#ffe99a', '#fff'], 50, { v: 1200, l: .7, s: 6 }); mode === 'win' ? fini() : sync(); }
   function ouvre(cid, n, free) {
     const c = CASE[cid]; if (busy) return; if (!free && lockLeft(cid)) { refus(); return toast(`Ouvre encore ${lockLeft(cid)} caisse${lockLeft(cid) > 1 ? 's' : ''} pour la débloquer.`); } if (S.inv.length + n > CAP) { refus(); return toast('Inventaire plein : vends quelques objets.'); }
     if (!free) { const p = lack(cid, n); if (!payCase(cid, n)) { refus(); return toast(`Il te manque ${usd(p - S.coins)} : vends un objet.`); } } else S.free = Date.now() + 6e5;
-    busy = true; if (cur !== cid) { cur = cid; setBg(cid); } but9 = P9 = rang(cid); V9 = 0; tire = null; const avant = S.st.open, got = [...Array(n)].map(() => rollCase(cid)); NEW.clear(); B9.seul = 1; for (const o of got) { if (!S.seen[o.s]) NEW.add(o.i); gain(o); } S.st.open += n; if (c.price) dixieme(cid, n); const neuve = Object.keys(LOCK).find(k => LOCK[k] > avant && LOCK[k] <= S.st.open); if (neuve) annonce(nomDe(CASE[neuve]), 'Nouvelle caisse débloquée', CASE[neuve].k, SFX.unlock);
+    file9 = null; busy = true; if (cur !== cid) { cur = cid; setBg(cid); } but9 = P9 = rang(cid); V9 = 0; tire = null; const avant = S.st.open, got = [...Array(n)].map(() => rollCase(cid)); NEW.clear(); B9.seul = 1; for (const o of got) { if (!S.seen[o.s]) NEW.add(o.i); gain(o); } S.st.open += n; if (c.price) dixieme(cid, n); const neuve = Object.keys(LOCK).find(k => LOCK[k] > avant && LOCK[k] <= S.st.open); if (neuve) annonce(nomDe(CASE[neuve]), 'Nouvelle caisse débloquée', CASE[neuve].k, SFX.unlock);
     save(); head(); B9.seul = 0; const r = Math.max(...got.map(o => SK[o.s].r)), C = r > 3 ? 1.75 : 1.5, v = auto ? 2.2 : TOURS[(S.sp || 1) - 1] || 1; o9 = { cid, n, free, got, r, a: S.fast ? C + (r > 3 ? .5 : 0) - .1 : 0, C, T0: C + (r > 3 ? .62 : 0), v, ev: [], niv: 0, coup: 0 }; libere(); etat('open'); live.mood(null); combien(caisse(cid), n);
     const E = o9.ev, at = (t, f) => E.push([t, f]), [x, y] = px9(0, YC), lat = i => .25 + (C - .25) * [.36, .59][i]; anneau(G.W / 2 - G.dx, G.H - 160 * G.f, c.k, 260, .45, 16); SFX.keyin(); buzz(2); if (!auto) autoT.textContent = S.st.open - n < 3 && !S.fast ? 'Tape la caisse pour la forcer !' : '';
     got.forEach((o, i) => at(.32 + i * .09, () => arme(o, i, n)));
-    for (const i of [0, 1]) at(lat(i), () => { SFX.latch(); buzz(1); (n === 1 ? RANGE[1] : RANGE[n]).forEach(([a, b, s]) => { const [u, w] = px9(a + (i ? 1.6 : -1.6) * s, YC + b); eclats(u, w, ['#fff3c4', c.k], n === 1 ? 26 : 9, { v: 700, l: .5 }); }); o9.coup = 1; });
+    for (const i of [0, 1]) at(lat(i), () => { SFX.latch(); buzz(1); ranger(n).forEach(([a, b, s]) => { const [u, w] = px9(a + (i ? 1.6 : -1.6) * s, YC + b); eclats(u, w, ['#fff3c4', c.k], n === 1 ? 26 : 9, { v: 700, l: .5 }); }); o9.coup = 1; });
     for (let i = 1; i <= r; i++) at(.25 + (C - .25) * i / (r + 1.4), () => { o9.niv = i; o9.coup = 1.2; i > 1 ? SFX.hint(i) : SFX.tick(); buzz(1); anneau(x, y, RAR[i].c, 330, .45, 26); eclats(x, y, [RAR[i].c, '#fff'], 20 + i * 8, { v: 900, l: .6 }); });
     if (r > 3) at(C, () => { noir.style.opacity = .72; SFX.heart(); }); at(o9.T0, boum); at(o9.T0 + .16, () => { SFX.win(r); if (S.mkOn && r > 2) jouerKit(S.mkOn, 1200); }); at(o9.T0 + (n > 1 ? .85 : .62), textes); at(o9.T0 + (v > 1.6 ? 1 : 1.45), fini);
     E.sort((a, b) => a[0] - b[0]);
@@ -187,7 +202,7 @@
     else { const P = POSE(n); lots.innerHTML = got.map((o, i) => { const [x, y, , bas] = P[i], [u, w] = px9(x, y - bas), k = SK[o.s]; return `<div style="left:${u}px;top:${w}px;width:${(n > 3 ? 205 : 380) * G.f}px;--c:${hex(RAR[k.r].c, .7)};--i:${i}"><small>${esc(decoupe(o)[1])}</small><b>${usd(price(o))}</b></div>`; }).join(''); gn.innerHTML = '<strong class="tot9"></strong>'; compte($('strong', gn), got.reduce((a, o) => a + price(o), 0)); }
   }
   function fini() {
-    busy = false; etat('win'); const { cid, got, n, r } = o9, p = lack(cid, o9.free ? count : n), l = got.filter(o => S.inv.includes(o) && !prot(o)); re.innerHTML = `<b>Encore</b><span class="${p > S.coins ? 'cher' : ''}">${!CASE[cid].price ? 'gratuite' : p ? usd(p) : 'offerte'}</span>`; vend.textContent = l.length ? `${n > 1 ? 'Tout vendre' : 'Vendre'} ${usd(l.reduce((a, o) => a + price(o), 0))}` : 'Protégé'; vend.disabled = !l.length; gagne = { y: 0, v: 0 }; if (auto) suite(got, cid, r);
+    busy = false; etat('win'); const { cid, got, n, r } = o9, l = got.filter(o => S.inv.includes(o) && !prot(o)); re.innerHTML = texteGo(cid, o9.free ? count : n, 'Encore'); re.classList.toggle('long', plein() || cible(cid, o9.free ? count : n).id !== cid); vend.textContent = l.length ? `${n > 1 ? 'Tout vendre' : 'Vendre'} ${usd(l.reduce((a, o) => a + price(o), 0))}` : 'Protégé'; vend.disabled = !l.length; gagne = { y: 0, v: 0 }; if (auto) suite(got, cid, r);
   }
   function suite(got, cid, r) { // ouverture automatique
     auto.n--; const why = r >= auto.stop ? `Arrêt : objet ${RAR[r].n} !` : auto.n <= 0 ? 'Série terminée' : S.coins < lack(cid, 1) ? 'Plus assez d’argent' : S.inv.length >= CAP ? 'Inventaire plein' : ''; if (why) { auto = null; autoT.textContent = ''; return toast(why); }
@@ -195,11 +210,11 @@
   }
   function range() { gn.innerHTML = lots.innerHTML = ''; pc.style.opacity = 0; noir.style.opacity = 0; ry.dataset.c = ''; live.mood(null); stopKit(); }
   function partir(sens) { for (const w of armes) { SG.remove(w.h); sortie.push({ ...w, t: 0, sens, x0: w.p.position.x, y0: w.p.position.y, s0: w.p.scale.x, r0: w.p.rotation.y }); } armes = []; gagne = null; }
-  function encore(a) { if (mode !== 'win' || busy) return; const { cid } = o9, n = a ? 1 : o9.free ? count : o9.n, p = lack(cid, n); if (S.coins < p) { refus(); return toast(`Il te manque ${usd(p - S.coins)} : vends un objet.`); } if (S.inv.length + n > CAP) { refus(); return toast('Inventaire plein : vends quelques objets.'); } partir(1); range(); tombe(() => openCase(cid, n)); }
+  function encore(a) { if (mode !== 'win' || busy) return; if (plein()) return vider(); const t = cible(o9.cid, a ? 1 : o9.free ? count : o9.n); partir(1); range(); if (t.id !== cur) { cur = t.id; setBg(cur); P9 = but9 = rang(cur); V9 = 0; } tombe(() => openCase(t.id, t.n)); }
   function tombe(f, d = .16) { etat(f ? 'relance' : 'home'); chute = { t: -d, f, bruit: 0 }; busy = !!f; sync(); }
 
   Object.assign(ACT, {
-    openre() { auto = null; encore(); }, nbplus() { ACT.count(count % 5 + 1); }, count(v) { if (busy) return; count = S.nb = +v; save(); buyAgain(); if (on) { nbB.classList.remove('pop9'); void nbB.offsetWidth; nbB.classList.add('pop9'); sync(); } },
+    open: ouvrir, openre() { auto = null; encore(); }, nbplus() { const m = cible(cur, count).n, n = m % 5 + 1; if (possible(cur, n) === n) return ACT.count(n); if (m > 1) return ACT.count(1); SFX.no(); toast(S.inv.length + n > CAP ? 'Inventaire presque plein' : `Il te manque ${usd(lack(cur, n) - S.coins)} pour en ouvrir ${n}`); }, count(v) { if (busy) return; count = S.nb = +v; save(); buyAgain(); if (on) { nbB.classList.remove('pop9'); void nbB.offsetWidth; nbB.classList.add('pop9'); sync(); } },
     garder() { if (mode !== 'win') return; auto = null; partir(1); range(); tombe(); setTimeout(() => $('#nav [data-v=inv] svg')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.5,.4,1)' }), 330); },
     sellgain() { if (mode !== 'win' || busy) return; auto = null; const l = o9.got.filter(o => S.inv.includes(o) && !prot(o)); if (!l.length) return refus(); B9.seul = 1; const t = sell(l.map(o => o.i)); save(); SFX.sell(); setTimeout(SFX.coin, 420); setTimeout(SFX.coin, 640); buzz(2); B9.attend = now() + .72; head(); B9.seul = 0; const n = Math.round(cl(10 + Math.log2(1 + t / 20) * 4, 14, 52)); for (const w of armes) { const [x, y] = px9(w.x, w.y); pieces9(x, y, Math.ceil(n / armes.length), .75, .16); eclats(x, y, ['#ffce45', '#ffe99a', '#fff'], Math.ceil(60 / armes.length), { v: 1300, l: .7, s: 6, apres: .16 }); anneau(x, y, '#ffce45', 330 / Math.sqrt(armes.length), .5, 30, .16); } partir(-1); range(); tombe(null, .42); },
     glisse(v) { if (mode !== 'home') return; const i = cl(Math.round(but9) + +v, 0, RAYON.length - 1); aller(RAYON[i].id); }, cadeau() { if (mode !== 'home' || !don || busy) return; const f = don[1], [x, y] = [G.W / 2, bul.getBoundingClientRect().top + 20]; eclats(x, y, ['#fff', CASE[cur].k, '#ffce45'], 40, { v: 1000, l: .8 }); anneau(x, y, CASE[cur].k, 240, .5, 22); bul.hidden = true; f(); sync(); },
@@ -232,7 +247,7 @@
 
     // caisses
     const charge = ouv && a < C, tenue = ouv && a >= C && a < T0, bob = Math.sin(t * 2.6) * .16, am = ch ** 1.7 * (charge ? 1 : 0), fermee = !ouv; for (const [id, k] of KS) {
-      const d = rang(id) - P9, vis = Math.abs(d) < .98 && (!ouv || id === o.cid) && (!ouv || u < 1.05); k.m.visible = vis; if (!vis) continue; const n = ouv ? o.n : k.ferme ? 1 : count, L9 = RANGE[n]; combien(k, n); k.m.position.set(d * W, 0, 0);
+      const d = rang(id) - P9, vis = Math.abs(d) < .98 && (!ouv || id === o.cid) && (!ouv || u < 1.05); k.m.visible = vis; if (!vis) continue; const n = ouv ? o.n : k.ferme ? 1 : nbV, L9 = ranger(n); combien(k, n); k.m.position.set(d * W, 0, 0);
       k.u.glow.opacity = !ouv ? 0 : u < 0 ? ch * .9 : 1; k.u.beam.opacity = ouv && u > 0 ? .7 : 0; if (ouv) { const c = RAR[u > 0 ? o.r : o.niv].c; k.u.beam.color.set(hex(c, .35)); k.u.glow.color.set(hex(c, .5)); }
       k.subs.forEach((s, i) => {
         const [bx, by, bs] = L9[Math.min(i, n - 1)], e = 1 - Math.exp(-dt * 13), vu = i < n; s.x += (bx - s.x) * (s.s < .01 ? 1 : e); s.y += (by - s.y) * (s.s < .01 ? 1 : e); s.s += ((vu ? bs : 0) - s.s) * e; s.P.visible = s.s > .012; if (!s.P.visible) return;
@@ -270,10 +285,10 @@
     // au repos : moitié moins d'images, puis pause après deux minutes
     const oisif = t - doigt.t; if (mode === 'home' && !chute && !tire && V9 === 0 && oisif > 12) { if (oisif > 120 || (repos ^= 1)) return; pose(dt * 2); live.draw(); return; }
     if (brut < 1) { lent.s += brut; if (++lent.n === 45 || lent.s > 2) { const m = lent.s / lent.n; lent.n = lent.s = 0; if (m > .0235 && G.q > (m > .05 ? .8 : 1.3)) { G.q = m > .05 ? Math.max(.8, G.q - .6) : Math.max(1.3, G.q - .35); if (G.q < 1.7) live.lighten(); mesure(); } } }
-    try { pose(dt); live.draw(); } catch (e) { souci(e); secours(); } if (mode === 'open' && t - debut > 9 || mode === 'relance' && t - debut > 4) secours();
+    try { pose(dt); live.draw(); } catch (e) { souci(e); secours(); } if (busy && mode === 'home' && !chute && over.hidden && sheet.hidden) { if ((coince += dt) > 3) { coince = 0; busy = false; sync(); } } else coince = 0; if (mode === 'open' && t - debut > 9 || mode === 'relance' && t - debut > 4) secours();
   } requestAnimationFrame(image);
   // l'animation s'est arrêtée en route : l'objet est déjà gagné, on montre le résultat et on rend la main
-  function secours() { chute = null; tire = null; if (mode === 'open' && o9) { o9.ev = []; o9.a = o9.T0 + 2; noir.style.opacity = 0; try { textes(); fini(); } catch (e) { souci(e); busy = false; etat('home'); sync(); } } else if (mode === 'relance') { busy = false; etat('home'); sync(); } }
+  let coince = 0; function secours() { chute = null; tire = null; if (mode === 'open' && o9) { o9.ev = []; o9.a = o9.T0 + 2; noir.style.opacity = 0; try { textes(); fini(); } catch (e) { souci(e); busy = false; etat('home'); sync(); } } else if (mode === 'relance') { busy = false; etat('home'); sync(); } }
 
   // ---------- entrée, sortie ----------
   // une arme de chaque matière dessinée derrière l'écran de démarrage : la première ouverture ne se fige plus
@@ -284,7 +299,9 @@
       for (const m of l) { SG.remove(m); m.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const t of ['map', 'roughnessMap', 'metalnessMap']) o.material[t] && o.material[t].dispose(); }); } // les matières restent, sinon la carte graphique les oublie
     } catch (e) { console.warn(e); }
   }
-  VIEW.case = () => { main.innerHTML = '<div id="buy" hidden></div>'; if (!on) { on = true; sc.hidden = false; const neuf = !KS.size; P9 = but9 = rang(cur); V9 = 0; mesure(); prendre(); caisse(cur); if (neuf) chauffe(); tombe(null, neuf ? .25 : .02); } prendre(); if (mode === 'home') { if (!tire && RAYON[Math.round(but9)].id !== cur) aller(cur); sync(); } else if (mode === 'win' && o9) { const l = o9.got.filter(o => S.inv.includes(o)); if (!l.length) { range(); partir(-1); tombe(); } else if (l.length < o9.n || l.some(prot)) fini(); } };
+  // un objet scanné restait en attente de paiement et bloquait tout (avant la 43.2) : il est offert, une seule fois
+  function offre() { const p = S.scan; if (!p || !on) return; const l = lotDe(p); if (S.inv.length + l.length > CAP) return; delete S.scan; B9.seul = 1; l.forEach(gain); save(); head(); B9.seul = 0; sync(); annonce(l.length > 1 ? `${l.length} objets offerts` : decoupe(l[0])[1], 'Ton scan en attente est offert', RAR[SK[p.o.s].r].c); SFX.ok(); }
+  VIEW.case = () => { main.innerHTML = '<div id="buy" hidden></div>'; if (!on) { on = true; sc.hidden = false; const neuf = !KS.size; P9 = but9 = rang(cur); V9 = 0; mesure(); prendre(); caisse(cur); if (S.scan) setTimeout(offre, 2400); if (neuf) chauffe(); tombe(null, neuf ? .25 : .02); } prendre(); if (mode === 'home') { if (!tire && RAYON[Math.round(but9)].id !== cur) aller(cur); sync(); } else if (mode === 'win' && o9) { const l = o9.got.filter(o => S.inv.includes(o)); if (!l.length) { range(); partir(-1); tombe(); } else if (l.length < o9.n || l.some(prot)) fini(); } };
   function quitte() { if (!on) return; on = false; sc.hidden = true; if (cri.className) { cri.className = ''; criFin = now() + .3; } if (mode !== 'home') { range(); libere(); etat('home'); } sortie.forEach(jeteArme); sortie = []; chute = null; o9 = null; rendre(); }
 
   // ---------- trois onglets : le reste est rangé dans « Jeux » ----------

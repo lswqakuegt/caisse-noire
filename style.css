@@ -299,9 +299,9 @@ input:focus,select:focus,textarea:focus{background:#3a4855;outline:0;filter:none
 .bas9 button,.fin9 button{pointer-events:auto}#sc:not([data-m=home]) .bas9 button,#sc:not([data-m=win]) .fin9 button{pointer-events:none}.fl{z-index:1}
 .pt9{font-size:calc(21px*var(--f));font-weight:600;line-height:1.1;color:#fff}.pips9{display:flex;gap:calc(8px*var(--f));margin:calc(12px*var(--f)) 0 calc(20px*var(--f))}.pips9 i{width:calc(25px*var(--f));height:9px;background:#ffffff2b}
 .rang9{display:flex;gap:10px;width:100%;max-width:460px}
-.go9{flex:1;width:100%;max-width:460px;min-height:calc(82px*var(--f));display:flex;align-items:center;justify-content:center;gap:16px;background:var(--k,#fff);color:#15110a;font:700 calc(38px*var(--f))/1 "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.go9 b{font-weight:700}.go9 span{opacity:.66}.go9 .cher{opacity:1;color:#a01515}.go9.blanc{background:#fff}
-.go9.clos{background:#2b343c;color:#d5dde3;font-size:calc(30px*var(--f))}
-#sc[data-m=home] .bas9 .go9:not(.clos):not(:active){animation:pouls9 .9s ease-in-out infinite}@keyframes pouls9{50%{scale:1.018}}
+.go9{flex:1;width:100%;max-width:460px;min-height:calc(82px*var(--f));display:flex;align-items:center;justify-content:center;gap:16px;background:var(--k,#fff);color:#15110a;font:700 calc(38px*var(--f))/1 "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.go9 b{font-weight:700}.go9 span{opacity:.66}.go9.blanc{background:#fff}
+.go9.long{font-size:calc(34px*var(--f));gap:14px}
+#sc[data-m=home] .bas9 .go9:not(:active){animation:pouls9 .9s ease-in-out infinite}@keyframes pouls9{50%{scale:1.018}}
 .nb9{flex:none;width:calc(82px*var(--f));background:#ffffff24;color:#fff;font:700 calc(34px*var(--f))/1 "Saira Condensed",sans-serif}
 .go9,.nb9,.li9,.duo9 button,.rayon9 button,.it,.btn,nav button,.ret9,#me,.bul9,.tuiles button,.albums button,.podium,.seg button,.chips button{transition:transform .22s cubic-bezier(.2,1.8,.4,1),filter .15s,background-color .2s}
 .go9:active,.nb9:active,.li9:active,.duo9 button:active,.rayon9 button:active,.it:active,.btn:not(:disabled):active,nav button:active,.ret9:active,#me:active,.bul9:active,.tuiles button:active,.albums button:active,.podium:active,.seg button:active,.chips button:active{transform:scale(.93);transition-duration:.05s}
