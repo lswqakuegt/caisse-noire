@@ -4,7 +4,7 @@
   let ECO = false; // l'iPhone bride les images (économie d'énergie)
   // Filet de sécurité : un jeu fermé de force en pleine ouverture repart plus léger au lancement suivant.
   const mets9 = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { } }, lit9 = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, garde9 = v => mets9('cn9-ouvre', v && '1');
-  const VERSION = '49'; if (lit9('cn9-ouvre')) mets9('cn9-leger', VERSION); const LEGER = lit9('cn9-leger') === VERSION; garde9(0); if (LEGER) live.lighten();
+  const VERSION = '50'; if (lit9('cn9-ouvre')) mets9('cn9-leger', VERSION); const LEGER = lit9('cn9-leger') === VERSION; garde9(0); if (LEGER) live.lighten();
   addEventListener('pagehide', () => garde9(0)); document.addEventListener('visibilitychange', () => { if (document.hidden) garde9(0); });
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg01 = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k, R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
   const out = k => 1 - (1 - k) ** 3, inn = k => k * k * k, doux = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, back = (k, s = 1.9) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2;
@@ -111,7 +111,7 @@
   // ---------- grandes annonces : niveau, rang, caisse débloquée ----------
   const file = []; let criFin = 0; const annonce = (t, s, c, f) => file.push({ t, s, c, f });
   function crier(t) {
-    if (t < criFin) return; if (cri.className) { cri.className = ''; criFin = t + .25; return; } if (!file.length || busy || !over.hidden || !sheet.hidden || v3) return; if (tab !== 'case') { const a = file.shift(); toast(`${a.t} ${a.s}`); a.f && a.f(); criFin = t + 2.3; return; }
+    if (t < criFin) return; if (cri.className) { cri.className = ''; criFin = t + .25; return; } if (!file.length || busy || !over.hidden || !sheet.hidden || v3) return; if (tab !== 'case') { const a = file.shift(); toast(`${a.t} : ${a.s[0].toLowerCase() + a.s.slice(1)}`); a.f && a.f(); criFin = t + 2.3; return; }
     if (mode !== 'home' && !(mode === 'win' && o9 && o9.n === 1 && o9.a > o9.T0 + 1.5)) return; const a = file.shift(); cri.style.setProperty('--c', a.c); cri.innerHTML = `<b>${a.t}</b><span>${a.s}</span>`; toise.font = '700 100px "Saira Condensed"'; cri.firstChild.style.fontSize = Math.min(58 * G.f, 100 * (innerWidth - 36) / toise.measureText(a.t.toUpperCase()).width) + 'px'; cri.className = 'on'; criFin = t + 2.4; const r = cri.getBoundingClientRect(), y = r.top + 40; anneau(G.W / 2, y, a.c, 380, .7, 34); eclats(G.W / 2, y, [a.c, '#fff', hex(a.c, .5)], 60, { v: 1100, l: 1.6, s: 7, papier: 1, g: 700, d: 2.4 }); SFX.up(); buzz(2); a.f && a.f();
   }
   onLevel = () => annonce(`Niveau ${S.lv}`, `+${usd(S.lv * 100)}, 2 étoiles, 1 colis`, '#ffd84a');
@@ -176,7 +176,7 @@
   conseille = () => { if (busy || chute || mode !== 'home' || S.inv.length >= CAP) return; const id = conseil(); if (!id) return; prop = id; if (id === cur) return on && sync(); if (on) { aller(id); prop = id; sync(); } else { cur = id; setBg(id); P9 = but9 = rang(id); V9 = 0; } };
   const plein = () => S.inv.length >= CAP, place = () => S.inv.filter(o => !prot(o) && SK[o.s].r < 3 && !(mode === 'win' && o9 && o9.got.includes(o))).sort((a, b) => price(a) - price(b)).slice(0, 50), somme = l => l.reduce((a, o) => a + price(o), 0);
   const prixDe = (id, n) => { const p = lack(id, n); return !CASE[id].price ? 'gratuite' : p ? usd(p) : n > 1 ? 'offertes' : 'offerte'; };
-  const texteGo = (id, n, mot) => { if (plein()) { const l = place(); return l.length ? `<b>Vendre ${l.length} objets</b><span>${usd(somme(l))}</span>` : '<b>Trier mes objets</b>'; } const t = cible(id, n); return t.id === id ? `<b>${mot}</b><span>${prixDe(id, t.n)}</span>` : `<b>Il te manque ${usd(lack(id, 1) - S.coins)}</b>`; };
+  const texteGo = (id, n, mot) => { if (plein()) { const l = place(); return l.length ? `<b>Vendre ${l.length} objets</b><span>${usd(somme(l))}</span>` : '<b>Voir mon inventaire</b>'; } const t = cible(id, n); return t.id === id ? `<b>${mot}</b><span>${prixDe(id, t.n)}</span>` : `<b>Il te manque ${usd(lack(id, 1) - S.coins)}</b>`; };
   const ecrit9 = (b, t) => { if (b._t !== t) b.innerHTML = b._t = t; };
   const majRe = () => { const { cid, free, n } = o9, k = free ? count : n, loin = cible(cid, k).id !== cid; ecrit9(re, texteGo(cid, k, 'Encore')); re.classList.toggle('long', plein() || loin); re.classList.toggle('manque', !plein() && loin); };
   function sync() {
@@ -464,9 +464,10 @@
   function quitte() { if (!on) return; on = false; sc.hidden = true; if (cri.className) { cri.className = ''; criFin = now() + .3; } if (mode !== 'home') { range(); libere(); etat('home'); } vol.innerHTML = ''; for (const k of ['saut', 'sol', 'secoue', 'coup', 'mots']) arrete(k); motV = false; chute = null; o9 = null; rendre(); }
 
   // ---------- trois onglets : le reste est rangé dans « Jeux » ----------
-  TABS.splice(0, TABS.length, ['case', 'Caisses', 'case'], ['inv', 'Objets', 'bag'], ['game', 'Jeux', 'game']);
+  TABS.splice(0, TABS.length, ['case', 'Caisses', 'case'], ['inv', 'Inventaire', 'bag'], ['game', 'Jeux', 'game']);
   const DEDANS = ['kit', 'ech', 'ars'], dArs = DOT.ars, dKit = DOT.kit, dCad = () => dArs() || homeTodo() || aPrendre().length > 0 || (S.guide || 0) < STEPS.length && !!STEPS[S.guide || 0][1](); DOT.case = () => false; DOT.game = () => dCad() || dKit() || dAmis();
-  const inv9 = VIEW.inv; VIEW.inv = () => { inv9(); if (invSeg !== 'mine' || sel) return; const n = aEquiper().length, g = n && $('.seg', main); if (g) g.insertAdjacentHTML('afterend', autoBtn(n)); }; // l'équipement se propose tout seul
+  const inv9 = VIEW.inv; VIEW.inv = () => { inv9(); if (invSeg !== 'mine') return; const n = aEquiper().length, g = n && $(sel ? '.tv9' : '.seg', main); if (g) g.insertAdjacentHTML('afterend', autoBtn(n)); }; // l'équipement se propose tout seul
+  const best9 = ACT.best; ACT.best = () => { const g = sel && S.inv.filter(prot); best9(); if (g && sel) { for (const o of g) if (!prot(o)) sel.add(o.i); majVente(); } }; // pendant une vente, l'arme remplacée rejoint le lot
   const ars9 = VIEW.ars; VIEW.ars = () => { ars9(); for (const e of main.querySelectorAll('.passb,.kitbar,[data-a=pack],[data-a=wheel],[data-a=claim]')) (e.dataset.a === 'claim' ? e.closest('.pan') : e).remove(); }; // chaque chose n'est qu'à un seul endroit
   const draw9 = draw; draw = keep => {
     if (tab !== 'case') quitte(); const f = main.dataset.t !== tab + gameSeg; main.dataset.t = tab + gameSeg; draw9(keep); if (DEDANS.includes(tab)) { $('#nav [data-v=game]').setAttribute('aria-current', 'page'); main.insertAdjacentHTML('afterbegin', `<button class="ret9" data-a="tab" data-v="game">${ic('back')}<b>${{ kit: 'Équipe', ech: 'Jeux', ars: 'Cadeaux' }[tab]}</b></button>`); }

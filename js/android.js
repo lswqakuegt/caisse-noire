@@ -47,7 +47,7 @@ if (ANDROID) {
     if (!sheet.hidden) { ferme(sheet, '.ret9,.x,[data-a=close],[data-a=recolte]'); return true; }
     if (!over.hidden) { if (!busy && !ferme(over, '.x,[data-a=close],[data-a=skip]')) ACT.close('over'); return true; }
     if (busy || bomb || mine && !mine.end) return true;
-    if (tab !== 'case') { if (!ferme($('#main'), '.ret9')) ACT.tab('case'); return true; }
+    if (tab !== 'case') { if (!ferme($('#main'), '.ret9,.tv9 .btn')) ACT.tab('case'); return true; }
     if (SCENE.mode === 'win') { ACT.garder(); return true; } return SCENE.mode !== 'home';
   };
   addEventListener('pointerup', () => setTimeout(remplit), { passive: true, capture: true });

@@ -73,7 +73,7 @@ let cherche = '';
 const simple = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function filtrer() { const q = simple(cherche); $$('.grid .it', main).forEach(e => e.hidden = q && !simple(e.textContent).includes(q)); }
 const inv0 = VIEW.inv;
-VIEW.inv = () => { inv0(); const g = $('.grid', main); if (!g || invSeg !== 'mine') return; g.insertAdjacentHTML('beforebegin', `<input id="cherche" type="search" placeholder="Chercher une arme ou un skin" aria-label="Chercher" value="${esc_(cherche)}">`); filtrer(); };
+VIEW.inv = () => { inv0(); const g = $('.grid', main); if (!g || invSeg !== 'mine' || sel) return; g.insertAdjacentHTML('beforebegin', `<input id="cherche" type="search" placeholder="Chercher une arme ou un skin" aria-label="Chercher" value="${esc_(cherche)}">`); filtrer(); };
 document.addEventListener('input', e => { if (e.target.id === 'cherche') { cherche = e.target.value; filtrer(); } });
 
 // ---------- raccourcis et promo sur l'écran des caisses ----------
@@ -102,7 +102,7 @@ function albumVoir(sid) {
   show(sheet, `${X('sheet')}<div class="fiche${S.seen[sid] ? '' : ' manque'}">${th(sid + '|0')}</div><div class="drop"><span class="tag" style="--c:${RAR[k.r].c}">${RAR[k.r].n}</span><h2>${name({ s: sid })}</h2><small>${S.seen[sid] ? 'Déjà obtenu, plus en stock.' : 'Pas encore découvert.'}</small></div><div class="pan"><dl><dt>Se trouve dans</dt><dd>${c.hidden ? 'Terminal du courtier' : c.n}</dd>${p ? `<dt>Chance par ouverture</dt><dd>${p.toLocaleString('fr-FR', { maximumFractionDigits: p < 1 ? 3 : 2 })} %</dd>` : ''}</dl></div>${c.hidden ? '' : `<button class="btn go gap tall" style="width:100%" data-a="albumcaisse" data-v="${c.id}">Aller à la caisse</button>`}`, RAR[k.r].c);
 }
 const inv1 = VIEW.inv;
-VIEW.inv = () => { if (invSeg !== 'dex') return inv1(); main.innerHTML = seg('invseg', invSeg, [['mine', 'Mes objets'], ['dex', 'Collection']]) + (album ? pageAlbum() : albums()); };
+VIEW.inv = () => { if (invSeg !== 'dex') return inv1(); main.innerHTML = seg('invseg', invSeg, [['mine', 'Mes skins'], ['dex', 'Collection']]) + (album ? pageAlbum() : albums()); };
 DOT.inv = () => CASES.some(primeDue) || aEquiper().length > 0;
 const invseg0 = ACT.invseg;
 Object.assign(ACT, {
@@ -111,22 +111,9 @@ Object.assign(ACT, {
   albumcaisse(v) { sheet.hidden = true; sheet.innerHTML = ''; tab = 'case'; cur = v; setBg(v); draw(); }
 });
 
-// ---------- doublons : on garde le plus cher de chaque skin, jamais un rare ni un objet personnalisé ----------
-function doublons() {
-  const eu = new Set(); return [...S.inv].sort((a, b) => price(b) - price(a)).filter(o => { if (!eu.has(o.s)) { eu.add(o.s); return false; } return !prot(o) && SK[o.s].r < 3 && !o.x && !o.n && !o.h && !(o.k || []).some(Boolean); });
-}
-function doublonsSheet() {
-  const l = doublons(); if (!l.length) return toast('Aucun doublon à vendre.');
-  show(sheet, `${X('sheet')}<h2>Vendre les doublons</h2><p class="mut">Tu gardes le plus cher de chaque skin. Les objets de qualité Secrète, spéciaux rares et ${ST}, renommés, décorés, protégés ou équipés restent aussi.</p><button class="btn go gap tall" style="width:100%" data-a="doubvendre">Vendre ${l.length} objet${l.length > 1 ? 's' : ''}<small>${usd(l.reduce((a, o) => a + price(o), 0))}</small></button><div class="grid">${l.slice(0, 90).map(o => card(o, 'none')).join('')}</div>`);
-}
-const inv2 = VIEW.inv;
-VIEW.inv = () => { inv2(); if (invSeg !== 'mine' || sel) return; const n = doublons().length, g = $('#cherche', main); if (n && g) g.insertAdjacentHTML('beforebegin', `<button class="btn gap" style="width:100%" data-a="doub">Vendre les doublons (${n})</button>`); };
-
 // ---------- contrat : les objets se fondent en un seul ----------
 const csign0 = ACT.csign;
 Object.assign(ACT, {
-  doub: doublonsSheet,
-  doubvendre() { const l = doublons(); if (!l.length) return; const t = sell(l.map(o => o.i)); save(); SFX.sell(); toast(`${l.length} doublons vendus, +${usd(t)}`); head(); close(sheet); },
   async csign() {
     const l = S.inv.filter(o => cSel.includes(o.i)); if (l.length !== cNeed(cRar) || busy) return; busy = true; over._back = null;
     show(over, `<p class="big cap">Signature du contrat</p><div class="fusion" style="--c:${RAR[cRar + 1].c}">${l.map((o, i) => `<span style="--a:${i / l.length}turn;--d:${i * .06}s">${th(o.s + '|' + wearOf(o.f))}</span>`).join('')}<i></i></div>`, RAR[cRar + 1].c);
