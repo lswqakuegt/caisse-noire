@@ -13,6 +13,8 @@ Trois onglets : Caisses (un seul bouton, on glisse pour changer de caisse), Obje
 - iPhone, dans Safari : Partager, puis « Sur l'écran d'accueil ».
 - Android, dans Chrome : le jeu propose un bouton « Installer ». Sinon, les trois points, puis « Ajouter à l'écran d'accueil ». Les mises à jour se font toutes seules.
 
+La partie reste dans le téléphone. Le jeu garde aussi une copie par jour (cinq au plus), à reprendre depuis le profil. Effacer les données du navigateur efface tout : le profil donne un code à garder ailleurs.
+
 ## Modèles 3D
 
 Les armes, les couteaux et les gants sont des modèles originaux, dessinés dans Blender pour ce jeu : volumes massifs, métal sombre usé, couleur vive réservée à la peinture. Ils ne reprennent aucun fichier d'un autre jeu.

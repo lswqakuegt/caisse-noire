@@ -49,7 +49,7 @@ if ('serviceWorker' in navigator) {
   const pris = () => { try { return busy && ++tours < 15 || bomb || mine && !mine.end || !over.hidden || !sheet.hidden || v3 || SCENE.auto || document.hidden || Date.now() - doigt < 4000 || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName); } catch (_) { return false; } }; // jeu en panne : on met à jour sans attendre
   const go = () => { if (pris()) return void setTimeout(go, 1500); try { save(); sessionStorage.setItem('maj', 1); } catch (_) { } location.reload(); };
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !once++) go(); });
-  try { if (sessionStorage.getItem('maj')) { sessionStorage.removeItem('maj'); const t = setInterval(() => { if (document.querySelector('.boot')) return; clearInterval(t); setTimeout(() => toast('Jeu mis à jour'), 900); }, 300); } } catch (_) { }
+  try { const mot = sessionStorage.getItem('maj'); if (mot) { sessionStorage.removeItem('maj'); const t = setInterval(() => { if (document.querySelector('.boot')) return; clearInterval(t); setTimeout(() => toast(mot.length > 1 ? mot : 'Jeu mis à jour'), 900); }, 300); } } catch (_) { }
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 </script>

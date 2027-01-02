@@ -5,19 +5,50 @@ const valid = o => o && o.v === 1 && Array.isArray(o.inv) && Number.isFinite(o.c
 // avant la V47 (eco 2), les objets rares valaient plus cher : ceux déjà obtenus gardent leur ancien prix (e: 1), et les caisses offertes qui ont baissé sont remboursées
 const garde47 = s => { const g = o => { const k = o && SK[o.s]; if (k && k.b0 > k.base) o.e = 1; }; s.inv.forEach(g); for (const p of [s.scan, ...Object.values(s.scans || {})]) if (p) { g(p.o); (p.l || []).forEach(g); } for (const [c, v] of [['gants', 63131], ['lames', 133218], ['canif', 47316]]) { const n = Math.floor(s.box && s.box[c]); if (n > 0) s.coins += n * (v - CASE[c].price); } s.eco = 2; };
 const merge = o => { const f = fresh(), s = { ...f, ...o, st: { ...f.st, ...o.st } }; s.inv = s.inv.filter(i => SK[i.s]); const bon = p => p && CASE[p.c] && p.o && (p.l || [p.o]).every(o => o && SK[o.s]), l = s.scans || {}; s.scans = {}; for (const c in l) if (bon(l[c])) s.scans[c] = l[c]; if (!bon(s.scan)) delete s.scan; else if (s.ouv === 1) { s.scans[s.scan.c] = s.scan; delete s.scan; } for (const k in s.eq) if (!s.inv.some(o => o.i === s.eq[k])) delete s.eq[k]; if (!(o.eco >= 2)) garde47(s); return s; };
-let S = fresh(), hadLocal = false, cT = 0;
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (valid(o)) { S = merge(o); hadLocal = true; } } catch (e) { }
-// Tout reste dans l'appareil : la partie, une deuxième copie de secours et les sons personnels
-let dbP; const idb = () => dbP = dbP || new Promise((ok, no) => { const q = indexedDB.open('caisse-noire-2', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => { dbP = 0; no(q.error); }; });
-const dbDo = (mode, f) => idb().then(d => new Promise((ok, no) => { const t = d.transaction('k', mode), q = f(t.objectStore('k')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
+const ecrit = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, litL = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lis = (t, r = -1) => { try { const o = JSON.parse(t || 'null'); return valid(o) && (o.rev || 0) > r ? merge(o) : null; } catch (e) { return null; } }; // null : vide, abîmée, ou pas plus récente que r
+let S = lis(litL(KEY)), hadLocal = !!S, cT = 0; S = S || fresh(); const revLu = S.rev;
+// Tout reste dans l'appareil : la partie, une deuxième copie de secours, une copie par jour et les sons personnels
+let dbP; const idb = () => dbP = dbP || new Promise((ok, no) => { const q = indexedDB.open('caisse-noire-2', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => { q.result.onclose = () => { dbP = 0; }; ok(q.result); }; q.onerror = () => { dbP = 0; no(q.error); }; });
+const dbFait = (mode, f) => idb().then(d => new Promise((ok, no) => { const t = d.transaction('k', mode), q = f(t.objectStore('k')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
+const dbDo = (mode, f) => dbFait(mode, f).catch(e => { if (!e || e.name !== 'InvalidStateError') throw e; dbP = 0; return dbFait(mode, f); }); // le téléphone a fermé la base pendant la veille : on la rouvre
 const dbGet = k => dbDo('readonly', s => s.get(k)), dbSet = (k, v) => dbDo('readwrite', s => s.put(v, k)), dbDel = k => dbDo('readwrite', s => s.delete(k));
-// tant que la copie de secours n'a pas été relue, rien ne l'écrase
-let relue = false; const copy2 = () => { cT = 0; if (!relue) { cT = setTimeout(copy2, 2000); return; } try { dbSet('save', JSON.stringify(S)).catch(() => { }); } catch (e) { } };
-function save() { S.rev++; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (!cT) cT = setTimeout(copy2, 4000); }
-async function linkCopy(onLoad) { // si la première sauvegarde a disparu, la copie de secours prend le relais
-  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }
-  try { const o = JSON.parse(await dbGet('save') || 'null'); if (valid(o) && !hadLocal && S.rev < 200 && o.rev > 0) { S = merge(o); hadLocal = true; save(); onLoad(); } } catch (e) { } relue = true;
+// Sur Android, l'appli installée et l'onglet de Chrome partagent la même mémoire. Une seule fenêtre écrit : la dernière regardée. Une autre qui revient relit d'abord la partie, sinon elle remettrait sa vieille version par-dessus.
+const MOI = Math.random().toString(36).slice(2), QUI = KEY + '-qui'; let tenue = 0, doute = 0, attend = false, ailleurs = () => { }; // tenue : 0 pas encore regardée, 1 c'est elle qui écrit, 2 une autre a pris la main
+let surL = false, surD = false; // mémoire pleine : si mon nom n'a pas pu s'écrire, l'ancien nom lu ne veut rien dire
+const prend = () => { tenue = 1; ecrit(QUI, MOI); surL = litL(QUI) === MOI; surD = false; dbSet('qui', MOI).then(() => { surD = true; }, () => { }); }, perd = () => { if (tenue === 2) return; tenue = 2; clearTimeout(cT); cT = 0; if (!document.hidden) ailleurs(); };
+const aMoi = () => { if (!surL) return true; const q = litL(QUI); if (!q) ecrit(QUI, MOI); return !q || q === MOI; };
+let parti9 = 0; const recharge = () => { tenue = 2; if (!parti9++) location.reload(); return false; };
+async function reprend() { // vrai : rien n'a bougé, on continue ; sinon la page se recharge avec la bonne partie
+  if (tenue === 2) return recharge(); doute++; let q; try { q = await Promise.race([dbGet('qui'), new Promise(r => setTimeout(r, 700))]); } catch (e) { } doute--;
+  if (tenue === 0) { if (lis(litL(KEY), revLu)) return recharge(); prend(); } else if (tenue === 2 || !aMoi() || surD && q && q !== MOI) return recharge();
+  if (attend && !doute) { attend = false; save(); } return true;
 }
+if (!document.hidden) prend();
+addEventListener('storage', e => { if (e.key === QUI && e.newValue && e.newValue !== MOI && tenue === 1) perd(); });
+addEventListener('pageshow', e => { if (e.persisted) reprend(); });
+addEventListener('pointerdown', () => { if (tenue !== 1) reprend(); }, { passive: true, capture: true });
+// tant que la copie de secours n'a pas été relue, rien ne l'écrase
+let relue = false; const copy2 = () => { clearTimeout(cT); cT = 0; if (tenue !== 1) return; if (!relue) { cT = setTimeout(copy2, 2000); return; } return dbSet('save9', JSON.stringify(S)).catch(() => { }); };
+function save() { S.rev++; if (tenue === 1 && !doute && !aMoi()) perd(); if (tenue !== 1 || doute) { attend = true; return; } ecrit(KEY, JSON.stringify(S)); if (!cT) cT = setTimeout(copy2, 4000); }
+// une copie par jour, et une avant tout remplacement : cinq au plus, à reprendre depuis le profil
+const copies = async () => { try { return await dbGet('copies') || []; } catch (e) { return []; } };
+async function jalon(force) {
+  if (tenue !== 1 || !S.st.open) return; const k = { t: Date.now(), n: S.st.open, o: S.inv.length, c: S.coins, j: JSON.stringify(S) }, l = await copies(), d = l[0];
+  if (d && (!force && Math.abs(k.t - d.t) < 7.2e7 || d.n === k.n && d.o === k.o && d.c === k.c)) return; try { await dbSet('copies', [k, ...l].slice(0, 5)); } catch (e) { }
+}
+const borne9 = p => Promise.race([p, new Promise(r => setTimeout(r, 1500))]); // une mémoire qui ne répond plus ne bloque pas le jeu
+async function remplace(o, mot) { await borne9(jalon(1)); const r = S.rev; S = o; S.rev = Math.max(r, o.rev || 0) + 1; save(); await borne9(copy2()); try { sessionStorage.setItem('maj', mot); } catch (e) { } recharge(); }
+async function linkCopy(onLoad) { // la partie enregistrée a disparu, est abîmée ou en retard : la copie de secours prend le relais
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }
+  let b = null; for (const k of ['save9', 'save']) try { b = lis(await dbGet(k), b ? b.rev : hadLocal ? revLu : 0) || b; } catch (e) { }
+  if (!b && !hadLocal) for (const c of await copies()) if (b = lis(c.j)) break;
+  if (b && S.rev - revLu < 200) { const r = S.rev; S = b; S.rev = Math.max(r, b.rev) + 1; hadLocal = true; save(); onLoad(); } relue = true; jalon();
+}
+// la partie tient dans un lien : elle passe d'une autre appli à Chrome sans rien envoyer sur internet (ce qui suit le # reste dans le téléphone)
+const passe9 = async (d, F) => new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new F('gzip'))).arrayBuffer());
+const partieCode = async s => { let d = new TextEncoder().encode(JSON.stringify(s)), p = 'b', t = ''; if (window.CompressionStream) { d = await passe9(d, CompressionStream); p = 'z'; } for (let i = 0; i < d.length; i += 32768) t += String.fromCharCode(...d.subarray(i, i + 32768)); return p + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const partieLit = async c => { let d = Uint8Array.from(atob(c.slice(1).replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)); if (c[0] === 'z') d = await passe9(d, DecompressionStream); const t = JSON.stringify(JSON.parse(new TextDecoder().decode(d), (k, v) => typeof v === 'string' ? v.replace(/[<>"`&]/g, '') : v)); return /[<>`]/.test(t) ? null : lis(t); }; // un lien peut venir de n'importe qui : aucun code ne passe
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pickOf = a => a[Math.floor(Math.random() * a.length)];
 const wearOf = f => WEAR.findIndex(w => f < w.max), nf = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g, ' ');
 // argent : dollars fictifs, 20 unités internes valent 1 $

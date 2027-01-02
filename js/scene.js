@@ -4,7 +4,7 @@
   let ECO = false; // l'iPhone bride les images (économie d'énergie)
   // Filet de sécurité : un jeu fermé de force en pleine ouverture repart plus léger au lancement suivant.
   const mets9 = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { } }, lit9 = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, garde9 = v => mets9('cn9-ouvre', v && '1');
-  const VERSION = '48'; if (lit9('cn9-ouvre')) mets9('cn9-leger', VERSION); const LEGER = lit9('cn9-leger') === VERSION; garde9(0); if (LEGER) live.lighten();
+  const VERSION = '49'; if (lit9('cn9-ouvre')) mets9('cn9-leger', VERSION); const LEGER = lit9('cn9-leger') === VERSION; garde9(0); if (LEGER) live.lighten();
   addEventListener('pagehide', () => garde9(0)); document.addEventListener('visibilitychange', () => { if (document.hidden) garde9(0); });
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg01 = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k, R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
   const out = k => 1 - (1 - k) ** 3, inn = k => k * k * k, doux = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, back = (k, s = 1.9) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2;
