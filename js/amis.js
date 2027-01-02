@@ -149,8 +149,8 @@ async function etatLui(d, o) {
 }
 const sceau9 = (g, i, v, n, id) => LIEN.scelle([g, i, v, String(n).slice(0, 40), id].join(' '));
 function quitte9(d) { LIEN.envoie(d.P, { t: 'x', g: d.g }); finDuel('moi'); garde9(d.g, d.P, { t: 'x', g: d.g }); }
-// les prix changent parfois d'une version à l'autre : deux téléphones ne jouent ensemble que s'ils ont les mêmes
-const TARIF = 2;
+// les prix et les caisses changent parfois d'une version à l'autre : deux téléphones ne jouent ensemble que s'ils ont les mêmes
+const TARIF = 3;
 function message9(id, o) {
   const a = amis().find(x => ami9(x).id === id); if (!a) return; const P = ami9(a), d = D9; if (!a.ok) { a.ok = 1; save(); } const g = o.g; if (o.t === 'o' || !graine9(g)) return; const dans = vrai9() && d.P.id === id && d.g === g, att = AT9 && AT9.id === id;
   if ('vyd'.includes(o.t) && o.e !== TARIF && !dans) { if (att) { const t = AT9; clearInterval(t.tm); AT9 = null; LIEN.envoie(P, { t: 'x', g: t.g }); SFX.no(); pageAmi(id); toast(o.e > TARIF ? 'Ferme le jeu et rouvre-le : ta version est trop ancienne' : `${P.n} doit fermer le jeu et le rouvrir pour le mettre à jour`); } return void (o.t === 'v' ? LIEN.envoie(P, { t: 'n', g, r: 3 }) : LIEN.envoie(P, { t: 'x', g })); }

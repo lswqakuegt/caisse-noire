@@ -22,7 +22,7 @@ La partie reste dans le téléphone. Le jeu garde aussi une copie par jour (cinq
 Les armes, les couteaux et les gants sont des modèles originaux, dessinés dans Blender pour ce jeu : volumes massifs, métal sombre usé, couleur vive réservée à la peinture. Ils ne reprennent aucun fichier d'un autre jeu.
 
 - `img/forge3.bin` et `img/forge4.bin` : les 42 modèles et leurs reliefs cuits.
-- `img/neuf.bin`, `img/usure1.bin` à `img/usure4.bin` (une par niveau d'usure) et `img/catch.bin` : les vignettes, caisses, clés, porte-bonheurs, stickers et décors, rendus à partir du jeu lui-même.
+- `img/neuf.bin`, `img/usure1.bin` à `img/usure4.bin` (une par niveau d'usure), `img/catch.bin` et `img/rayonx.bin` : les vignettes, caisses, clés, porte-bonheurs, stickers et décors, rendus à partir du jeu lui-même.
 
 Jusqu'à la version 24, les armes étaient tirées de photos libres de Wikimedia Commons. Leurs crédits restent dans l'historique du dépôt.
 

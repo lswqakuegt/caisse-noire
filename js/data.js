@@ -321,6 +321,21 @@ mp7|Face à face|geants|#0c1020,#e02838,#1f7fd0,#f0a81e,#f2b632
 m4|Poids lourds|lutteurs|#1c0a2a,#d8242e,#1f86d8,#1aa870,#f2b632
 awp|Troisième corde|catch252|#150a2a,#7a2bd0,#18b0b8,#f0416a,#f2b632
 ak|Prise de tête|catch150|#2a0b18,#d3202c,#1f7fd0,#18a56b,#f2b632` },
+  { id: 'rayonx', n: 'Caisse Rayon X', price: 8300, c: '#0d2436', k: '#c9efff', h: ['rxtetes40', ['#030a12', '#dff6ff', '#ff6a2a', '#2f9be0'], 40], kn: ['m9', 'karambit'], kf: [['Fracture', 'rxcolonne', '#030a12,#dff6ff,#ff6a2a,#2f9be0', .15, 3.8]], gf: 1, s: `
+tec9|Mâchoire|rxdents245|#03100f,#e2fff8,#ffc83a,#1fa79a
+bizon|Arête centrale|rxpoissons|#020d16,#dcf4ff,#ff9a3a,#2486d0
+scar20|Boulons et vis|rxmecano192|#0a0c12,#eef4ff,#ffb02e,#6f8cc0
+p250|Bagage cabine|rxbagages192|#070b18,#a9d6ff,#ff9430,#2b57a6,#45d27c
+ump|Charmeur|rxserpents214|#04100a,#e6ffe2,#ff4f6a,#35b070
+famas|Battement|rxpalpitant213|#12040a,#ffe3e6,#ff3a55,#c2344f
+scie|Chat repu|rxchats168|#0c0616,#f4e8ff,#ffb43a,#8a55e0
+xm1014|Objet avalé|rxavale172|#04101a,#dff2ff,#ffc23a,#2f8fc8
+fiveseven|Aile cassée|rxchauves|#0a0518,#efe6ff,#ff4f6a,#7a48e0
+usp|Poignée de main|rxmains218|#03101a,#dcf6ff,#ffd23a,#2d93d8
+ssg|Fossile|rxfossile|#120a04,#fff0d8,#ff8a3a,#c07a34
+m4s|Colonne vertébrale|rxcolonne190|#020c0a,#dcffe9,#ffd23a,#17b57c
+awp|Dernier dragon|rxdragon|#020b12,#d8fff6,#ff5a2a,#12a8b0
+ak|Tête dure|rxtetes|#030a12,#dff6ff,#ff6a2a,#2f9be0` },
   { id: 'terminal', n: 'Collection Courtier', price: 500, hidden: 1, c: '#6a5d3a', k: '#f4e6bd', kn: ['m9', 'bowie'], gf: 1, s: `
 glock|Reçu|stripes|#ece6d6,#2f2f33,#b9b2a0
 mac|Contrebande|camo|#51472f,#8b7a4b,#201c14
