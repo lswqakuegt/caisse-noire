@@ -15,6 +15,8 @@ Trois onglets : Caisses (un seul bouton, on glisse pour changer de caisse), Inve
 
 La partie reste dans le téléphone. Le jeu garde aussi une copie par jour (cinq au plus), à reprendre depuis le profil. Effacer les données du navigateur efface tout : le profil donne un code à garder ailleurs.
 
+« Protéger ma partie » (profil) l'envoie aussi en ligne. Le jeu donne quatre mots : ils rouvrent la partie sur n'importe quel téléphone. La partie est chiffrée dans le téléphone avant de partir : le serveur ne reçoit ni les mots, ni le pseudo, ni rien de lisible. Sans cette protection, rien n'est envoyé. « Effacer ma partie en ligne » la supprime du serveur. Quatre mots perdus ne se retrouvent pas : personne d'autre ne les a.
+
 ## Modèles 3D
 
 Les armes, les couteaux et les gants sont des modèles originaux, dessinés dans Blender pour ce jeu : volumes massifs, métal sombre usé, couleur vive réservée à la peinture. Ils ne reprennent aucun fichier d'un autre jeu.

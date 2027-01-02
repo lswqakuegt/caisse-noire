@@ -33,12 +33,13 @@ let relue = false; const copy2 = () => { clearTimeout(cT); cT = 0; if (tenue !==
 function save() { S.rev++; if (tenue === 1 && !doute && !aMoi()) perd(); if (tenue !== 1 || doute) { attend = true; return; } ecrit(KEY, JSON.stringify(S)); if (!cT) cT = setTimeout(copy2, 4000); }
 // une copie par jour, et une avant tout remplacement : cinq au plus, à reprendre depuis le profil
 const copies = async () => { try { return await dbGet('copies') || []; } catch (e) { return []; } };
-async function jalon(force) {
-  if (tenue !== 1 || !S.st.open) return; const k = { t: Date.now(), n: S.st.open, o: S.inv.length, c: S.coins, j: JSON.stringify(S) }, l = await copies(), d = l[0];
+async function jalon(force, s = S) {
+  if (tenue !== 1 || !s.st.open) return; const k = { t: Date.now(), n: s.st.open, o: s.inv.length, c: s.coins, j: JSON.stringify(s) }, l = await copies(), d = l[0];
   if (d && (!force && Math.abs(k.t - d.t) < 7.2e7 || d.n === k.n && d.o === k.o && d.c === k.c)) return; try { await dbSet('copies', [k, ...l].slice(0, 5)); } catch (e) { }
 }
 const borne9 = p => Promise.race([p, new Promise(r => setTimeout(r, 1500))]); // une mémoire qui ne répond plus ne bloque pas le jeu
-async function remplace(o, mot) { await borne9(jalon(1)); const r = S.rev; S = o; S.rev = Math.max(r, o.rev || 0) + 1; save(); await borne9(copy2()); try { sessionStorage.setItem('maj', mot); } catch (e) { } recharge(); }
+let change9 = () => { }, delie9 = () => { }; // la sauvegarde en ligne (ligne.js) suit les remplacements
+async function remplace(o, mot, apres = change9, doux = 0) { await borne9(jalon(!doux)); const r = S.rev; S = o; S.rev = Math.max(r, o.rev || 0) + 1; save(); await borne9(copy2()); apres(); try { sessionStorage.setItem('maj', mot); } catch (e) { } recharge(); }
 async function linkCopy(onLoad) { // la partie enregistrée a disparu, est abîmée ou en retard : la copie de secours prend le relais
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }
   let b = null; for (const k of ['save9', 'save']) try { b = lis(await dbGet(k), b ? b.rev : hadLocal ? revLu : 0) || b; } catch (e) { }
@@ -48,7 +49,8 @@ async function linkCopy(onLoad) { // la partie enregistrée a disparu, est abîm
 // la partie tient dans un lien : elle passe d'une autre appli à Chrome sans rien envoyer sur internet (ce qui suit le # reste dans le téléphone)
 const passe9 = async (d, F) => new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new F('gzip'))).arrayBuffer());
 const partieCode = async s => { let d = new TextEncoder().encode(JSON.stringify(s)), p = 'b', t = ''; if (window.CompressionStream) { d = await passe9(d, CompressionStream); p = 'z'; } for (let i = 0; i < d.length; i += 32768) t += String.fromCharCode(...d.subarray(i, i + 32768)); return p + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-const partieLit = async c => { let d = Uint8Array.from(atob(c.slice(1).replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)); if (c[0] === 'z') d = await passe9(d, DecompressionStream); const t = JSON.stringify(JSON.parse(new TextDecoder().decode(d), (k, v) => typeof v === 'string' ? v.replace(/[<>"`&]/g, '') : v)); return /[<>`]/.test(t) ? null : lis(t); }; // un lien peut venir de n'importe qui : aucun code ne passe
+const propre9 = d => { const t = JSON.stringify(JSON.parse(d, (k, v) => typeof v === 'string' ? v.replace(/[<>"`&]/g, '') : v)); return /[<>`]/.test(t) ? null : lis(t); }; // une partie venue d'ailleurs peut être de n'importe qui : aucun code ne passe
+const partieLit = async c => { let d = Uint8Array.from(atob(c.slice(1).replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)); if (c[0] === 'z') d = await passe9(d, DecompressionStream); return propre9(new TextDecoder().decode(d)); };
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pickOf = a => a[Math.floor(Math.random() * a.length)];
 const wearOf = f => WEAR.findIndex(w => f < w.max), nf = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g, ' ');
 // argent : dollars fictifs, 20 unités internes valent 1 $
